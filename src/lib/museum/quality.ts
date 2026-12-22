@@ -1,0 +1,106 @@
+export type Tier = 0 | 1 | 2;
+
+export interface TierSettings {
+  /** Upper bound of the canvas device pixel ratio. */
+  dpr: number;
+  /** Mirror-like floor reflections. */
+  reflector: boolean;
+  bloom: boolean;
+  /** Share of the light shafts drawn under each skylight. */
+  shafts: number;
+  sparkles: boolean;
+  visitors: number;
+  kids: number;
+  anisotropy: number;
+  /** Load the @1k screenshots instead of the full-size ones. */
+  smallTextures: boolean;
+}
+
+/** What the device tells us before the first frame. Unknown values count as capable. */
+export interface DeviceHints {
+  coarsePointer: boolean;
+  /** The shorter side of the screen, in CSS pixels. */
+  shortSide: number;
+  cores?: number;
+  /** Gigabytes, as `navigator.deviceMemory` reports it. */
+  memory?: number;
+}
+
+export const TIERS: Record<Tier, TierSettings> = {
+  0: {
+    dpr: 1.25,
+    reflector: false,
+    bloom: false,
+    shafts: 0.5,
+    sparkles: false,
+    visitors: 7,
+    kids: 4,
+    anisotropy: 4,
+    smallTextures: true,
+  },
+  1: {
+    dpr: 1.5,
+    reflector: false,
+    bloom: true,
+    shafts: 1,
+    sparkles: true,
+    visitors: 10,
+    kids: 6,
+    anisotropy: 8,
+    smallTextures: false,
+  },
+  2: {
+    dpr: 1.75,
+    reflector: true,
+    bloom: true,
+    shafts: 1,
+    sparkles: true,
+    visitors: 14,
+    kids: 6,
+    anisotropy: 8,
+    smallTextures: false,
+  },
+};
+
+const SMALL_SCREEN = 500;
+const LOW_CORES = 4;
+const LOW_MEMORY = 4;
+/** Frames per second that count as struggling and as comfortable. Phones in low-power mode cap at 30. */
+const PHONE_FPS: [number, number] = [28, 50];
+const DESKTOP_FPS: [number, number] = [45, 60];
+const LOWEST: Tier = 0;
+const HIGHEST: Tier = 2;
+
+/**
+ * The tier to start on, from a static look at the device: phones and small
+ * screens get 0, weaker computers 1, the rest 2. Reads the browser when no hints are given.
+ */
+export function initialTier(device: DeviceHints = readDevice()): Tier {
+  if (device.coarsePointer || device.shortSide < SMALL_SCREEN) return 0;
+  if ((device.cores ?? Infinity) <= LOW_CORES || (device.memory ?? Infinity) <= LOW_MEMORY) return 1;
+  return 2;
+}
+
+/**
+ * The tier after the frame rate held below (`-1`) or above (`1`) its bounds.
+ * It never climbs more than one above the tier the device started on.
+ */
+export function stepTier(tier: Tier, step: -1 | 1, start: Tier): Tier {
+  const ceiling = Math.min(HIGHEST, start + 1);
+  return Math.max(LOWEST, Math.min(ceiling, tier + step)) as Tier;
+}
+
+/** The frame rates below which a device on `start` is struggling, and above which it has room to spare. */
+export function frameRateBounds(start: Tier): [number, number] {
+  return start === LOWEST ? PHONE_FPS : DESKTOP_FPS;
+}
+
+/** Device hints from the browser. */
+function readDevice(): DeviceHints {
+  return {
+    coarsePointer: window.matchMedia("(pointer: coarse)").matches,
+    shortSide: Math.min(window.screen.width, window.screen.height),
+    cores: navigator.hardwareConcurrency,
+    memory: (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
+  };
+}
