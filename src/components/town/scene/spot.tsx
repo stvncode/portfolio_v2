@@ -62,7 +62,7 @@ interface BubbleProps {
 }
 
 /** The speech bubble. It slides sideways to stay on screen, and its tail stays on the spot. */
-export function Bubble({ title, line, hint }: BubbleProps) {
+function Bubble({ title, line, hint }: BubbleProps) {
   const bubble = useRef<HTMLDivElement>(null);
   const tail = useRef<HTMLSpanElement>(null);
 

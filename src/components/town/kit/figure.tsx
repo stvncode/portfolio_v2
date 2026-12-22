@@ -1,10 +1,10 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { type MutableRefObject, useContext, useEffect, useRef } from "react";
+import { type MutableRefObject, useEffect, useRef } from "react";
 import * as THREE from "three";
 import { angleDelta } from "@/lib/town/movement";
-import { TownContext } from "../town-context";
+import { useTown } from "../town-context";
 import { Batched, DYNAMIC } from "./batched";
 import { Box, type Vec3 } from "./shapes";
 
@@ -24,8 +24,6 @@ export interface FigureMotion {
   phase: number;
   speed: number;
 }
-
-export type FigurePose = "stand" | "sit" | "photo";
 
 /** Where a standing figure is in the world, so it can turn its head to you. */
 export interface Watcher {
@@ -47,13 +45,6 @@ interface FigureProps {
   wave?: number;
   /** Hop while waving, the way small children say hello. */
   hops?: boolean;
-  /** What the head follows instead of the player. */
-  lookAt?: MutableRefObject<{ x: number; z: number }>;
-  /**
-   * "sit" lifts the legs level from the hips (lower the figure onto the seat),
-   * "photo" raises both arms in front.
-   */
-  pose?: FigurePose;
 }
 
 const SWING = 0.7;
@@ -66,8 +57,6 @@ const WATCH_DISTANCE = 7;
 const MAX_HEAD_TURN = 1.1;
 const WAVE_SECONDS = 1.8;
 const ARM_UP = 2.5;
-const SIT_LEGS = -Math.PI / 2;
-const PHOTO_ARMS = -1.35;
 
 /** A small blocky person. Feet sit at y = 0, facing +z. */
 export function Figure({
@@ -79,10 +68,8 @@ export function Figure({
   watch,
   wave = 0,
   hops = false,
-  lookAt,
-  pose = "stand",
 }: FigureProps) {
-  const town = useContext(TownContext);
+  const town = useTown();
   const root = useRef<THREE.Group>(null);
   const upper = useRef<THREE.Group>(null);
   const head = useRef<THREE.Group>(null);
@@ -92,8 +79,6 @@ export function Figure({
   const rightArm = useRef<THREE.Group>(null);
   const seed = useRef(Math.random() * 10);
   const waveStart = useRef(-10);
-  // 0 to 1: how far the arms are raised for a photo.
-  const photo = useRef(0);
   const now = useRef(0);
 
   useEffect(() => {
@@ -103,32 +88,17 @@ export function Figure({
   useFrame(({ clock }, delta) => {
     const time = clock.elapsedTime;
     now.current = time;
-    const sitting = pose === "sit";
     const phase = motion?.current.phase ?? 0;
-    const speed = sitting ? 0 : (motion?.current.speed ?? 0);
+    const speed = motion?.current.speed ?? 0;
     const swing = Math.sin(phase) * SWING * speed;
-    photo.current +=
-      ((pose === "photo" ? 1 : 0) - photo.current) * Math.min(1, delta * 6);
-    if (leftLeg.current) {
-      leftLeg.current.rotation.x = sitting ? SIT_LEGS : swing;
-    }
-    if (rightLeg.current) {
-      rightLeg.current.rotation.x = sitting ? SIT_LEGS : -swing;
-    }
-    if (leftArm.current) {
-      leftArm.current.rotation.x = THREE.MathUtils.lerp(
-        -swing * 0.8,
-        PHOTO_ARMS,
-        photo.current,
-      );
-    }
+    if (leftLeg.current) leftLeg.current.rotation.x = swing;
+    if (rightLeg.current) rightLeg.current.rotation.x = -swing;
+    if (leftArm.current) leftArm.current.rotation.x = -swing * 0.8;
 
     const waving = time - waveStart.current < WAVE_SECONDS;
     if (rightArm.current) {
       const arm = rightArm.current.rotation;
-      arm.x = waving
-        ? 0
-        : THREE.MathUtils.lerp(swing * 0.8, PHOTO_ARMS, photo.current);
+      arm.x = waving ? 0 : swing * 0.8;
       const lift = waving ? ARM_UP + Math.sin(time * 14) * 0.3 : 0;
       arm.z += (lift - arm.z) * Math.min(1, delta * 12);
     }
@@ -144,10 +114,9 @@ export function Figure({
         Math.sin(time * 1.8 + seed.current) * BREATH +
         Math.abs(Math.sin(phase)) * WALK_BOB * speed;
     }
-    const target = lookAt?.current ?? town?.player.current;
-    if (head.current && watch && target) {
-      const dx = target.x - watch.x;
-      const dz = target.z - watch.z;
+    if (head.current && watch) {
+      const dx = town.player.current.x - watch.x;
+      const dz = town.player.current.z - watch.z;
       const close = Math.hypot(dx, dz) < WATCH_DISTANCE;
       const turn = close
         ? THREE.MathUtils.clamp(

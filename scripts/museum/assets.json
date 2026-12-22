@@ -1,0 +1,170 @@
+{
+  "$comment": "Every third-party asset the museum bake uses. fetch-assets.mjs downloads exactly these into .museum-cache/; THIRD-PARTY.md is generated from this file. `res` is the downloaded resolution, `pack` the size pack.mjs ships (phones get 1024 at most).",
+  "licenses": {
+    "CC0-1.0": {
+      "name": "CC0 1.0 Universal (public domain)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "MIT": {
+      "name": "MIT License",
+      "url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+      "notice": "MIT License\n\nCopyright (c) 2020 Microsoft\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
+    }
+  },
+  "textures": [
+    {
+      "id": "Tiles013",
+      "name": "Tiles 013",
+      "source": "ambientcg",
+      "license": "CC0-1.0",
+      "authors": { "ambientCG": "All" },
+      "res": "2K",
+      "pack": 2048,
+      "use": "Hall floor: cream marble checker"
+    },
+    {
+      "id": "herringbone_parquet",
+      "name": "Herringbone Parquet",
+      "source": "polyhaven",
+      "license": "CC0-1.0",
+      "authors": { "Sergej Majboroda": "Photography", "Jenelle van Heerden": "Processing" },
+      "res": "2k",
+      "pack": 2048,
+      "use": "Wing floors"
+    },
+    {
+      "id": "beige_wall_001",
+      "name": "Beige Wall 001",
+      "source": "polyhaven",
+      "license": "CC0-1.0",
+      "authors": { "Dimitrios Savva": "Photography", "Rico Cilliers": "Processing" },
+      "res": "2k",
+      "pack": 1024,
+      "use": "Wall paint, ceilings and trim, tinted per room"
+    },
+    {
+      "id": "european_walnut_veneer_04",
+      "name": "European Walnut Veneer 04",
+      "source": "polyhaven",
+      "license": "CC0-1.0",
+      "authors": { "Jenelle van Heerden": "All" },
+      "res": "1k",
+      "pack": 512,
+      "use": "Bench frames, the desk and the closed doors"
+    },
+    {
+      "id": "marble_01",
+      "name": "Marble 01",
+      "source": "polyhaven",
+      "license": "CC0-1.0",
+      "authors": { "Rob Tuytel": "All" },
+      "res": "1k",
+      "pack": 512,
+      "use": "Plinths and the desk top"
+    },
+    {
+      "id": "Metal048A",
+      "name": "Metal 048 A",
+      "source": "ambientcg",
+      "license": "CC0-1.0",
+      "authors": { "ambientCG": "All" },
+      "res": "1K",
+      "pack": 512,
+      "use": "Gilt frames, and brass for stanchions and picture lights"
+    },
+    {
+      "id": "velour_velvet",
+      "name": "Velour Velvet",
+      "source": "polyhaven",
+      "license": "CC0-1.0",
+      "authors": { "colormass": "Photography", "Rico Cilliers": "Processing" },
+      "res": "1k",
+      "pack": 512,
+      "use": "Stanchion ropes"
+    },
+    {
+      "id": "brown_leather",
+      "name": "Brown Leather",
+      "source": "polyhaven",
+      "license": "CC0-1.0",
+      "authors": { "Rob Tuytel": "All" },
+      "res": "1k",
+      "pack": 512,
+      "use": "Bench cushions"
+    }
+  ],
+  "models": [
+    {
+      "id": "marble_bust_01",
+      "name": "Marble Bust 01",
+      "source": "polyhaven",
+      "license": "CC0-1.0",
+      "authors": { "Rico Cilliers": "All" },
+      "res": "1k",
+      "use": "The bust in the hall"
+    },
+    {
+      "id": "Chandelier_01",
+      "name": "Chandelier 01",
+      "source": "polyhaven",
+      "license": "CC0-1.0",
+      "authors": { "Kirill Sannikov": "All" },
+      "res": "1k",
+      "use": "Chandeliers in the hall"
+    },
+    {
+      "id": "potted_plant_02",
+      "name": "Potted Plant 02",
+      "source": "polyhaven",
+      "license": "CC0-1.0",
+      "authors": { "Rico Cilliers": "All" },
+      "res": "1k",
+      "use": "Plants by the archways"
+    }
+  ],
+  "hdris": [
+    {
+      "id": "kloofendal_43d_clear_puresky",
+      "name": "Kloofendal 43d Clear (Pure Sky)",
+      "source": "polyhaven",
+      "license": "CC0-1.0",
+      "authors": { "Greg Zaal": "All" },
+      "res": "2k",
+      "use": "Clear late-morning sky and sun"
+    }
+  ],
+  "rocketbox": {
+    "name": "Microsoft Rocketbox",
+    "repo": "microsoft/Microsoft-Rocketbox",
+    "commit": "0943055db6ec570bcef9f2c8b41c9e5467c808f9",
+    "license": "MIT",
+    "authors": { "Microsoft": "All" },
+    "use": "The people: avatars and motion-capture clips",
+    "$avatars": "`code` is the prefix of the avatar's texture files. `rig` marks the avatar whose skeleton the clips of its gender are exported on.",
+    "avatars": [
+      { "id": "Male_Adult_07", "group": "Adults", "code": "m013", "gender": "m", "role": "player", "rig": true },
+      { "id": "Business_Female_01", "group": "Professions", "code": "f014", "gender": "f", "role": "visitor", "rig": true },
+      { "id": "Female_Adult_14", "group": "Adults", "code": "f017", "gender": "f", "role": "visitor" },
+      { "id": "Male_Adult_08", "group": "Adults", "code": "m014", "gender": "m", "role": "visitor" },
+      { "id": "Male_Adult_03", "group": "Adults", "code": "m004", "gender": "m", "role": "visitor" }
+    ],
+    "$clips": "`file` is the clip's name without its m_/f_ prefix and .max.fbx suffix, in Assets/Animations/all_animations_max_motextr_<folder>. `set` core loads before the cover lifts, life after. Clips without `genders` come in both.",
+    "clips": [
+      { "id": "idle", "file": "idle_neutral_01", "folder": "static", "set": "core" },
+      { "id": "walk", "file": "walk_neutral_01", "folder": "xy", "set": "core" },
+      { "id": "walk_fast", "file": "walk_fast_01", "folder": "xy", "set": "core" },
+      { "id": "jog", "file": "run_slow_01", "folder": "xy", "set": "core", "genders": ["m"] },
+      { "id": "stroll", "file": "walk_stroll_01", "folder": "xy", "set": "life" },
+      { "id": "look_around", "file": "idle_look_around_01", "folder": "static", "set": "life" },
+      { "id": "take_picture", "file": "take_picture", "folder": "static", "set": "life" },
+      { "id": "phone", "file": "cell_phone_textmessage", "folder": "static", "set": "life" },
+      { "id": "talk", "file": "gestic_talk_neutral_01", "folder": "static", "set": "life" },
+      { "id": "listen", "file": "gestic_listen_neutral_01", "folder": "static", "set": "life" },
+      { "id": "sit", "file": "sit_chair_idle_neutral_01", "folder": "static", "set": "life" },
+      { "id": "sit_down", "file": "sit_down_chair_01", "folder": "xyz", "set": "life" },
+      { "id": "stand_up", "file": "sit_stand_up_chair_01", "folder": "xyz", "set": "life" },
+      { "id": "wave", "file": "wave_01", "folder": "static", "set": "life" },
+      { "id": "present", "file": "gestic_presentation_left_01", "folder": "static", "set": "life" }
+    ]
+  }
+}

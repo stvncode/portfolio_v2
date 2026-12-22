@@ -3,16 +3,17 @@ export type Tier = 0 | 1 | 2;
 export interface TierSettings {
   /** Upper bound of the canvas device pixel ratio. */
   dpr: number;
-  /** Mirror-like floor reflections. */
-  reflector: boolean;
-  bloom: boolean;
-  /** Share of the light shafts drawn under each skylight. */
-  shafts: number;
-  sparkles: boolean;
+  /** MSAA, bloom and AgX in a post-processing composer. Without it the renderer tone-maps and the canvas antialiases. */
+  post: boolean;
+  /** The planar reflection on polished floors. */
+  mirror: boolean;
+  /** Ambient occlusion, which grounds the people. */
+  ao: boolean;
+  /** Depth of field in a close-up. */
+  dof: boolean;
   visitors: number;
-  kids: number;
   anisotropy: number;
-  /** Load the @1k screenshots instead of the full-size ones. */
+  /** Phone-size lightmaps, avatar textures and screenshots. Only the starting tier's value counts, so a step never refetches. */
   smallTextures: boolean;
 }
 
@@ -27,39 +28,9 @@ export interface DeviceHints {
 }
 
 export const TIERS: Record<Tier, TierSettings> = {
-  0: {
-    dpr: 1.25,
-    reflector: false,
-    bloom: false,
-    shafts: 0.5,
-    sparkles: false,
-    visitors: 7,
-    kids: 4,
-    anisotropy: 4,
-    smallTextures: true,
-  },
-  1: {
-    dpr: 1.5,
-    reflector: false,
-    bloom: true,
-    shafts: 1,
-    sparkles: true,
-    visitors: 10,
-    kids: 6,
-    anisotropy: 8,
-    smallTextures: false,
-  },
-  2: {
-    dpr: 1.75,
-    reflector: true,
-    bloom: true,
-    shafts: 1,
-    sparkles: true,
-    visitors: 14,
-    kids: 6,
-    anisotropy: 8,
-    smallTextures: false,
-  },
+  0: { dpr: 1.5, post: false, mirror: false, ao: false, dof: false, visitors: 4, anisotropy: 4, smallTextures: true },
+  1: { dpr: 1.5, post: true, mirror: false, ao: false, dof: false, visitors: 8, anisotropy: 8, smallTextures: false },
+  2: { dpr: 1.75, post: true, mirror: true, ao: true, dof: true, visitors: 12, anisotropy: 8, smallTextures: false },
 };
 
 const SMALL_SCREEN = 500;

@@ -3,13 +3,14 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { CAMERA_WALLS, type View } from "@/lib/museum/plan";
 import { rayBoxes } from "@/lib/museum/space";
 import { angleDelta } from "@/lib/town/movement";
-import { CAMERA_WALLS } from "../floor-plan";
 import { TAP_SLOP, useMuseum } from "../museum-context";
 
-const FOV = 55;
-const PORTRAIT_FOV = 70;
+/** A normal lens, for a photographic look. */
+const FOV = 45;
+const PORTRAIT_FOV = 60;
 /** The point the camera turns around: about shoulder height, a little to your right. */
 const PIVOT_HEIGHT = 1.45;
 const SHOULDER = 0.45;
@@ -17,10 +18,11 @@ const SHOULDER = 0.45;
 const PITCH = 0.18;
 const MIN_PITCH = -0.4;
 const MAX_PITCH = 0.85;
-const DISTANCE = 3.6;
-const PORTRAIT_DISTANCE = 4;
+// Further back than with a wide lens, so you take up about as much of the frame.
+const DISTANCE = 4.5;
+const PORTRAIT_DISTANCE = 4.8;
 const MIN_DISTANCE = 1.8;
-const MAX_DISTANCE = 6;
+const MAX_DISTANCE = 7.5;
 const WHEEL_STEP = 0.1;
 const FOLLOW = 12;
 /** Closest the camera comes when a wall is in the way. */
@@ -47,8 +49,9 @@ const back = new THREE.Vector3();
 /**
  * Third-person camera over your shoulder. Drag to look around, use the wheel to
  * come closer or step back; it pulls in rather than look through a wall.
+ * With a `view`, it holds that fixed camera instead, to compare with the bake's reference render.
  */
-export function CameraRig() {
+export function CameraRig({ view }: { view?: View }) {
   const museum = useMuseum();
   const { camera, gl, size } = useThree();
   const portrait = size.width < size.height;
@@ -64,9 +67,9 @@ export function CameraRig() {
 
   useLayoutEffect(() => {
     const perspective = camera as THREE.PerspectiveCamera;
-    perspective.fov = portrait ? PORTRAIT_FOV : FOV;
+    perspective.fov = view?.fov ?? (portrait ? PORTRAIT_FOV : FOV);
     perspective.updateProjectionMatrix();
-  }, [camera, portrait]);
+  }, [camera, portrait, view]);
 
   useEffect(() => {
     const element = gl.domElement;
@@ -125,6 +128,11 @@ export function CameraRig() {
   }, [gl, museum.yaw]);
 
   useFrame((_, rawDelta) => {
+    if (view) {
+      camera.position.set(view.position.x, view.position.y, view.position.z);
+      camera.lookAt(view.target.x, view.target.y, view.target.z);
+      return;
+    }
     const delta = Math.min(rawDelta, MAX_FRAME);
     const player = museum.player.current;
     const yaw = museum.yaw;
