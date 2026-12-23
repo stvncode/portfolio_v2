@@ -109,8 +109,9 @@ export default function MuseumApp({ stage, onStage }: MuseumAppProps) {
   useEffect(() => sound.hush(listening), [sound, listening]);
 
   // The quality tier is on the page for devtools and performance scripts.
+  // Black, since what is behind the canvas shines through the soft edges of hair and needles.
   return (
-    <div className="fixed inset-0 select-none overflow-hidden bg-[#efe9df] [&_button]:touch-manipulation" data-tier={tier}>
+    <div className="fixed inset-0 select-none overflow-hidden bg-black [&_button]:touch-manipulation" data-tier={tier}>
       <Canvas
         dpr={[1, TIERS[tier].dpr]}
         // With post-processing the composer resolves MSAA and tone-maps; without it the canvas and renderer do.

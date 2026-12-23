@@ -3,7 +3,7 @@ import type { CastMember, Role } from "@/data/museum-cast";
 import { angleDelta, collides, slide } from "@/lib/town/movement";
 import type { Point } from "@/lib/town/pathfinding";
 import { type Interest, type Presence, sameInterest, type Sight, SIGHTS } from "./interest";
-import { BENCHES, BOUNDS, BUST_PLINTH, GUIDE_HOME, OBSTACLES, ROOMS } from "./plan";
+import { BENCHES, BOUNDS, GUIDE_HOME, OBSTACLES, ROOMS, TREE } from "./plan";
 import { route } from "./route";
 import { type RoomId, roomAt, toWorld, type ViewSpot } from "./space";
 import { type Body, push, steer } from "./steer";
@@ -126,8 +126,8 @@ const PULL = { painting: 1, sculpture: 2, centerpiece: 3, "mona-lisa": 6, portra
 /** Portraits that hang higher than this, in metres, are over the heads of the people looking at those below. */
 const LOW = 3;
 const SEAT_PULL = 0.7;
-/** The marble bust in the hall: how many can stand around it, how far from its middle, and how it draws them. */
-const BUST = { spots: 6, away: 2.1, pull: 1.2 };
+/** The Christmas tree in the hall: how many can stand around it, how far from its middle, and how it draws them. */
+const AROUND_TREE = { spots: 6, away: 3.6, pull: 2 };
 
 /** Where the guard keeps an eye on things, as (room, metres in, metres right of the middle, heading in the room's frame). */
 const GUARD_POSTS: [RoomId, number, number, number][] = [
@@ -417,10 +417,10 @@ function visitorPlaces(): Place[] {
       places.push({ spot, room: sight.room, sees: sight.interest, seat: false, pull, stay });
     }
   }
-  for (let index = 0; index < BUST.spots; index += 1) {
-    const facing = (index / BUST.spots) * Math.PI * 2;
-    const spot = { x: BUST_PLINTH.x - Math.sin(facing) * BUST.away, z: BUST_PLINTH.z - Math.cos(facing) * BUST.away, facing };
-    if (!collides(spot.x, spot.z, BODY_RADIUS, OBSTACLES)) places.push({ spot, room: "hall", sees: null, seat: false, pull: BUST.pull, stay: STAY.painting });
+  for (let index = 0; index < AROUND_TREE.spots; index += 1) {
+    const facing = (index / AROUND_TREE.spots) * Math.PI * 2;
+    const spot = { x: TREE.x - Math.sin(facing) * AROUND_TREE.away, z: TREE.z - Math.cos(facing) * AROUND_TREE.away, facing };
+    if (!collides(spot.x, spot.z, BODY_RADIUS, OBSTACLES)) places.push({ spot, room: "hall", sees: null, seat: false, pull: AROUND_TREE.pull, stay: STAY.painting });
   }
   for (const bench of BENCHES) {
     for (const side of [-1, 1]) {

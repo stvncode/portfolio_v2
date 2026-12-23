@@ -9,7 +9,8 @@ Every room in the plan is built into one scene, so daylight bounces through the 
   Lightmap (TEXCOORD_1) addresses the atlas named by the node's `lightmap` extra. Nodes also carry `room`, and
   `exhibit` on frames, mats, glass and canvases (exhibit_<id>__<part>_canvas, with 0..1 UVs). The contributors'
   portraits share one frame, mat, glass and light mesh; their canvases and cards are named by plan.ts.
-- <room>-props.glb: the scanned CC0 models, with their own textures. They cast shadows in the bake but are not in it.
+- <room>-props.glb: the scanned CC0 models and the Christmas tree, its lamps as bare points, with their own textures.
+  They cast shadows in the bake but are not in it.
 - <room>_lm<i>.png: lightmap atlas i, linear irradiance divided by its `scale`, as 8-bit sRGB.
 - sky.png: the sky through the glass, without its sun, tone-mapped like the renders.
 - ref_<view>.png: Cycles renders from the plan's views.
@@ -90,6 +91,8 @@ LABEL_COLOR = (0.8, 0.78, 0.72)
 SLAB_DEPTH = 0.05
 # How far lettering without a card of its own floats off what it is on.
 LETTERING_GAP = 0.002
+# How many lights stand for the bulbs of a model that has hundreds.
+BULB_LIGHTS = 28
 # The radius of the wash spots, which softens the shadow a frame's moulding casts on its print.
 WASH_RADIUS = 0.12
 
@@ -1025,13 +1028,28 @@ def _prop(scene, rid, pr, mats, H):
 
 
 def _lamp(objs, lamp):
-    """A warm point light in the middle of a model's bounds, for a lamp that is switched on."""
+    """Warm point lights for a model that is switched on: spread over its bulbs if it has any, else one in its middle."""
     corners = [o.matrix_world @ Vector(c) for o in objs for c in o.bound_box]
+    middle = sum(corners, Vector()) / len(corners)
+    bulbs = [o.matrix_world @ v.co for o in objs if not o.data.polygons for v in o.data.vertices]
+    spots, size = (_spread(bulbs, BULB_LIGHTS), 0.1) if bulbs else ([middle], 0.3)
     ld = bpy.data.lights.new(f"lamp_{objs[0].name}", "POINT")
-    ld.energy, ld.color, ld.shadow_soft_size = lamp["power"], lamp["color"], 0.3
-    ob = bpy.data.objects.new(ld.name, ld)
-    ob.location = sum(corners, Vector()) / len(corners)
-    bpy.context.scene.collection.objects.link(ob)
+    ld.energy, ld.color, ld.shadow_soft_size = lamp["power"] / len(spots), lamp["color"], size
+    for spot in spots:
+        ob = bpy.data.objects.new(ld.name, ld)
+        ob.location = spot
+        bpy.context.scene.collection.objects.link(ob)
+
+
+def _spread(points, count):
+    """`count` of the points, as far apart as they go: each next one is the farthest from those already taken."""
+    taken = [points[0]]
+    gaps = [(p - points[0]).length for p in points]
+    while len(taken) < count:
+        farthest = points[max(range(len(points)), key=gaps.__getitem__)]
+        taken.append(farthest)
+        gaps = [min(gap, (p - farthest).length) for gap, p in zip(gaps, points)]
+    return taken
 
 
 def _placer(pos, rot):
@@ -1200,7 +1218,7 @@ def _lettering(b, fr, s, z, text, width, mat):
 
 
 def _import_model(pr, rid):
-    """Imports a Poly Haven glTF and stands it with its bounds' bottom centre at `pos`, turned and scaled."""
+    """Imports a model's glTF and stands it with its bounds' bottom centre at `pos`, turned and scaled."""
     path = os.path.join(ARGS.assets, "models", pr["asset"], f"{pr['asset']}.gltf")
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=path)
@@ -1854,7 +1872,8 @@ def _export(objs, path, images):
     _select(objs)
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_texcoords=True,
                               export_normals=True, export_materials="EXPORT", export_image_format=images,
-                              export_yup=True, export_extras=True, export_lights=False, export_cameras=False)
+                              export_yup=True, export_extras=True, export_lights=False, export_cameras=False,
+                              use_mesh_vertices=True)
 
 
 def _render_views(plan, args):

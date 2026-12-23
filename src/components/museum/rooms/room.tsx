@@ -15,9 +15,12 @@ import { TEXT_PREFIX, textCardTexture } from "../render/text-cards";
 import { useWorld } from "../render/world";
 import { Print } from "./print";
 import { Skyline } from "./skyline";
+import { TreeLamps } from "./tree-lamps";
 
 /** How brightly a switched-on lamp's shades glow, before exposure: enough to bloom a little. */
 const LAMP_GLOW = 3;
+/** What the names of the Christmas tree's parts start with. */
+const TREE_PREFIX = "tree_";
 
 interface RoomProps {
   id: RoomId;
@@ -99,11 +102,12 @@ export function Room({ id, small, anisotropy }: RoomProps) {
   );
 }
 
-/** The scanned models of a room, lit by the irradiance grid where they stand and by the room's probe. */
+/** The scanned models of a room and the Christmas tree, lit by the irradiance grid where they stand and by the room's probe. */
 function Props({ id, scene }: { id: RoomId; scene: THREE.Object3D }) {
   const { lighting } = useWorld();
   const receivers = useRef<{ at: THREE.Vector3; sh: THREE.Vector3[] }[]>([]);
   const version = useRef(-1);
+  const treeLamps = useMemo(() => scene.getObjectByName(`${TREE_PREFIX}lamps`), [scene]);
 
   useLayoutEffect(() => {
     const { envMap } = lighting.rooms[id]!;
@@ -118,12 +122,26 @@ function Props({ id, scene }: { id: RoomId; scene: THREE.Object3D }) {
       if (material.name.startsWith("lamps_")) {
         material.emissive.setRGB(...LAMP_COLOR, THREE.LinearSRGBColorSpace).multiplyScalar(LAMP_GLOW);
       }
-      patchMaterial(material, { sh });
+      const leaves = material.name === `${TREE_PREFIX}needles`;
+      material.alphaToCoverage = leaves;
+      patchMaterial(material, { sh, leaves });
       list.push({ at: new THREE.Box3().setFromObject(object).getCenter(new THREE.Vector3()), sh });
     });
     receivers.current = list;
     version.current = -1;
   }, [scene, id, lighting]);
+
+  // The hall's light is captured from the middle of the tree.
+  useLayoutEffect(() => {
+    const tree: THREE.Object3D[] = [];
+    scene.traverse((object) => {
+      if (object.name.startsWith(TREE_PREFIX)) tree.push(object);
+    });
+    for (const part of tree) lighting.hidden.add(part);
+    return () => {
+      for (const part of tree) lighting.hidden.delete(part);
+    };
+  }, [scene, lighting]);
 
   useFrame(() => {
     if (version.current === lighting.version) return;
@@ -131,7 +149,12 @@ function Props({ id, scene }: { id: RoomId; scene: THREE.Object3D }) {
     for (const { at, sh } of receivers.current) lighting.sample(id, at.x, at.z, sh);
   });
 
-  return <primitive object={scene} />;
+  return (
+    <>
+      <primitive object={scene} />
+      {treeLamps instanceof THREE.Points && <TreeLamps points={treeLamps} />}
+    </>
+  );
 }
 
 /** The plan material names the room's meshes use. */

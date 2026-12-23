@@ -101,7 +101,7 @@ export interface Stanchions {
   open?: boolean;
 }
 
-/** A scanned CC0 model by its Poly Haven id, placed by the bottom of its bounds. */
+/** A scanned CC0 model by its Poly Haven id, or the Christmas tree, placed by the bottom of its bounds. */
 export interface Model {
   room: RoomId;
   asset: string;
@@ -112,8 +112,8 @@ export interface Model {
   scale: number;
   /** Half the width of floor it blocks, for the ones that stand on it. */
   radius?: number;
-  /** Watts of warm light from its middle, for lamps that are switched on. */
-  lamp?: number;
+  /** Its light if it is switched on, in watts and linear RGB: spread over its bulbs if it has any, else from its middle. */
+  lamp?: { power: number; color: Rgb };
 }
 
 /** A fixed camera for the Cycles reference renders and the browser screenshots compared with them. */
@@ -174,8 +174,11 @@ export const ROOMS: Record<RoomId, Room> = {
 /** Every room off the hall, each behind an archway: the wings and the contributors' room. */
 export const GALLERIES: RoomId[] = [...RELEASES, "contributors"];
 
-/** A few steps inside the main doors, facing the wings: far enough in for the camera to sit at its full distance. */
-export const SPAWN = { x: 0, z: 6.2, heading: Math.PI };
+/**
+ * A few steps inside the main doors, facing the wings: far enough in for the camera to sit at its full distance,
+ * and off to the left, so you don't stand in front of the tree.
+ */
+export const SPAWN = { x: -1.2, z: 6.2, heading: Math.PI };
 
 /** The wings you look into through their archways from the spawn. */
 export const WINGS_AT_SPAWN: Release[] = RELEASES.filter((release) => {
@@ -392,11 +395,14 @@ export const PEOPLE_TEXT = { width: 2.1, height: 2.4, v: -4.4, centre: 1.75 };
 
 /** The colour of incandescent lamps, linear. */
 export const LAMP_COLOR: Rgb = [1, 0.78, 0.56];
-const CHANDELIER_WATTS = 120;
+const CHANDELIER_LIGHT = { power: 120, color: LAMP_COLOR };
 
-export const BUST_PLINTH: Plinth = { room: "hall", x: 0, z: 0, w: 0.7, d: 0.7, height: 1.2 };
-/** Half the side of the rope square around the bust. */
-const BUST_ROPE = 1.3;
+/** The Christmas tree under the pyramid: how much of it, from the floor up, the camera doesn't look through. */
+export const TREE: Solid = { x: 0, z: 0, w: 3.2, d: 3.2, height: 4 };
+/** Warmer than the other lamps: tone mapping turns something as bright as its bulbs paler. */
+export const TREE_LIGHT: { power: number; color: Rgb } = { power: 400, color: [1, 0.6, 0.27] };
+/** The rope square around the tree: half its side, and how many lengths of rope make up a side. */
+const TREE_ROPE = { half: 2.7, lengths: 3 };
 
 /** The low stone dais a centrepiece stands on, and how tall the piece on it may rise. */
 export const DAIS = { height: 0.3, maxHeight: 3 };
@@ -411,9 +417,9 @@ export const WALL_PLINTH = { gap: 0.15, height: 0.45, maxHeight: 2.4 };
 const MONA_LISA_ROPE = { half: 4, out: 1.6, back: 0.35, posts: 5 };
 
 export const MODELS: Model[] = [
-  { room: "hall", asset: "marble_bust_01", x: 0, y: BUST_PLINTH.height, z: 0, heading: 0, scale: 2 },
-  { room: "hall", asset: "Chandelier_01", x: -10, y: 6.5, z: 0, heading: 0, scale: 2.5, lamp: CHANDELIER_WATTS },
-  { room: "hall", asset: "Chandelier_01", x: 10, y: 6.5, z: 0, heading: 0, scale: 2.5, lamp: CHANDELIER_WATTS },
+  { room: "hall", asset: "christmas_tree", x: TREE.x, y: 0, z: TREE.z, heading: 0, scale: 1, lamp: TREE_LIGHT },
+  { room: "hall", asset: "Chandelier_01", x: -10, y: 6.5, z: 0, heading: 0, scale: 2.5, lamp: CHANDELIER_LIGHT },
+  { room: "hall", asset: "Chandelier_01", x: 10, y: 6.5, z: 0, heading: 0, scale: 2.5, lamp: CHANDELIER_LIGHT },
   ...archPlants("2.8", [0, 2]),
   ...archPlants("2.9", [4.1, 1]),
   ...archPlants("2.10", [5.3, 2.7]),
@@ -494,14 +500,13 @@ export const PIECES: string[] = EXHIBITS.filter((exhibit) => exhibit.form === "s
   (exhibit) => exhibit.id,
 );
 
-/** The plinths of the bust, the skyline and the sculptures against a wall. The centrepieces' daises are their floor slots. */
+/** The plinths of the skyline and the sculptures against a wall. The centrepieces' daises are their floor slots. */
 export const PLINTHS: Plinth[] = [
-  BUST_PLINTH,
   { room: "contributors", ...SKYLINE.rect, height: SKYLINE.height, material: "dark_marble" },
   ...PIECES.filter((id) => SLOTS[id].wall !== "floor").map(standOf),
 ];
 
-export const STANCHIONS: Stanchions[] = [{ room: "hall", posts: squareAround(BUST_PLINTH, BUST_ROPE) }, monaLisaRope()];
+export const STANCHIONS: Stanchions[] = [{ room: "hall", posts: squareAround(TREE, TREE_ROPE.half, TREE_ROPE.lengths) }, monaLisaRope()];
 
 export const VIEWS: View[] = [
   { id: "hall-entrance", position: { x: 0, y: EYE, z: 9.5 }, target: { x: 0, y: 4, z: -11 }, fov: 60 },
@@ -547,7 +552,7 @@ export const OBSTACLES: Rect[] = [
 ];
 
 /** What the camera can't see through. */
-export const CAMERA_WALLS: Solid[] = [...WALLS, ...PANELS];
+export const CAMERA_WALLS: Solid[] = [...WALLS, ...PANELS, TREE];
 
 export const BOUNDS: Bounds = boundsOf(Object.values(ROOMS));
 
@@ -721,13 +726,14 @@ function toSun(elevation: number, azimuth: number): Vec3Like {
   return { x: Math.sin(around) * Math.cos(up), y: Math.sin(up), z: -Math.cos(around) * Math.cos(up) };
 }
 
-/** Four posts at the corners of a square `half` metres out from the plinth's middle. */
-function squareAround(plinth: Plinth, half: number): Point[] {
+/** The posts, in order, for `lengths` of rope along each side of a square `half` metres out from a point. */
+function squareAround({ x, z }: Point, half: number, lengths: number): Point[] {
+  const steps = Array.from({ length: lengths }, (_, index) => -half + (2 * half * index) / lengths);
   return [
-    { x: plinth.x - half, z: plinth.z - half },
-    { x: plinth.x + half, z: plinth.z - half },
-    { x: plinth.x + half, z: plinth.z + half },
-    { x: plinth.x - half, z: plinth.z + half },
+    ...steps.map((along) => ({ x: x + along, z: z - half })),
+    ...steps.map((along) => ({ x: x + half, z: z + along })),
+    ...steps.map((along) => ({ x: x - along, z: z + half })),
+    ...steps.map((along) => ({ x: x - half, z: z - along })),
   ];
 }
 

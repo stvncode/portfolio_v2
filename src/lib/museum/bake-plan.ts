@@ -17,7 +17,6 @@ import {
   GALLERIES,
   INFO_DESK,
   LABEL,
-  LAMP_COLOR,
   labelName,
   MATERIALS,
   MODELS,
@@ -312,7 +311,7 @@ function propsOf(id: RoomId) {
       pos: vec3(model),
       rot: degrees(model.heading),
       scale: model.scale,
-      lamp: model.lamp ? { power: model.lamp, color: LAMP_COLOR } : null,
+      lamp: model.lamp ?? null,
     })),
   ];
 }

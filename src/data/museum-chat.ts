@@ -387,7 +387,7 @@ export const GUARD: Greetings & { where: Line; favourite: { exhibit: string } & 
   again: [
     { clip: "nod", says: "Hello again. All quiet. The paintings haven't moved, and I would know." },
     { clip: "talk_happy", says: "Back again? Good. Still no flash, please, but you knew that." },
-    { clip: "laugh", says: "There you are. I was just telling the bust in the hall about you. A good listener." },
+    { clip: "laugh", says: "There you are. I was just telling the Christmas tree about you. A good listener." },
   ],
   where: { clip: "present", says: "I've walked every metre of this place, most of it twice today. What are you looking for?" },
   favourite: {

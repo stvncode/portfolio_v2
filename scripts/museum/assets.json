@@ -99,15 +99,6 @@
   ],
   "models": [
     {
-      "id": "marble_bust_01",
-      "name": "Marble Bust 01",
-      "source": "polyhaven",
-      "license": "CC0-1.0",
-      "authors": { "Rico Cilliers": "All" },
-      "res": "1k",
-      "use": "The bust in the hall"
-    },
-    {
       "id": "Chandelier_01",
       "name": "Chandelier 01",
       "source": "polyhaven",
