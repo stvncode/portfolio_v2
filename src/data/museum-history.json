@@ -1,0 +1,2305 @@
+{
+  "player-merging": {
+    "milestones": [
+      {
+        "date": "2026-02-04",
+        "title": "A tidier player list",
+        "text": "The player list learned to show every way a speaker can be reached, ready for the big merge.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 1409,
+            "title": "Prepare the frontend for upcoming (multi)protocol support",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-02-15",
+        "title": "Three players become one",
+        "text": "A speaker reachable over AirPlay, Chromecast and DLNA now shows up as a single player.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 3150,
+            "title": "Merge players with multiple protocols together",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-03-03",
+        "title": "Links that survive restarts",
+        "text": "Music Assistant got better at remembering which players belong together, even after a restart.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 3294,
+            "title": "Improve protocol linking reliability and restart resilience",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-03-25",
+        "title": "Released in 2.8",
+        "text": "One player per speaker arrives for everyone. It was a big enough change that all players had to be reset.",
+        "prs": []
+      },
+      {
+        "date": "2026-07-23",
+        "title": "Settings stay put",
+        "text": "Your custom names, settings and groups now stay with a speaker when its players are merged or replaced.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 4929,
+            "title": "Keep settings and group memberships when universal players merge or get replaced",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-17",
+        "title": "Merge them yourself",
+        "text": "If one speaker still shows up twice, you can now merge the two yourself, or split them apart again.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 7552,
+            "title": "Merge two players that turn out to be one device",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "frontend",
+            "number": 3228,
+            "title": "Merge two players into one, or split an output off as its own player",
+            "author": "marcelveldt"
+          }
+        ]
+      }
+    ],
+    "makers": [
+      "marcelveldt"
+    ]
+  },
+  "genres-explorer": {
+    "milestones": [
+      {
+        "date": "2025-11-30",
+        "title": "The first building block",
+        "text": "It began with a small step: genres became a kind of item Music Assistant knows about.",
+        "prs": [
+          {
+            "repo": "models",
+            "number": 137,
+            "title": "Add Genre MediaType",
+            "author": "jozefKruszynski"
+          }
+        ]
+      },
+      {
+        "date": "2026-02-23",
+        "title": "Genres join the library",
+        "text": "Genres got their own library page, detail pages and favourites, with names like indie rock grouped under Rock.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 3164,
+            "title": "Feat/genres-v2-implementation",
+            "author": "jozefKruszynski"
+          },
+          {
+            "repo": "frontend",
+            "number": 1459,
+            "title": "feat(genres): Genre frontend implementation",
+            "author": "jozefKruszynski"
+          }
+        ]
+      },
+      {
+        "date": "2026-02-23",
+        "title": "An icon for every genre",
+        "text": "Every default genre got its own icon, so the page is easy to scan at a glance.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 3223,
+            "title": "Add genre icons and SVG handling to imageproxy",
+            "author": "MarvinSchenkel"
+          }
+        ]
+      },
+      {
+        "date": "2026-03-24",
+        "title": "Tidying up",
+        "text": "Double genres can be merged into one, and genres you never want to see can be left out.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 3236,
+            "title": "feat(genres): add merge genres functionality",
+            "author": "jozefKruszynski"
+          },
+          {
+            "repo": "server",
+            "number": 3453,
+            "title": "Global genre exclusion",
+            "author": "jozefKruszynski"
+          },
+          {
+            "repo": "frontend",
+            "number": 1494,
+            "title": "Feat/genre-merge",
+            "author": "jozefKruszynski"
+          },
+          {
+            "repo": "frontend",
+            "number": 1620,
+            "title": "Global genre exclusion",
+            "author": "jozefKruszynski"
+          }
+        ]
+      },
+      {
+        "date": "2026-03-25",
+        "title": "Released in 2.8",
+        "text": "Pick a genre, press play, and let the mood choose the music.",
+        "prs": []
+      },
+      {
+        "date": "2026-12-07",
+        "title": "Your own genre pictures",
+        "text": "You can now give a genre a picture of your own in place of the standard icon.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 5753,
+            "title": "Add custom image upload for media items, scoped to genres",
+            "author": "jozefKruszynski"
+          },
+          {
+            "repo": "frontend",
+            "number": 2539,
+            "title": "Add custom genre image upload and rendering",
+            "author": "jozefKruszynski"
+          }
+        ]
+      }
+    ],
+    "makers": [
+      "jozefKruszynski",
+      "MarvinSchenkel"
+    ]
+  },
+  "new-sources-speakers": {
+    "milestones": [
+      {
+        "date": "2026-01-04",
+        "title": "Pandora opens the season",
+        "text": "Pandora was the first new arrival, bringing your saved radio stations with it.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 2503,
+            "title": "Add Pandora provider",
+            "author": "OzGav"
+          }
+        ]
+      },
+      {
+        "date": "2026-01-19",
+        "title": "Independent music and radio",
+        "text": "Bandcamp, SomaFM and the Austrian public broadcaster ORF joined within a week of each other.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 2871,
+            "title": "Add Bandcamp Music Provider",
+            "author": "ALERTua"
+          },
+          {
+            "repo": "server",
+            "number": 2981,
+            "title": "Add SomaFM Radio provider",
+            "author": "macegr"
+          },
+          {
+            "repo": "server",
+            "number": 2968,
+            "title": "orf radiothek provider",
+            "author": "DButter"
+          }
+        ]
+      },
+      {
+        "date": "2026-02-10",
+        "title": "More streaming services",
+        "text": "Yandex Music, YouSee Musik, Zvuk and KION followed within two weeks.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 3002,
+            "title": "Add Yandex Music provider",
+            "author": "trudenboy"
+          },
+          {
+            "repo": "server",
+            "number": 3043,
+            "title": "Add YouSee Musik provider",
+            "author": "math625f"
+          },
+          {
+            "repo": "server",
+            "number": 3090,
+            "title": "Add Zvuk Music provider",
+            "author": "trudenboy"
+          },
+          {
+            "repo": "server",
+            "number": 3100,
+            "title": "Add KION Music (MTS Music) provider",
+            "author": "trudenboy"
+          }
+        ]
+      },
+      {
+        "date": "2026-03-04",
+        "title": "New speakers and players",
+        "text": "Denon HEOS speakers, Dashie Kiosk tablets and sound cast from Android with AriaCast all found a place.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 2986,
+            "title": "Add HEOS Player provider",
+            "author": "Tommatheussen"
+          },
+          {
+            "repo": "server",
+            "number": 3180,
+            "title": "Add Dashie Kiosk player provider",
+            "author": "jwlerch78"
+          },
+          {
+            "repo": "server",
+            "number": 3061,
+            "title": "Added AriaCast Receiver plugin for Music Assistant",
+            "author": "AirPlr"
+          }
+        ]
+      },
+      {
+        "date": "2026-03-12",
+        "title": "Music from your own server",
+        "text": "Emby libraries and music on NFS network shares can now be added too.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 3096,
+            "title": "Add Emby Music Provider",
+            "author": "hatharry"
+          },
+          {
+            "repo": "server",
+            "number": 3276,
+            "title": "Add NFS Filesystem Provider",
+            "author": "OzGav"
+          }
+        ]
+      },
+      {
+        "date": "2026-03-25",
+        "title": "Released in 2.8",
+        "text": "Ten new music sources, two new player types and a new plugin arrive together.",
+        "prs": []
+      }
+    ],
+    "makers": [
+      "trudenboy",
+      "OzGav",
+      "ALERTua",
+      "macegr",
+      "DButter",
+      "math625f",
+      "Tommatheussen",
+      "jwlerch78",
+      "AirPlr",
+      "hatharry"
+    ]
+  },
+  "karaoke-lyrics": {
+    "milestones": [
+      {
+        "date": "2026-03-13",
+        "title": "Lyrics join the party",
+        "text": "The party screen can show lyrics in time with the song, or put them front and centre in karaoke mode.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 3363,
+            "title": "Add Lyrics and Karaoke to Party Mode",
+            "author": "apophisnow"
+          },
+          {
+            "repo": "frontend",
+            "number": 1565,
+            "title": "Party mode lyrics and karaoke",
+            "author": "apophisnow"
+          }
+        ]
+      },
+      {
+        "date": "2026-03-16",
+        "title": "Ready before you sing",
+        "text": "The host can choose whether a line lights up just ahead of time or right as it is sung.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 3404,
+            "title": "Lyrics Viewer karaoke option for Party",
+            "author": "apophisnow"
+          }
+        ]
+      },
+      {
+        "date": "2026-03-25",
+        "title": "Released in 2.8",
+        "text": "Karaoke comes built in with Party, so the party screen can lead the singalong.",
+        "prs": []
+      },
+      {
+        "date": "2026-05-19",
+        "title": "Nudge the timing",
+        "text": "When lyrics in the full-screen player run early or late, a small control lets you shift them into place.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 1755,
+            "title": "Add Lyrics offset functionality",
+            "author": "OzGav"
+          }
+        ]
+      },
+      {
+        "date": "2026-07-17",
+        "title": "Cleaner lyric lines",
+        "text": "Stray song details no longer turn up between the lyrics, and repeated choruses appear where they should.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 4823,
+            "title": "Normalise synced (LRC) lyrics before storing or serving them",
+            "author": "OzGav"
+          }
+        ]
+      }
+    ],
+    "makers": [
+      "apophisnow",
+      "OzGav"
+    ]
+  },
+  "party-mode-dashboard": {
+    "milestones": [
+      {
+        "date": "2026-03-06",
+        "title": "The jukebox is born",
+        "text": "Guests scan a QR code to add songs without logging in, while a jukebox screen shows what is playing.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 2911,
+            "title": "Party mode",
+            "author": "apophisnow"
+          },
+          {
+            "repo": "frontend",
+            "number": 1344,
+            "title": "Feature: Party mode",
+            "author": "apophisnow"
+          }
+        ]
+      },
+      {
+        "date": "2026-03-10",
+        "title": "Boost your favourite",
+        "text": "After feedback from beta testers, guests can now boost a song so it plays sooner.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 3350,
+            "title": "Party mode enhancements",
+            "author": "apophisnow"
+          },
+          {
+            "repo": "frontend",
+            "number": 1544,
+            "title": "Party mode enhancements",
+            "author": "apophisnow"
+          }
+        ]
+      },
+      {
+        "date": "2026-03-25",
+        "title": "Finishing touches",
+        "text": "Hosts can name their party, change the text by the QR code and switch guest access on or off.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 3471,
+            "title": "Extend Party mode configuration",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "frontend",
+            "number": 1644,
+            "title": "Party mode updates",
+            "author": "stvncode"
+          }
+        ]
+      },
+      {
+        "date": "2026-03-25",
+        "title": "Released in 2.8",
+        "text": "Party comes built in, and the release takes its name from it: Let's get this party started.",
+        "prs": []
+      },
+      {
+        "date": "2026-04-04",
+        "title": "No more repeats",
+        "text": "Guests can't add a song that is already in the queue, unless the host allows it.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 3576,
+            "title": "Add duplicate track prevention and empty default for party name/QR text",
+            "author": "apophisnow"
+          },
+          {
+            "repo": "frontend",
+            "number": 1670,
+            "title": "Party duplicate prevention",
+            "author": "apophisnow"
+          }
+        ]
+      },
+      {
+        "date": "2026-07-10",
+        "title": "Listen on your phone",
+        "text": "If the host allows it, guests can hear the party on their own phone, handy for a silent disco.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 2041,
+            "title": "Add listen-in (shared audio) for party guests",
+            "author": "marcelveldt"
+          }
+        ]
+      }
+    ],
+    "makers": [
+      "apophisnow",
+      "marcelveldt",
+      "stvncode"
+    ]
+  },
+  "sendspin-bridges": {
+    "milestones": [
+      {
+        "date": "2025-12-05",
+        "title": "A first experiment",
+        "text": "An early test let Chromecast speakers play in sync with other brands through Sendspin.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 2737,
+            "title": "Add Experimental Sendspin over Cast Support",
+            "author": "maximmaxim345"
+          }
+        ]
+      },
+      {
+        "date": "2026-02-26",
+        "title": "AirPlay joins in",
+        "text": "A bridge for AirPlay lets those speakers play in time with Sendspin devices.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 3188,
+            "title": "Add Sendspin to AirPlay bridge",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-02-27",
+        "title": "Chromecast gets its bridge",
+        "text": "A day later Chromecast got a proper bridge too, replacing the early experiment.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 3255,
+            "title": "Add Sendspin bridge for chromecast devices",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-03-25",
+        "title": "Released in 2.8",
+        "text": "Sonos, Chromecast and AirPlay speakers can finally share one group.",
+        "prs": []
+      },
+      {
+        "date": "2026-08-04",
+        "title": "Staying in step",
+        "text": "AirPlay speakers now start in time with their group and catch up again after a hiccup.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 5220,
+            "title": "Fix AirPlay speakers playing behind when grouped with a Sendspin player",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "server",
+            "number": 5300,
+            "title": "Keep bridged AirPlay speakers in sync after an audio dropout",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-08-28",
+        "title": "An honest label",
+        "text": "Sync on Chromecast often needed tuning by hand, so new devices now start with it off and marked experimental.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 6081,
+            "title": "Make Sendspin on Cast devices opt-in and mark it experimental",
+            "author": "marcelveldt"
+          }
+        ]
+      }
+    ],
+    "makers": [
+      "marcelveldt",
+      "maximmaxim345"
+    ]
+  },
+  "discover-page": {
+    "milestones": [
+      {
+        "date": "2026-06-02",
+        "title": "A fresh front page",
+        "text": "Discover was rebuilt with top picks for you, tiles to browse by genre and rows made for scrolling.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 1842,
+            "title": "Discover refactor",
+            "author": "stvncode"
+          }
+        ]
+      },
+      {
+        "date": "2026-06-03",
+        "title": "Artwork for top picks",
+        "text": "Top picks now show fanart as their picture whenever there is some.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 1854,
+            "title": "Fanart for top picks",
+            "author": "stvncode"
+          }
+        ]
+      },
+      {
+        "date": "2026-06-10",
+        "title": "Not today? Refresh",
+        "text": "A refresh button gives you a new set of top picks whenever you like.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 1901,
+            "title": "Add refresh top picks + Fix two shorcut bugs",
+            "author": "stvncode"
+          }
+        ]
+      },
+      {
+        "date": "2026-06-10",
+        "title": "Released in 2.9",
+        "text": "The new Discover page greets everyone, as the first step of a gradual redesign.",
+        "prs": []
+      },
+      {
+        "date": "2026-07-10",
+        "title": "Arrange it your way",
+        "text": "You can drag the rows into your own order and hide the ones you don't need.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 2062,
+            "title": "Improve the Discover page edit mode",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-10-29",
+        "title": "Your listening in numbers",
+        "text": "A statistics row shows what you play and when, with a full page of charts behind it.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 2526,
+            "title": "Add statistics and charts to discover page",
+            "author": "dmoo500"
+          }
+        ]
+      }
+    ],
+    "makers": [
+      "stvncode",
+      "marcelveldt",
+      "dmoo500"
+    ]
+  },
+  "shortcuts": {
+    "milestones": [
+      {
+        "date": "2026-05-24",
+        "title": "Pin what you love",
+        "text": "Playlists, artists, albums, radio stations and more can be pinned to the sidebar, one click away.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 1780,
+            "title": "Add sidebar shortcuts for playlists, artists, albums, tracks, radios, podcasts and audiobooks",
+            "author": "dmoo500"
+          }
+        ]
+      },
+      {
+        "date": "2026-06-02",
+        "title": "In the order you like",
+        "text": "Pinned items can be moved up and down, and they disappear by themselves when the item is deleted.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 1826,
+            "title": "Add shortcut ordering actions",
+            "author": "dmoo500"
+          },
+          {
+            "repo": "frontend",
+            "number": 1819,
+            "title": "Keep shortcuts in sync after delete and update events",
+            "author": "dmoo500"
+          }
+        ]
+      },
+      {
+        "date": "2026-06-09",
+        "title": "Small fixes before release",
+        "text": "Menus now show right away whether something is pinned, and hopping between pinned albums shows the right songs.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 1892,
+            "title": "Fix: Update overflow menu on shortcuts change and album tracks on navigation",
+            "author": "dmoo500"
+          }
+        ]
+      },
+      {
+        "date": "2026-06-10",
+        "title": "Released in 2.9",
+        "text": "The empty space in the menu now holds your favourites.",
+        "prs": []
+      },
+      {
+        "date": "2026-07-10",
+        "title": "A menu of your own",
+        "text": "Drag shortcuts into any order, hide menu items you don't use and give the sections your own names.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 2060,
+            "title": "Customize the navigation menu with a new edit mode",
+            "author": "marcelveldt"
+          }
+        ]
+      }
+    ],
+    "makers": [
+      "dmoo500",
+      "marcelveldt"
+    ]
+  },
+  "sonic-similarity-search": {
+    "milestones": [
+      {
+        "date": "2026-05-14",
+        "title": "Teaching it to listen",
+        "text": "Music Assistant learned to judge a song's mood, energy and sound, all on your own machine.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 3795,
+            "title": "Add Sonic Analysis audio-analysis provider (CLAP-driven scalars + embedding)",
+            "author": "chrisuthe"
+          }
+        ]
+      },
+      {
+        "date": "2026-05-28",
+        "title": "Songs that sound alike",
+        "text": "The Sonic Similarity plugin finds songs to match, and lets you search by describing the sound.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 3943,
+            "title": "Sonic Similarity Plugin",
+            "author": "chrisuthe"
+          }
+        ]
+      },
+      {
+        "date": "2026-06-03",
+        "title": "Tuned to your taste",
+        "text": "New settings let you choose how similar songs are found and how varied the results should be.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 4053,
+            "title": "Add Settings to allow Control of default similar_track action",
+            "author": "chrisuthe"
+          }
+        ]
+      },
+      {
+        "date": "2026-06-10",
+        "title": "Released in 2.9",
+        "text": "Radio Mode and Don't Stop the Music now work with your own files, no streaming service needed.",
+        "prs": []
+      },
+      {
+        "date": "2026-06-27",
+        "title": "It understands no",
+        "text": "Search got better at descriptions, and words like \"not\" and \"no\" now count.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 4430,
+            "title": "Improve Search results from Sonic Similarity Plugin",
+            "author": "chrisuthe"
+          }
+        ]
+      }
+    ],
+    "makers": [
+      "chrisuthe"
+    ]
+  },
+  "smart-fades-beat-matching": {
+    "milestones": [
+      {
+        "date": "2025-09-27",
+        "title": "The first smart blend",
+        "text": "Smart Fades began by lining up the tempo and beats of two songs before blending them.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 2407,
+            "title": "Add Smart fades feature",
+            "author": "MarvinSchenkel"
+          }
+        ]
+      },
+      {
+        "date": "2026-04-14",
+        "title": "Finding the beat",
+        "text": "A new kind of add-on studies songs as they play. Smart Fades became one, with more accurate beat tracking.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 3509,
+            "title": "Add Audio Analysis controller and Audio Analysis provider",
+            "author": "MarvinSchenkel"
+          },
+          {
+            "repo": "server",
+            "number": 3636,
+            "title": "Smart fades Audio Analysis provider",
+            "author": "MarvinSchenkel"
+          }
+        ]
+      },
+      {
+        "date": "2026-04-19",
+        "title": "Easing into the tempo",
+        "text": "Instead of a sudden jump, a song now drifts to the next one's tempo in the ten seconds before the fade.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 3737,
+            "title": "Smart crossfade: Add gradual timestretching",
+            "author": "MarvinSchenkel"
+          }
+        ]
+      },
+      {
+        "date": "2026-06-10",
+        "title": "Released in 2.9",
+        "text": "With the new Audio Analysis, crossfades are timed to the beat with more precision.",
+        "prs": []
+      },
+      {
+        "date": "2026-07-02",
+        "title": "Swapping the bass",
+        "text": "Like a DJ at the mixer, one song hands its bass over to the next so the two never clash.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 4536,
+            "title": "Smart crossfade: DJ-style bass swap EQ",
+            "author": "MarvinSchenkel"
+          }
+        ]
+      },
+      {
+        "date": "2026-07-15",
+        "title": "Mind the singers",
+        "text": "Smart Fades now hears where people are singing and tries to keep two voices from overlapping.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 4786,
+            "title": "Add vocal activity detection to Smart Fades",
+            "author": "MarvinSchenkel"
+          },
+          {
+            "repo": "server",
+            "number": 4816,
+            "title": "Smart Fades: vocal and energy aware transition planning",
+            "author": "MarvinSchenkel"
+          }
+        ]
+      }
+    ],
+    "makers": [
+      "MarvinSchenkel"
+    ]
+  },
+  "sendspin-visualizer-hue-sync": {
+    "milestones": [
+      {
+        "date": "2026-03-20",
+        "title": "First signals",
+        "text": "Sendspin got an early way to send the signals that visuals need to follow the music.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 3431,
+            "title": "Fix Sendspin reconnect races and add initial visualizer role support",
+            "author": "maximmaxim345"
+          }
+        ]
+      },
+      {
+        "date": "2026-04-11",
+        "title": "Hue lights join in",
+        "text": "A new plugin lets Philips Hue lights react to the music, just by adding them to a playing group.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 3627,
+            "title": "Add Hue Light Sync plugin provider",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-05-19",
+        "title": "Colours from the cover",
+        "text": "Colours taken from the album art can now be sent along to devices connected through Sendspin.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 3915,
+            "title": "Compute the artwork-derived color palette in the backend",
+            "author": "maximmaxim345"
+          },
+          {
+            "repo": "server",
+            "number": 3917,
+            "title": "Implement the `color@v1` Sendspin role",
+            "author": "maximmaxim345"
+          }
+        ]
+      },
+      {
+        "date": "2026-06-01",
+        "title": "On the beat",
+        "text": "The lights now follow the real beat of each song, using the beat analysis made for Smart Fades.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 4042,
+            "title": "Implement the Sendspin `visualizer@v1` role and rework Hue Lights Sync",
+            "author": "maximmaxim345"
+          }
+        ]
+      },
+      {
+        "date": "2026-06-10",
+        "title": "Released in 2.9",
+        "text": "Sendspin gets visual, and the living room becomes a dance floor.",
+        "prs": []
+      },
+      {
+        "date": "2026-08-11",
+        "title": "Visuals on screen",
+        "text": "A Milkdrop visualizer adds moving visuals behind the full-screen player and the party screen.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 5511,
+            "title": "Add Milkdrop visualizer plugin",
+            "author": "jozefKruszynski"
+          },
+          {
+            "repo": "frontend",
+            "number": 2340,
+            "title": "Add Milkdrop visualizer plugin",
+            "author": "jozefKruszynski"
+          }
+        ]
+      }
+    ],
+    "makers": [
+      "maximmaxim345",
+      "jozefKruszynski",
+      "marcelveldt"
+    ]
+  },
+  "smart-playlists": {
+    "milestones": [
+      {
+        "date": "2026-05-26",
+        "title": "Rules instead of dragging",
+        "text": "Choose rules such as genre, artist or year, and the playlist fills itself.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 3630,
+            "title": "Smart playlist plugin",
+            "author": "dmoo500"
+          },
+          {
+            "repo": "frontend",
+            "number": 1693,
+            "title": "Smart playlist UI",
+            "author": "dmoo500"
+          }
+        ]
+      },
+      {
+        "date": "2026-05-28",
+        "title": "Start from what you love",
+        "text": "Mix up to ten songs, artists, albums or playlists as a starting point, and it finds music to match.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 4012,
+            "title": "Smart Playlist: multi-seed support with album/playlist seeds",
+            "author": "MarvinSchenkel"
+          },
+          {
+            "repo": "frontend",
+            "number": 1818,
+            "title": "Smart playlist: Let the user add multiple seeds",
+            "author": "stvncode"
+          }
+        ]
+      },
+      {
+        "date": "2026-06-09",
+        "title": "A description, written for you",
+        "text": "If you have an AI service connected, it can describe each playlist in plain words.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 4144,
+            "title": "Smart playlists: optional AI-generated descriptions",
+            "author": "MarvinSchenkel"
+          }
+        ]
+      },
+      {
+        "date": "2026-06-10",
+        "title": "Released in 2.9",
+        "text": "Smart playlists arrive, both for your own library and for finding new music.",
+        "prs": []
+      },
+      {
+        "date": "2026-07-02",
+        "title": "Rediscover old favourites",
+        "text": "New rules pick songs by length, or only those you haven't played for a while.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 4520,
+            "title": "Add duration and last_played filters to Smart Playlist",
+            "author": "dmoo500"
+          },
+          {
+            "repo": "frontend",
+            "number": 1998,
+            "title": "Add duration and last_played filters to Smart Playlist",
+            "author": "dmoo500"
+          }
+        ]
+      }
+    ],
+    "makers": [
+      "dmoo500",
+      "MarvinSchenkel",
+      "stvncode"
+    ]
+  },
+  "player-bar": {
+    "milestones": [
+      {
+        "date": "2026-07-12",
+        "title": "A calmer player picker",
+        "text": "Choosing a player, grouping speakers and setting the group volume became separate, clearer actions.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 2095,
+            "title": "Simplify player selection",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-08-09",
+        "title": "The shared design arrives",
+        "text": "A design shared with the community became real, with floating controls for grouping and volume.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 2355,
+            "title": "Improve player bar controls",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-08-12",
+        "title": "Slimmer on your phone",
+        "text": "The floating player on mobile became about a third shorter, with the grouping button right next to play.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 2440,
+            "title": "A slimmer floating player with the grouping button next to play",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-08-13",
+        "title": "One heart everywhere",
+        "text": "The heart now opens the same small menu everywhere, and the favourite and queue buttons always stay in view on desktop.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 2499,
+            "title": "One favourites menu on the player bar and full screen player",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-08-26",
+        "title": "Released in 2.10",
+        "text": "The new player bar reached everyone, built around three actions: select a player, group speakers, change the volume.",
+        "prs": []
+      }
+    ],
+    "makers": [
+      "marcelveldt"
+    ]
+  },
+  "autoplay": {
+    "milestones": [
+      {
+        "date": "2026-06-22",
+        "title": "A simpler name",
+        "text": "Don't Stop the Music became Autoplay, a short name for keeping the music going.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 4404,
+            "title": "Rename 'don't stop the music' to 'autoplay'",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-06-25",
+        "title": "Pick what comes next",
+        "text": "Choose similar songs, your library or a playlist, and switch it on from the queue. No streaming service needed.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 4446,
+            "title": "Configurable Autoplay with similar / library / playlist modes",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "frontend",
+            "number": 1966,
+            "title": "Add a queue mode banner to surface radio and autoplay",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-07-29",
+        "title": "Stories continue too",
+        "text": "At the end of a podcast episode or audiobook, Autoplay looks for the next one instead of switching to music.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 5141,
+            "title": "Autoplay continues your podcast or audiobook instead of switching to music",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-08-26",
+        "title": "Released in 2.10",
+        "text": "Autoplay arrived with its choice of sources and a switch right on the queue screen.",
+        "prs": []
+      },
+      {
+        "date": "2026-12-12",
+        "title": "Your picks go first",
+        "text": "Songs you add now play before the ones Autoplay lined up, which wait in their own section below the queue.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 8929,
+            "title": "Play the tracks you add before the Autoplay tracks",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "frontend",
+            "number": 3621,
+            "title": "Show Autoplay tracks in their own section below the queue",
+            "author": "marcelveldt"
+          }
+        ]
+      }
+    ],
+    "makers": [
+      "marcelveldt"
+    ]
+  },
+  "smart-shuffle": {
+    "milestones": [
+      {
+        "date": "2026-06-29",
+        "title": "Shuffle gets a memory",
+        "text": "Shuffle learned to look at your listening history and move recently played songs and artists toward the back.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 4475,
+            "title": "Smart shuffle for player queues",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "frontend",
+            "number": 1987,
+            "title": "Add smart shuffle indicator to the player",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-07-01",
+        "title": "Many sources, one mix",
+        "text": "Albums, playlists and radio in the same queue can now be blended into one mix that refills as you listen.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 4513,
+            "title": "Turn a queue with any dynamic source into one bounded smart-shuffled pool",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-07-12",
+        "title": "More variety",
+        "text": "Repeated songs stopped coming back in predictable blocks, and sources were spread out more evenly.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 4773,
+            "title": "Improve smart shuffle variety",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-08-16",
+        "title": "Shuffled in one go",
+        "text": "A new choice in the play menu starts an album, playlist or artist in random order right away.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 2537,
+            "title": "Play an album or playlist shuffled straight from the play menu",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-08-26",
+        "title": "Released in 2.10",
+        "text": "Smart Shuffle arrived to stop the same songs from coming round again and again.",
+        "prs": []
+      },
+      {
+        "date": "2026-09-02",
+        "title": "Songs that fit together",
+        "text": "Smart Shuffle can now also line up songs by tempo, key and energy, so one flows into the next.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 6144,
+            "title": "Add Smart Fades-aware Smart Shuffle ordering",
+            "author": "leonkdk"
+          }
+        ]
+      }
+    ],
+    "makers": [
+      "marcelveldt",
+      "leonkdk"
+    ]
+  },
+  "milkdrop-visualizer": {
+    "milestones": [
+      {
+        "date": "2026-08-11",
+        "title": "MilkDrop moves in",
+        "text": "A new plugin brought MilkDrop visuals to the fullscreen player, driven by the music that is playing.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 5511,
+            "title": "Add Milkdrop visualizer plugin",
+            "author": "jozefKruszynski"
+          },
+          {
+            "repo": "frontend",
+            "number": 2340,
+            "title": "Add Milkdrop visualizer plugin",
+            "author": "jozefKruszynski"
+          }
+        ]
+      },
+      {
+        "date": "2026-08-21",
+        "title": "Works with every player",
+        "text": "The visuals now follow the music on any player, and opening them no longer interrupts playback.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 5864,
+            "title": "Read the MilkDrop visualizer waveform from playback instead of Sendspin",
+            "author": "jozefKruszynski"
+          },
+          {
+            "repo": "frontend",
+            "number": 2588,
+            "title": "Offer the visualizer on every player",
+            "author": "jozefKruszynski"
+          }
+        ]
+      },
+      {
+        "date": "2026-08-21",
+        "title": "Settings within reach",
+        "text": "The on and off switch, the presets and the blur moved into one small menu in the player.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 2603,
+            "title": "Move the MilkDrop visualizer settings into a menu popout",
+            "author": "jozefKruszynski"
+          }
+        ]
+      },
+      {
+        "date": "2026-08-26",
+        "title": "Released in 2.10",
+        "text": "The MilkDrop visualizer reached everyone as one of the new features.",
+        "prs": []
+      },
+      {
+        "date": "2026-11-14",
+        "title": "Colours from the cover",
+        "text": "The visuals now take their colours from the artwork of the song, and you choose how strongly.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 3172,
+            "title": "Recolour the visualizer from the artwork palette",
+            "author": "jozefKruszynski"
+          },
+          {
+            "repo": "server",
+            "number": 7622,
+            "title": "Replace the MilkDrop color tint setting with the artwork palette",
+            "author": "jozefKruszynski"
+          }
+        ]
+      }
+    ],
+    "makers": [
+      "jozefKruszynski"
+    ]
+  },
+  "ai-radio-dj": {
+    "milestones": [
+      {
+        "date": "2026-07-27",
+        "title": "A radio host arrives",
+        "text": "A new plugin turned a playlist into a radio show, with spoken song intros, weather and news.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 3407,
+            "title": "Add AI Radio Plugin",
+            "author": "swiftbird07"
+          },
+          {
+            "repo": "frontend",
+            "number": 1596,
+            "title": "Add AI Radio Plugin to Frontend",
+            "author": "swiftbird07"
+          }
+        ]
+      },
+      {
+        "date": "2026-08-04",
+        "title": "Fresh from the booth",
+        "text": "Each spoken part is now made about a minute before it airs, so the weather and the time are up to date.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 5301,
+            "title": "Generate AI Radio segments at airtime instead of at run start",
+            "author": "MarvinSchenkel"
+          }
+        ]
+      },
+      {
+        "date": "2026-08-04",
+        "title": "Bring your own voice",
+        "text": "The host no longer needs Home Assistant: it can use other AI and speech services, even ones running at home.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 5262,
+            "title": "Add OpenAI text-to-speech provider",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "server",
+            "number": 5261,
+            "title": "Add OpenAI Compatible provider for the AI features",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-08-12",
+        "title": "A DJ for any queue",
+        "text": "You can create hosts with their own personality and voice, and let one join whatever you are playing.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 5538,
+            "title": "AI Radio: reusable hosts and an AI DJ for any queue",
+            "author": "MarvinSchenkel"
+          },
+          {
+            "repo": "frontend",
+            "number": 2354,
+            "title": "AI Radio hosts editor and the AI DJ queue menu",
+            "author": "MarvinSchenkel"
+          }
+        ]
+      },
+      {
+        "date": "2026-08-26",
+        "title": "Released in 2.10",
+        "text": "The AI Radio DJ went on air for everyone.",
+        "prs": []
+      },
+      {
+        "date": "2026-10-11",
+        "title": "Talking over the intro",
+        "text": "Like a real radio DJ, the host can keep talking over the start of a song and stop just before the singing.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 6866,
+            "title": "Let the AI DJ talk over the intro of the next song",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "frontend",
+            "number": 2828,
+            "title": "Let a DJ segment talk over the intro of the next song",
+            "author": "jpittelkow"
+          }
+        ]
+      }
+    ],
+    "makers": [
+      "marcelveldt",
+      "MarvinSchenkel",
+      "swiftbird07",
+      "jpittelkow"
+    ]
+  },
+  "music-quiz": {
+    "milestones": [
+      {
+        "date": "2026-07-10",
+        "title": "Guess the song",
+        "text": "The first quiz let guests scan a code, join on their phone and race to name the song that is playing.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 4572,
+            "title": "Add Music Quiz plugin: multiplayer guess-the-song game",
+            "author": "TimoPtr"
+          },
+          {
+            "repo": "frontend",
+            "number": 2010,
+            "title": "Add Music Quiz game interface",
+            "author": "TimoPtr"
+          }
+        ]
+      },
+      {
+        "date": "2026-07-10",
+        "title": "A game show look",
+        "text": "Every quiz screen was redesigned, with player avatars, a countdown ring and a podium with confetti.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 2054,
+            "title": "Redesign the Music Quiz UI",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-07-11",
+        "title": "Two more games",
+        "text": "Placing songs on a timeline and answering music trivia joined the quiz, a day after the first game landed.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 4722,
+            "title": "Add timeline music quiz game",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "frontend",
+            "number": 2068,
+            "title": "Add Hitster to Music Quiz",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "server",
+            "number": 4743,
+            "title": "Add AI music trivia",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "frontend",
+            "number": 2078,
+            "title": "Add Music Trivia",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-08-10",
+        "title": "On the big screen",
+        "text": "The quiz can be shown on a TV or wall tablet, with the join code, the questions and the final podium.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 2352,
+            "title": "Music Quiz dashboard for TVs and casting",
+            "author": "MarvinSchenkel"
+          },
+          {
+            "repo": "server",
+            "number": 5535,
+            "title": "Support casting the Music Quiz dashboard",
+            "author": "MarvinSchenkel"
+          }
+        ]
+      },
+      {
+        "date": "2026-08-26",
+        "title": "Released in 2.10",
+        "text": "Music Quiz was ready for game night, with three ways to play.",
+        "prs": []
+      },
+      {
+        "date": "2026-11-19",
+        "title": "Title Reveal joins in",
+        "text": "In a fourth game, the song title appears letter by letter while players race to type it first.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 7852,
+            "title": "Add Title Reveal game to Music Quiz",
+            "author": "justinladwig"
+          },
+          {
+            "repo": "frontend",
+            "number": 3220,
+            "title": "Game interface for Title Reveal game in Music Quiz",
+            "author": "justinladwig"
+          }
+        ]
+      }
+    ],
+    "makers": [
+      "marcelveldt",
+      "TimoPtr",
+      "MarvinSchenkel",
+      "justinladwig"
+    ]
+  },
+  "setup-wizard": {
+    "milestones": [
+      {
+        "date": "2026-09-12",
+        "title": "A guided first setup",
+        "text": "Instead of landing on a settings page, new admins were walked through music sources and players step by step.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 2733,
+            "title": "Guide new admins through setup with an onboarding wizard",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-09-17",
+        "title": "Standard or expert",
+        "text": "New users choose a standard or an expert view, and a short tour points out the main parts of the app.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 2789,
+            "title": "Ask new users for the standard or expert experience and split the welcome into short steps",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "frontend",
+            "number": 2791,
+            "title": "Offer a short tour of the app after onboarding and from the profile menu",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-09-19",
+        "title": "One flow from the start",
+        "text": "Creating the first account became part of the wizard, so the whole setup happens in one place.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 2799,
+            "title": "Create the first admin account inside the setup wizard",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "server",
+            "number": 6403,
+            "title": "Serve the app on the first-time setup page",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-20",
+        "title": "A warmer welcome",
+        "text": "The wizard now opens with a welcome screen, and every step got the same calm layout with a recap at the end.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 3264,
+            "title": "Start the first setup with a welcome and keep account creation in the wizard",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "frontend",
+            "number": 3280,
+            "title": "Redesign the setup wizard layout",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-26",
+        "title": "Steadier steps",
+        "text": "Headers stay in place between steps, and a counter shows how far along you are.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 3342,
+            "title": "Add some setup wizard UI/UX improvements",
+            "author": "pierosavi"
+          }
+        ]
+      },
+      {
+        "date": "2026-12-16",
+        "title": "Released in 2.11",
+        "text": "New users get the setup wizard from their very first launch.",
+        "prs": []
+      }
+    ],
+    "makers": [
+      "marcelveldt",
+      "pierosavi"
+    ]
+  },
+  "artist-album-pages": {
+    "milestones": [
+      {
+        "date": "2026-09-12",
+        "title": "A new artist page",
+        "text": "The artist page got full-width artwork and rows you can reorder or hide, starting from new design sketches.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 2720,
+            "title": "New look for the artist page with customizable rows",
+            "author": "stvncode"
+          }
+        ]
+      },
+      {
+        "date": "2026-09-15",
+        "title": "Tracks and albums follow",
+        "text": "Track and album pages got the same new look, with lyrics, reviews and other versions in rows of their own.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 2729,
+            "title": "New look for the track page with customizable rows",
+            "author": "stvncode"
+          },
+          {
+            "repo": "frontend",
+            "number": 2760,
+            "title": "New look for the album page",
+            "author": "stvncode"
+          }
+        ]
+      },
+      {
+        "date": "2026-09-26",
+        "title": "Shaped by feedback",
+        "text": "After early feedback, the artist page made it clearer which music service each row comes from.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 2758,
+            "title": "Clearer sources and layout on the artist page",
+            "author": "stvncode"
+          },
+          {
+            "repo": "frontend",
+            "number": 2802,
+            "title": "Tidy up the redesigned artist page",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-15",
+        "title": "The look spreads",
+        "text": "Playlists, collections, radio stations and audiobooks moved to the new look too.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 2962,
+            "title": "Redesign the playlist page",
+            "author": "stvncode"
+          },
+          {
+            "repo": "frontend",
+            "number": 3016,
+            "title": "Give collection pages the detail page hero",
+            "author": "fmunkes"
+          },
+          {
+            "repo": "frontend",
+            "number": 3086,
+            "title": "Update radio details with shared hero and configurable rows",
+            "author": "dmoo500"
+          },
+          {
+            "repo": "frontend",
+            "number": 3105,
+            "title": "Update audiobook details with shared hero and configurable rows",
+            "author": "dmoo500"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-26",
+        "title": "One header for all",
+        "text": "Artist, album, playlist and other pages now share one header, with the title and buttons in a familiar place.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 3290,
+            "title": "Unify the media detail page headers",
+            "author": "pierosavi"
+          }
+        ]
+      },
+      {
+        "date": "2026-12-16",
+        "title": "Released in 2.11",
+        "text": "The new pages arrived for everyone, with rows that remember how you arranged them.",
+        "prs": []
+      }
+    ],
+    "makers": [
+      "stvncode",
+      "dmoo500",
+      "marcelveldt",
+      "fmunkes",
+      "pierosavi"
+    ]
+  },
+  "multichannel-players": {
+    "milestones": [
+      {
+        "date": "2026-11-17",
+        "title": "One player per set",
+        "text": "Music Assistant gained one way to show a set of speakers and its layout, starting with Chromecast pairs.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 7862,
+            "title": "Show a set of speakers as one multi-channel player with its layout",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-17",
+        "title": "Sonos sets join in",
+        "text": "Sonos stereo pairs and home theatre sets now show their speaker layout and follow changes made in the Sonos app.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 7863,
+            "title": "Show Sonos stereo pairs and home theater sets as multi-channel players",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-20",
+        "title": "Apple TV and HomePods",
+        "text": "An Apple TV with its HomePods, or a pair of HomePods, now plays as one player.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 7936,
+            "title": "Play an Apple TV and its HomePods as one player",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "server",
+            "number": 7937,
+            "title": "Play a stereo pair of HomePods as one player",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-21",
+        "title": "Build your own pair",
+        "text": "Two Sendspin speakers can be joined into a stereo pair, and a subwoofer can be added.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 7954,
+            "title": "Combine Sendspin speakers into a stereo pair",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "frontend",
+            "number": 3253,
+            "title": "Combine Sendspin speakers into a stereo pair",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "frontend",
+            "number": 3286,
+            "title": "Add a subwoofer to Sendspin multi-channel players",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-22",
+        "title": "WiiM pairs too",
+        "text": "A stereo pair made in the WiiM app now appears as one player instead of two.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 7988,
+            "title": "Show a WiiM stereo pair as one player",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-12-16",
+        "title": "Released in 2.11",
+        "text": "Stereo pairs and home theatres from Sonos, HomePod and WiiM arrived as single players.",
+        "prs": []
+      }
+    ],
+    "makers": [
+      "marcelveldt"
+    ]
+  },
+  "marketplace": {
+    "milestones": [
+      {
+        "date": "2026-11-15",
+        "title": "One page for everything",
+        "text": "Music sources, players and plugins came together on one page that you can browse and search.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 3176,
+            "title": "Add the Marketplace: one page to find and add music sources, players, metadata and plugins",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-15",
+        "title": "Room for the community",
+        "text": "An optional catalog lets you install extras that people in the community build and look after themselves.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 7641,
+            "title": "Community catalog: install, load and update providers that the community maintains",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "frontend",
+            "number": 3177,
+            "title": "Community catalog: enable it, install and remove community contributions",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-15",
+        "title": "Suggestions made at home",
+        "text": "Your own server suggests what fits, such as speakers found on your network, and says why.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 7706,
+            "title": "Marketplace: the server suggests what to add",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "frontend",
+            "number": 3187,
+            "title": "Marketplace: suggestions from your own setup",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "server",
+            "number": 7718,
+            "title": "Marketplace: stop suggesting what you already have",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-15",
+        "title": "Search by product name",
+        "text": "Type the name of something you own, like HomePod or Navidrome, and find what makes it work.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 7728,
+            "title": "Find a provider in the Marketplace by the name of your product",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-26",
+        "title": "A calmer shop floor",
+        "text": "Smaller cards and a single toolbar made the long list easier to look through.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 3347,
+            "title": "Browse the Marketplace from one toolbar, with smaller cards",
+            "author": "stvncode"
+          }
+        ]
+      },
+      {
+        "date": "2026-12-16",
+        "title": "Released in 2.11",
+        "text": "The Marketplace opened with more than 140 music sources, players and plugins.",
+        "prs": []
+      }
+    ],
+    "makers": [
+      "marcelveldt",
+      "stvncode"
+    ]
+  },
+  "statistics": {
+    "milestones": [
+      {
+        "date": "2026-10-12",
+        "title": "Remembering every play",
+        "text": "Music Assistant began keeping a lasting history of finished plays, ready to be counted.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 6792,
+            "title": "Separate play history from media progress",
+            "author": "dmoo500"
+          }
+        ]
+      },
+      {
+        "date": "2026-10-29",
+        "title": "The charts appear",
+        "text": "A new page shows your top artists, busiest day, peak hour and a heatmap of your week.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 5700,
+            "title": "Add statistics API for play history",
+            "author": "dmoo500"
+          },
+          {
+            "repo": "frontend",
+            "number": 2526,
+            "title": "Add statistics and charts to discover page",
+            "author": "dmoo500"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-04",
+        "title": "Highlights on Discover",
+        "text": "Your top artist, album and track got their own cards on the Discover page.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 3106,
+            "title": "Show top artist, album and track in Discover statistics",
+            "author": "dmoo500"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-06",
+        "title": "The whole home together",
+        "text": "Admins can view the statistics of other people, or add up the plays of the whole home.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 7375,
+            "title": "Allow admins to combine statistics of several users",
+            "author": "fmunkes"
+          },
+          {
+            "repo": "frontend",
+            "number": 3112,
+            "title": "Let admins view the statistics of other or all users",
+            "author": "fmunkes"
+          }
+        ]
+      },
+      {
+        "date": "2026-12-08",
+        "title": "Faces for your favourites",
+        "text": "Artist pictures appeared in the top lists, and wide screens show the four main cards in one row.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 8750,
+            "title": "Show artist images in the statistics",
+            "author": "stvncode"
+          },
+          {
+            "repo": "frontend",
+            "number": 3505,
+            "title": "Show the four statistics cards in one row on wide screens",
+            "author": "stvncode"
+          }
+        ]
+      },
+      {
+        "date": "2026-12-16",
+        "title": "Released in 2.11",
+        "text": "Everyone in the home got a statistics page of their own.",
+        "prs": []
+      }
+    ],
+    "makers": [
+      "dmoo500",
+      "fmunkes",
+      "stvncode"
+    ]
+  },
+  "sendspin-line-in": {
+    "milestones": [
+      {
+        "date": "2026-08-14",
+        "title": "Sound can come in",
+        "text": "Music Assistant learned to take in sound through a Sendspin device, from a turntable for example, and play it on any speaker.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 5658,
+            "title": "Add Sendspin `source@v1` role support",
+            "author": "maximmaxim345"
+          }
+        ]
+      },
+      {
+        "date": "2026-08-26",
+        "title": "Groundwork released in 2.10",
+        "text": "The groundwork shipped in 2.10, ready for the first device that could use it.",
+        "prs": []
+      },
+      {
+        "date": "2026-10-27",
+        "title": "It starts by itself",
+        "text": "While setting up a device that senses a signal, you can choose the speaker its line-in starts on.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 7229,
+            "title": "Ask for the line-in autostart target when setting up Sendspin devices",
+            "author": "maximmaxim345"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-18",
+        "title": "No extra plugin",
+        "text": "The line-in works as soon as the device is paired, with nothing else to switch on.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 7909,
+            "title": "Play a Sendspin device's line-in without a separate plugin",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-23",
+        "title": "Live sources get a home",
+        "text": "A new page lists every live source you can play, each under its own name and with where it comes from.",
+        "prs": [
+          {
+            "repo": "frontend",
+            "number": 3295,
+            "title": "Add a Live sources page",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "server",
+            "number": 8031,
+            "title": "Show a live source by its own name on its own player",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "frontend",
+            "number": 3301,
+            "title": "Show where a live source comes from when it has no player",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-12-16",
+        "title": "Released in 2.11",
+        "text": "The first devices with a line-in were here, so a record can play in every room.",
+        "prs": []
+      }
+    ],
+    "makers": [
+      "marcelveldt",
+      "maximmaxim345"
+    ]
+  },
+  "household-sharing": {
+    "milestones": [
+      {
+        "date": "2026-09-11",
+        "title": "Sources get an owner",
+        "text": "A music account can now belong to one person, and stay private or be shared with others.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 6255,
+            "title": "Music sources get an owner and can be shared with household members",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "frontend",
+            "number": 2716,
+            "title": "Owner and sharing controls for music sources",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-09-12",
+        "title": "Bring your own account",
+        "text": "Household members can add and manage their own music accounts and pick who to share them with.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 6267,
+            "title": "Members can add and manage their own music sources",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "server",
+            "number": 6284,
+            "title": "Let members pick who to share a music source with",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "server",
+            "number": 6299,
+            "title": "Let admins create their own user roles",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-09-12",
+        "title": "Your account, your history",
+        "text": "If you have your own account, your music plays through it instead of through someone else's.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 6297,
+            "title": "Play through your own account of a service, never through someone else's",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-09-27",
+        "title": "Hearts become personal",
+        "text": "Favourites now belong to each person, and a thumbs-down keeps a song out of the music picked for you.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 6482,
+            "title": "Favorites are personal, and you can dislike",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "frontend",
+            "number": 2834,
+            "title": "Favorites are yours, and you can dislike",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "server",
+            "number": 6483,
+            "title": "Disliked tracks stay out of the music Music Assistant picks for you",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-12-12",
+        "title": "Playlists for the home",
+        "text": "Playlists got an owner too, and new ones are shared with the home unless you keep them to yourself.",
+        "prs": [
+          {
+            "repo": "server",
+            "number": 6285,
+            "title": "Personal Music Assistant playlists: private by default, shareable with other members",
+            "author": "marcelveldt"
+          },
+          {
+            "repo": "server",
+            "number": 8928,
+            "title": "Share new Music Assistant playlists with all users by default",
+            "author": "marcelveldt"
+          }
+        ]
+      },
+      {
+        "date": "2026-12-16",
+        "title": "Released in 2.11",
+        "text": "Sharing for the whole household became part of Music Assistant.",
+        "prs": []
+      }
+    ],
+    "makers": [
+      "marcelveldt"
+    ]
+  }
+}
