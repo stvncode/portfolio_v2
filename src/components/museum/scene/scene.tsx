@@ -37,6 +37,8 @@ interface SceneProps {
   setTier: Dispatch<SetStateAction<Tier>>;
   /** True once the quality tier has settled and the cover has lifted: the other wings and the people stream in. */
   ready: boolean;
+  /** Everything behind the cover has loaded, and its light is next. */
+  onLoaded: () => void;
   onReady: () => void;
   /** A fixed camera from the plan's reference views, instead of you. */
   view?: View;
@@ -46,7 +48,7 @@ interface SceneProps {
  * The museum's 3D world. The hall, the wings you see from the spawn, you and the light are loaded behind the cover;
  * the other wings and the people stream in once it lifts.
  */
-export const Scene = memo(function Scene({ tier, startTier, setTier, ready, onReady, view }: SceneProps) {
+export const Scene = memo(function Scene({ tier, startTier, setTier, ready, onLoaded, onReady, view }: SceneProps) {
   const quality = TIERS[tier];
   const { smallTextures: small, post: softHair } = TIERS[startTier];
   const [compiled, setCompiled] = useState(false);
@@ -68,7 +70,7 @@ export const Scene = memo(function Scene({ tier, startTier, setTier, ready, onRe
         <FloorTaps />
         <SightTaps />
         {!view && <WalkMarker />}
-        <Ready onCompiled={markCompiled} />
+        <Ready onLoaded={onLoaded} onCompiled={markCompiled} />
       </Suspense>
       {ready && <Stream rooms={LATER_WINGS} small={small} anisotropy={quality.anisotropy} post={quality.post} />}
       {ready && (
@@ -91,11 +93,14 @@ export const Scene = memo(function Scene({ tier, startTier, setTier, ready, onRe
  * Captures the light once everything beside it has loaded, then compiles the scene's shaders, so nothing pops or
  * stutters once the cover lifts.
  */
-function Ready({ onCompiled }: { onCompiled: () => void }) {
+function Ready({ onLoaded, onCompiled }: { onLoaded: () => void; onCompiled: () => void }) {
   const { lighting } = useWorld();
   const done = useRef(false);
 
-  useEffect(() => lighting.invalidate(), [lighting]);
+  useEffect(() => {
+    onLoaded();
+    lighting.invalidate();
+  }, [lighting, onLoaded]);
 
   useFrame(({ gl, scene, camera }) => {
     if (done.current || !lighting.settled) return;

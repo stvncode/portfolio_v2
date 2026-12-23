@@ -71,10 +71,16 @@ const config = {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
+        // One of four that take turns: each comes up over the one before, which leaves once it is covered.
+        season: {
+          "0%, 33%, 100%": { opacity: "0" },
+          "4%, 29%": { opacity: "1" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        season: "season 20s linear infinite",
       },
     },
   },

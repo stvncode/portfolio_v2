@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { MuseumLoader } from "@/components/museum/museum-loader";
+import { TitleWall } from "@/components/museum/ui/title-wall";
 import { MUSEUM_TITLE } from "@/data/museum";
 
 export const metadata: Metadata = {
@@ -12,7 +13,9 @@ export default function MuseumPage() {
   return (
     <main>
       <h1 className="sr-only">{MUSEUM_TITLE}</h1>
-      <MuseumLoader />
+      <MuseumLoader>
+        <TitleWall />
+      </MuseumLoader>
     </main>
   );
 }
