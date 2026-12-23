@@ -5,12 +5,15 @@
 // <id>.glb, <id>-props.glb (rooms with scanned props only), the lightmap PNGs (8-bit sRGB, divided by `scale`)
 // and sky.png. From build/people/: <avatar>.glb and <avatar>.json per avatar, and clips_<gender>.glb for each
 // rig avatar in assets.json, whose JSON lists the clips with their speed_mps.
+//
+// The avatars' textures go through KTX-Software's `ktx`, in .museum-cache/tools/ktx/; run without it to see how to get it.
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { NodeIO } from "@gltf-transform/core";
-import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
-import { dedup, meshopt, prune, resample, textureCompress } from "@gltf-transform/functions";
+import { Material, NodeIO } from "@gltf-transform/core";
+import { ALL_EXTENSIONS, KHRTextureBasisu } from "@gltf-transform/extensions";
+import { dedup, listTextureSlots, meshopt, prune, resample, textureCompress } from "@gltf-transform/functions";
 import { MeshoptDecoder, MeshoptEncoder } from "meshoptimizer";
 import sharp from "sharp";
 
@@ -19,6 +22,7 @@ const CACHE = join(ROOT, ".museum-cache");
 const ROOMS_IN = join(CACHE, "build/rooms");
 const PEOPLE_IN = join(CACHE, "build/people");
 const TEXTURES_IN = join(CACHE, "assets/textures");
+const KTX = join(CACHE, "tools/ktx/bin/ktx");
 const OUT = join(ROOT, "public/museum");
 const URL_BASE = "/museum";
 const ASSETS = JSON.parse(readFileSync(new URL("./assets.json", import.meta.url), "utf8"));
@@ -28,10 +32,24 @@ const PHONE = 1024;
 /** Only colour ships above 1k: normal and roughness detail reads at a coarser scale, and the lightmap holds the occlusion. */
 const MAP_SIZE = 1024;
 const SKY_SIZE = [2048, 1024];
-const AVATAR = { size: 1024, quality: 85 };
-const AVATAR_PHONE = { size: 512, quality: 80 };
+const LINEAR = ["--assign-tf", "linear", "--assign-primaries", "none"];
+/** Pixels of an avatar's maps: colour of the head, the clothes and the hair cards, then normals and roughness. */
+const AVATAR = { head: 1024, clothes: 1024, hair: 1024, normal: 512, rough: 256 };
+const AVATAR_PHONE = { head: 512, clothes: 512, hair: 512, normal: 256, rough: 128 };
+/**
+ * How `ktx` encodes each kind of avatar map. Colour and roughness as ETC1S, which downloads small; clothes stand its
+ * loss best. Normals as UASTC, since ETC1S leaves blotches in the shading. Its RDO runs on one thread, so the output
+ * is the same from run to run.
+ */
+const KTX_ARGS = {
+  head: ["--assign-tf", "srgb", ...etc1s(224)],
+  clothes: ["--assign-tf", "srgb", ...etc1s(128)],
+  hair: ["--assign-tf", "srgb", ...etc1s(192)],
+  normal: [...LINEAR, "--encode", "uastc", "--uastc-quality", "2", "--uastc-rdo", "--uastc-rdo-l", "2", "--uastc-rdo-m", "--zstd", "19"],
+  rough: [...LINEAR, ...etc1s(255)],
+};
 const PROP_TEXTURE = 1024;
-/** Normal and roughness maps of what is seen from a few metres away (props, visitors) keep less detail than colour. */
+/** Normal and roughness maps of the props, seen from a few metres away, keep less detail than colour. */
 const DETAIL_SIZE = 512;
 const DETAIL_SLOTS = /^(normal|metallicRoughness|occlusion)Texture$/;
 const OTHER_SLOTS = /^(?!(normal|metallicRoughness|occlusion)Texture$)/;
@@ -56,6 +74,13 @@ const MAX_LOOP = 12;
 const GEOMETRY = { quantizePosition: 16, quantizeTexcoord: 16, quantizationVolume: "scene" };
 /** Prune that keeps UV sets no material samples (lightmap UVs, and every UV once textures are stripped) and node extras. */
 const KEEP = { keepAttributes: true, keepLeaves: true, keepExtras: true };
+
+if (!existsSync(KTX)) {
+  throw new Error(`Packing the people needs KTX-Software 4.4 at ${KTX}. Download its .pkg for this machine from
+https://github.com/KhronosGroup/KTX-Software/releases, check its SHA-256 against the one listed there, and unpack it without installing:
+  pkgutil --expand-full KTX-Software-*.pkg .museum-cache/tools/unpacked
+  for part in tools library; do ditto .museum-cache/tools/unpacked/*-$part.pkg/Payload/usr/local .museum-cache/tools/ktx; done`);
+}
 
 await MeshoptEncoder.ready;
 const io = new NodeIO()
@@ -147,18 +172,15 @@ async function packSky() {
   return url("sky.webp");
 }
 
-/**
- * Each avatar at 1024 for desktop and 512 for phones, with its measurements. The player, seen closest, keeps its
- * normal and roughness maps at 1024 on desktop; visitors have them at 512.
- */
+/** Each avatar at 1024 for desktop and 512 for phones, its textures compressed for the GPU, with its measurements. */
 async function packAvatars() {
   const avatars = {};
   for (const avatar of ASSETS.rocketbox.avatars) {
     const stats = JSON.parse(readFileSync(join(PEOPLE_IN, `${avatar.id}.json`), "utf8"));
-    for (const [variant, { size, quality }] of [["", AVATAR], ["@512", AVATAR_PHONE]]) {
-      const detail = avatar.role === "player" ? size : Math.min(size, DETAIL_SIZE);
+    for (const [variant, sizes] of [["", AVATAR], ["@512", AVATAR_PHONE]]) {
       const document = await io.read(join(PEOPLE_IN, `${avatar.id}.glb`));
-      await document.transform(...webpTextures(size, quality, detail), meshopt({ encoder: MeshoptEncoder }));
+      await compressForGpu(document, sizes);
+      await document.transform(meshopt({ encoder: MeshoptEncoder }));
       await io.write(join(OUT, "people", `${avatar.id}${variant}.glb`), document);
     }
     avatars[avatar.id] = {
@@ -324,6 +346,40 @@ async function packMap(dir, id, map, { width, height }, suffix) {
 function webpTextures(size, quality, detail) {
   const compress = (max, slots) => textureCompress({ encoder: sharp, targetFormat: "webp", resize: [max, max], quality, slots });
   return [compress(detail, DETAIL_SLOTS), compress(size, OTHER_SLOTS)];
+}
+
+/** Turns the document's textures into KTX2, each kind of map within its size in `sizes`. */
+async function compressForGpu(document, sizes) {
+  document.createExtension(KHRTextureBasisu).setRequired(true);
+  for (const texture of document.getRoot().listTextures()) {
+    const kind = mapKind(texture);
+    const image = sharp(texture.getImage()).resize(sizes[kind], sizes[kind], { fit: "inside" });
+    const { hasAlpha } = await image.metadata();
+    const format = `${hasAlpha ? "R8G8B8A8" : "R8G8B8"}_${KTX_ARGS[kind].includes("srgb") ? "SRGB" : "UNORM"}`;
+    texture.setImage(ktx(["--format", format, "--generate-mipmap", ...KTX_ARGS[kind]], await image.png().toBuffer())).setMimeType("image/ktx2");
+  }
+}
+
+/** Which of KTX_ARGS an avatar's texture is, from its slot and its material: Rocketbox names them body, head, hat and opacity. */
+function mapKind(texture) {
+  const [slot] = listTextureSlots(texture);
+  if (slot === "normalTexture") return "normal";
+  if (slot === "metallicRoughnessTexture") return "rough";
+  const name = texture.listParents().find((parent) => parent instanceof Material).getName();
+  return name.endsWith("_head") ? "head" : name.endsWith("_opacity") ? "hair" : "clothes";
+}
+
+/** `ktx` arguments for ETC1S at a quality from 1 to 255. */
+function etc1s(quality) {
+  return ["--encode", "basis-lz", "--clevel", "4", "--qlevel", String(quality)];
+}
+
+/** Runs `ktx create` on a PNG and returns the KTX2 file. */
+function ktx(args, png) {
+  const { status, stdout, stderr, error } = spawnSync(KTX, ["create", ...args, "--stdin", "--stdout"], { input: png, maxBuffer: 2 ** 26 });
+  if (error) throw error;
+  if (status !== 0) throw new Error(`ktx create ${args.join(" ")} failed: ${stderr}`);
+  return stdout;
 }
 
 /** The occlusion-roughness-metalness map: no occlusion (the lightmap has it), roughness in green, metalness in blue. */
