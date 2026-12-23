@@ -20,12 +20,24 @@ export const NO_TOUCH = "[@media(pointer:coarse)]:hidden";
 /** For what only helps on touch screens. */
 export const TOUCH_ONLY = "hidden [@media(pointer:coarse)]:inline";
 
+const KEY_LOOKS = {
+  raised: "h-6 min-w-6 border-b-2 border-neutral-300 bg-white px-1.5 font-semibold text-neutral-800 ring-1 ring-black/10",
+  light: "size-6 bg-black/5 text-neutral-700",
+  dark: "size-6 bg-white/15 text-white",
+};
+
+interface KeyCapProps {
+  children: ReactNode;
+  /** Raised on its own, or flat on a light or a dark button. */
+  look?: keyof typeof KEY_LOOKS;
+  /** For a button that names its key in `aria-keyshortcuts`. */
+  "aria-hidden"?: true;
+}
+
 /** A small drawing of a key. It hides on touch screens. */
-export function KeyCap({ children }: { children: ReactNode }) {
+export function KeyCap({ children, look = "raised", "aria-hidden": hidden }: KeyCapProps) {
   return (
-    <kbd
-      className={`inline-grid h-6 min-w-6 place-items-center rounded-md border-b-2 border-neutral-300 bg-white px-1.5 font-mono text-xs font-semibold text-neutral-800 ring-1 ring-black/10 ${NO_TOUCH}`}
-    >
+    <kbd aria-hidden={hidden} className={`inline-grid shrink-0 place-items-center rounded-md font-mono text-xs ${KEY_LOOKS[look]} ${NO_TOUCH}`}>
       {children}
     </kbd>
   );

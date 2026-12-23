@@ -53,16 +53,19 @@ export function Lightbox({ title, parts, start, onClose }: LightboxProps) {
         event.preventDefault();
         onClose();
       }
+      // Up close the arrows scroll.
+      if (zoom) return;
       if (event.key === "ArrowLeft") step(-1);
       if (event.key === "ArrowRight") step(1);
     }
     window.addEventListener("keydown", handleKeyDown, true);
     return () => window.removeEventListener("keydown", handleKeyDown, true);
-  }, [onClose, step]);
+  }, [onClose, step, zoom]);
 
   useLayoutEffect(() => {
     const element = stage.current;
     if (!element || !zoom) return;
+    element.focus();
     element.scrollLeft = element.scrollWidth * zoom.x - element.clientWidth / 2;
     element.scrollTop = element.scrollHeight * zoom.y - element.clientHeight / 2;
   }, [zoom]);

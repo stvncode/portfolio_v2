@@ -91,7 +91,7 @@ export function PortraitPanel({ login, onOpen, onClose }: PortraitPanelProps) {
                 <button
                   type="button"
                   onClick={() => onOpen({ kind: "exhibit", id })}
-                  className={`flex min-h-11 w-full items-center gap-3 px-4 py-2.5 text-left text-sm transition hover:bg-neutral-50 ${FOCUS} focus-visible:-outline-offset-2`}
+                  className={`flex min-h-11 w-full items-center gap-3 px-4 py-2.5 text-left text-sm transition hover:bg-neutral-50 ${FOCUS} focus-visible:!-outline-offset-2`}
                 >
                   <span className="flex-1 font-medium">{title}</span>
                   <span className="shrink-0 text-[13px] text-neutral-500">{roomTitle(release)}</span>

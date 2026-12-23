@@ -4,7 +4,8 @@ import { Footprints, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { CastMember } from "@/data/museum-cast";
 import type { Beat, Conversation, Reply, TalkAction, TalkClip } from "@/lib/museum/talk";
-import { PRESS, PRESS_ROUND } from "./kit";
+import { digitOf } from "./keys";
+import { BUTTON, FOCUS, KeyCap, MAIN_BUTTON, PRESS_ROUND } from "./kit";
 import { BESIDE_WHEN_LOW } from "./panel";
 
 interface TalkPanelProps {
@@ -28,9 +29,12 @@ export function TalkPanel({ who, conversation, onSay, onAction, onClose }: TalkP
   const say = useRef(onSay);
   say.current = onSay;
   const beat = conversation.beats[beatId];
+  // Screen readers read out what changes, so the first line comes in after the card too.
+  const [spoken, setSpoken] = useState("");
 
   useEffect(() => {
     say.current(beat.clip);
+    setSpoken(beat.says);
     // The reply you picked is gone, so the keyboard starts from the card again.
     card.current?.focus({ preventScroll: true });
     card.current?.scrollTo({ top: 0 });
@@ -53,7 +57,7 @@ export function TalkPanel({ who, conversation, onSay, onAction, onClose }: TalkP
         type="button"
         onClick={onClose}
         aria-label="End the conversation"
-        className={`float-right -mr-2 -mt-2 grid ${PRESS_ROUND} place-items-center rounded-full text-neutral-600 transition hover:bg-black/5 hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900`}
+        className={`float-right -mr-2 -mt-2 grid ${PRESS_ROUND} place-items-center rounded-full text-neutral-600 transition hover:bg-black/5 hover:text-neutral-900 ${FOCUS}`}
       >
         <X className="size-4" aria-hidden />
       </button>
@@ -62,7 +66,7 @@ export function TalkPanel({ who, conversation, onSay, onAction, onClose }: TalkP
       </h2>
       <p className="ml-2 inline text-[13px] text-neutral-600">{who.about}</p>
       <p className="sr-only" aria-live="polite">
-        {beat.says}
+        {spoken}
       </p>
       <BeatView key={beatId} beat={beat} onPick={pick} />
     </section>
@@ -76,10 +80,10 @@ function BeatView({ beat, onPick }: { beat: Beat; onPick: (reply: Reply) => void
   const onKey = useRef<(event: KeyboardEvent) => void>(() => {});
   onKey.current = (event) => {
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-    const reply = beat.replies[Number(event.key) - 1];
+    const reply = beat.replies[(digitOf(event) ?? 0) - 1];
     if (!done && (reply || event.key === " " || event.key === "Enter")) {
-      // On the close button these keys still press it.
-      if (!reply && event.target instanceof HTMLButtonElement) return;
+      // On a button or a link these keys still press it.
+      if (!reply && (event.target as Element).closest("button, a")) return;
       event.preventDefault();
       finish();
     } else if (done && reply) {
@@ -114,22 +118,16 @@ function BeatView({ beat, onPick }: { beat: Beat; onPick: (reply: Reply) => void
 
 /** One thing you can answer. The ones that take you somewhere are filled. */
 function ReplyButton({ reply, number, onPick }: { reply: Reply; number: number; onPick: () => void }) {
-  const look = reply.action
-    ? "bg-neutral-900 text-white shadow-sm hover:bg-neutral-700"
-    : "bg-white text-neutral-900 ring-1 ring-black/10 hover:bg-neutral-100";
   return (
     <button
       type="button"
       onClick={onPick}
       aria-keyshortcuts={String(number)}
-      className={`inline-flex ${PRESS} w-full items-center gap-2 rounded-full px-4 py-1.5 text-left text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 md:w-auto md:pl-2 [@media(pointer:coarse)]:pl-4 ${look}`}
+      className={`${reply.action ? MAIN_BUTTON : BUTTON} w-full !justify-start text-left md:w-auto md:pl-2 [@media(pointer:coarse)]:pl-4`}
     >
-      <kbd
-        aria-hidden
-        className={`grid size-6 shrink-0 place-items-center rounded-md font-mono text-[13px] [@media(pointer:coarse)]:hidden ${reply.action ? "bg-white/15" : "bg-black/5"}`}
-      >
+      <KeyCap look={reply.action ? "dark" : "light"} aria-hidden>
         {number}
-      </kbd>
+      </KeyCap>
       {reply.text}
       {reply.action && <Footprints className="size-4 shrink-0 max-md:ml-auto" aria-hidden />}
     </button>

@@ -24,9 +24,10 @@ export function Prompt({ interest, name, onUse }: PromptProps) {
       <button
         type="button"
         onClick={onUse}
+        aria-keyshortcuts="E"
         className={`flex min-h-12 min-w-0 items-center gap-2.5 rounded-full bg-[#fffdf8]/95 px-5 py-2 text-left text-sm text-neutral-900 shadow-[0_8px_28px_rgba(30,25,15,0.28)] ring-1 ring-black/5 backdrop-blur transition-[opacity,visibility] duration-200 hover:bg-white ${FOCUS} ${interest ? "pointer-events-auto visible opacity-100" : "invisible opacity-0"}`}
       >
-        <KeyCap>E</KeyCap>
+        <KeyCap aria-hidden>E</KeyCap>
         <span className="shrink-0 text-neutral-600">{verb}</span>
         <span className="truncate font-semibold">{subject}</span>
       </button>

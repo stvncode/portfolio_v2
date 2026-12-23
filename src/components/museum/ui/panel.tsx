@@ -1,7 +1,8 @@
 "use client";
 
 import { X } from "lucide-react";
-import { type KeyboardEvent, type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
+import { keepScrollKeys } from "./keys";
 import { FOCUS, PRESS_ROUND } from "./kit";
 
 /** The panel's width, up to half the screen's, and how far it keeps off the edge. */
@@ -60,9 +61,4 @@ export function panelCover(width: number, height: number): { right: number; bott
 /** The shares of the screen a card covers: `high` pixels of the bottom, or as much as the panel when the screen is low. */
 export function cardCover(width: number, height: number, high: number): { right: number; bottom: number } {
   return height > LOW ? { right: 0, bottom: high / height } : panelCover(width, height);
-}
-
-/** Keeps the up and down arrows for scrolling: the page would walk with them. */
-function keepScrollKeys(event: KeyboardEvent) {
-  if (event.key === "ArrowUp" || event.key === "ArrowDown") event.stopPropagation();
 }

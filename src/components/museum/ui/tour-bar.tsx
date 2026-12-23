@@ -4,7 +4,8 @@ import { ArrowRight, Check, Footprints, Search } from "lucide-react";
 import { type ReactNode, useEffect, useRef } from "react";
 import { GUIDE_LINES } from "@/data/museum";
 import type { Tour, TourEvent } from "@/lib/museum/tour";
-import { PRESS } from "./kit";
+import { digitOf } from "./keys";
+import { BUTTON, FOCUS, KeyCap, MAIN_BUTTON, PRESS } from "./kit";
 import { BESIDE_WHEN_LOW } from "./panel";
 
 interface TourBarProps {
@@ -17,9 +18,6 @@ interface TourBarProps {
   onLeave: () => void;
 }
 
-const PILL = `inline-flex ${PRESS} items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 motion-reduce:transition-none`;
-const MAIN = `${PILL} bg-neutral-900 text-white shadow-sm hover:bg-neutral-700`;
-const OTHER = `${PILL} bg-white text-neutral-900 ring-1 ring-black/10 hover:bg-neutral-50`;
 const ENTRANCE = "animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none";
 const NEXT_KEYS = ["e", "enter", " "];
 
@@ -54,7 +52,7 @@ export function TourBar({ tour, onEvent, onLookCloser, onCatchUp, onLeave }: Tou
           <button
             type="button"
             onClick={onLeave}
-            className={`-mr-2 ${PRESS} rounded-full px-2 font-sans text-[13px] normal-case tracking-normal text-neutral-600 underline-offset-4 transition hover:text-neutral-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900`}
+            className={`-mr-2 ${PRESS} rounded-full px-2 font-sans text-[13px] normal-case tracking-normal text-neutral-600 underline-offset-4 transition hover:text-neutral-900 hover:underline ${FOCUS}`}
           >
             Leave the tour
           </button>
@@ -65,12 +63,12 @@ export function TourBar({ tour, onEvent, onLookCloser, onCatchUp, onLeave }: Tou
           </div>
           <div className={`flex flex-wrap items-center gap-2 ${onTheWay ? "" : "mt-4"}`}>
             {tour.phase === "walking" && (
-              <button type="button" className={OTHER} onClick={() => onEvent({ type: "skip" })}>
+              <button type="button" className={BUTTON} onClick={() => onEvent({ type: "skip" })}>
                 Skip this one
               </button>
             )}
             {tour.phase === "waiting" && (
-              <button type="button" className={MAIN} onClick={onCatchUp}>
+              <button type="button" className={MAIN_BUTTON} onClick={onCatchUp}>
                 <Footprints className="size-4" aria-hidden />
                 Take me there
               </button>
@@ -78,13 +76,15 @@ export function TourBar({ tour, onEvent, onLookCloser, onCatchUp, onLeave }: Tou
             {tour.phase === "asking" && <Answers tour={tour} onEvent={onEvent} />}
             {(tour.phase === "talking" || tour.phase === "answered") && (
               <>
-                <button type="button" className={MAIN} onClick={() => onEvent({ type: "next" })}>
+                <button type="button" className={MAIN_BUTTON} aria-keyshortcuts="E" onClick={() => onEvent({ type: "next" })}>
                   Next
                   <ArrowRight className="size-4" aria-hidden />
-                  <KeyCap dark>E</KeyCap>
+                  <KeyCap look="dark" aria-hidden>
+                    E
+                  </KeyCap>
                 </button>
                 {tour.phase === "talking" && stop.sight && (
-                  <button type="button" className={OTHER} onClick={onLookCloser}>
+                  <button type="button" className={BUTTON} onClick={onLookCloser}>
                     <Search className="size-4" aria-hidden />
                     Look closer
                   </button>
@@ -159,27 +159,18 @@ function Answers({ tour, onEvent }: Pick<TourBarProps, "tour" | "onEvent">) {
         <li key={answer.text}>
           <button
             type="button"
-            className={`${OTHER} w-full !justify-start text-left`}
+            className={`${BUTTON} w-full !justify-start text-left`}
+            aria-keyshortcuts={String(index + 1)}
             onClick={() => onEvent({ type: "answer", index })}
           >
-            <KeyCap>{index + 1}</KeyCap>
+            <KeyCap look="light" aria-hidden>
+              {index + 1}
+            </KeyCap>
             {answer.text}
           </button>
         </li>
       ))}
     </ol>
-  );
-}
-
-/** The key that does the same as a button. Hidden on touch screens. */
-function KeyCap({ dark, children }: { dark?: boolean; children: ReactNode }) {
-  return (
-    <kbd
-      aria-hidden
-      className={`grid size-5 shrink-0 place-items-center rounded-md font-mono text-[11px] [@media(pointer:coarse)]:hidden ${dark ? "bg-white/20 text-white" : "bg-neutral-100 text-neutral-700 ring-1 ring-black/10"}`}
-    >
-      {children}
-    </kbd>
   );
 }
 
@@ -196,8 +187,8 @@ function useTourKeys(tour: Tour, onEvent: (event: TourEvent) => void) {
       const key = event.key.toLowerCase();
       const isNext = NEXT_KEYS.includes(key);
       const answers = tour.phase === "asking" ? (tour.stops[tour.stop].question?.answers.length ?? 0) : 0;
-      const answer = Number(key) - 1;
-      const isAnswer = key !== " " && answer >= 0 && answer < answers;
+      const digit = digitOf(event);
+      const isAnswer = digit !== null && digit <= answers;
       if (!isNext && !isAnswer) return;
       event.stopPropagation();
       // Enter and Space still press the button that has the focus.
@@ -205,7 +196,7 @@ function useTourKeys(tour: Tour, onEvent: (event: TourEvent) => void) {
       if (presses && !event.repeat) return;
       event.preventDefault();
       if (event.repeat) return;
-      onEvent(isAnswer ? { type: "answer", index: answer } : { type: "next" });
+      onEvent(isAnswer ? { type: "answer", index: digit - 1 } : { type: "next" });
     }
     window.addEventListener("keydown", handleKeyDown, true);
     return () => window.removeEventListener("keydown", handleKeyDown, true);
