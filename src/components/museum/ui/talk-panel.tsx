@@ -47,7 +47,7 @@ export function TalkPanel({ who, conversation, onSay, onAction, onClose }: TalkP
       ref={card}
       tabIndex={-1}
       aria-labelledby="museum-talk-name"
-      className={`pointer-events-auto absolute inset-x-0 bottom-0 z-30 max-h-[60dvh] overflow-y-auto overscroll-contain rounded-t-3xl bg-[#fffdf8]/95 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 text-neutral-900 shadow-[0_20px_60px_rgba(30,25,15,0.25)] outline-none ring-1 ring-black/5 backdrop-blur animate-in fade-in slide-in-from-bottom-4 motion-reduce:animate-none md:px-6 md:py-5 lg:inset-x-auto lg:bottom-4 lg:left-1/2 lg:w-[640px] lg:-translate-x-1/2 lg:rounded-3xl ${BESIDE_WHEN_LOW}`}
+      className={`pointer-events-auto absolute inset-x-0 bottom-0 z-30 max-h-[60dvh] overflow-y-auto overscroll-contain rounded-t-3xl bg-[#fffdf8]/95 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 text-neutral-900 shadow-[0_20px_60px_rgba(30,25,15,0.25)] outline-none ring-1 ring-black/5 backdrop-blur animate-in fade-in slide-in-from-bottom-4 motion-reduce:animate-none md:px-6 md:py-5 landscape:inset-x-auto landscape:bottom-4 landscape:left-1/2 landscape:w-[640px] landscape:-translate-x-1/2 landscape:rounded-3xl ${BESIDE_WHEN_LOW}`}
     >
       <button
         type="button"

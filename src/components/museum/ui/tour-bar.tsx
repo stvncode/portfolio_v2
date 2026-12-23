@@ -37,7 +37,7 @@ export function TourBar({ tour, onEvent, onLookCloser, onCatchUp, onLeave }: Tou
   return (
     <section
       aria-label="Guided tour"
-      className={`pointer-events-auto absolute inset-x-0 bottom-0 z-30 overflow-y-auto overscroll-contain rounded-t-3xl bg-[#fffdf8]/95 text-neutral-900 shadow-[0_20px_60px_rgba(30,25,15,0.25)] ring-1 ring-black/5 backdrop-blur animate-in fade-in slide-in-from-bottom-4 motion-reduce:animate-none lg:bottom-4 lg:mx-auto lg:w-[640px] lg:rounded-3xl ${BESIDE_WHEN_LOW}`}
+      className={`pointer-events-auto absolute inset-x-0 bottom-0 z-30 overflow-y-auto overscroll-contain rounded-t-3xl bg-[#fffdf8]/95 text-neutral-900 shadow-[0_20px_60px_rgba(30,25,15,0.25)] ring-1 ring-black/5 backdrop-blur animate-in fade-in slide-in-from-bottom-4 motion-reduce:animate-none landscape:bottom-4 landscape:mx-auto landscape:w-[640px] landscape:rounded-3xl ${BESIDE_WHEN_LOW}`}
     >
       <div aria-hidden className="h-1 bg-black/5">
         <div

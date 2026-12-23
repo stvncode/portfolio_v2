@@ -59,8 +59,8 @@ const ORBIT_START = 0.5;
 const ORBIT_LIMIT = 0.9;
 /** The first look into the hall, from over the main doors. */
 const WELCOME: Shot = { position: { x: 4.2, y: 3.1, z: 5 }, target: { x: -1.2, y: 2.7, z: -9 } };
-/** How high the card of a tour is, in CSS pixels. */
-const TOUR_CARD = 252;
+/** What the card of a tour covers at the bottom: this share of a wide screen, or this many CSS pixels of an upright one. */
+const TOUR_CARD = { wide: 0.28, upright: 252 };
 const UNCOVERED: Lens["covered"] = { right: 0, bottom: 0 };
 
 // Scratch objects, so the per-frame work allocates nothing.
@@ -261,7 +261,7 @@ function coverOf(focus: Focus | null, { width, height }: { width: number; height
     case "look":
       return panelCover(width, height);
     case "tour":
-      return cardCover(width, height, TOUR_CARD);
+      return cardCover(width, height, width > height ? TOUR_CARD.wide : TOUR_CARD.upright / height);
     case "talk":
       // The face is over a card at the bottom as it is.
       return cardCover(width, height, 0);
