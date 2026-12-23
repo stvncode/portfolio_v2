@@ -1,12 +1,13 @@
 "use client";
 
 import { useGLTF } from "@react-three/drei";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { ROOMS } from "@/lib/museum/plan";
 import { type RoomId, roomAt } from "@/lib/museum/space";
+import { gpuTextures } from "../render/gpu-textures";
 import { MANIFEST } from "../render/manifest";
 import { patchMaterial } from "../render/materials";
 import { useWorld } from "../render/world";
@@ -66,7 +67,8 @@ interface Look {
  */
 export function usePerson(id: string, { sets, small, softHair }: PersonOptions): Person {
   const avatar = MANIFEST.people.avatars[id];
-  const model = useGLTF(small ? avatar.srcSmall : avatar.src, false, true);
+  const gl = useThree((state) => state.gl);
+  const model = useGLTF(small ? avatar.srcSmall : avatar.src, false, true, gpuTextures(gl));
   const clips = useGLTF(
     sets.map((set) => MANIFEST.people.clips[avatar.gender][set]),
     false,
