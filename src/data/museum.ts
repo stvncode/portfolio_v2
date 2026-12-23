@@ -52,12 +52,15 @@ export const EXHIBIT_IDS: string[] = EXHIBITS.map((exhibit) => exhibit.id);
 /** The star of the collection, at the end of the last wing. */
 export const MONA_LISA_ID: string = curation.curated.monaLisa.id;
 
-/** What the guide says outside the exhibits. Wing intros use each wing's `introPlaque`. */
+/** What the guide says outside the stops. */
 export const GUIDE_LINES = {
-  welcome:
-    "Welcome! This is a year of Music Assistant, one season per wing. Follow me, and I'll show you the best bits.",
+  /** The first line of a tour through the whole year. */
+  welcome: "Welcome! I'm Jules. This is a year of Music Assistant, one season per wing.",
   thisWay: "This way!",
+  /** The last line of a tour through the whole year. */
   goodbye: "And that's the year. Thanks for coming along, and see you next season!",
+  /** The last line of a tour of a single room. */
+  roomGoodbye: "And that's this room. Thanks for coming along. Have a good look around!",
 };
 
 export function findExhibit(id: string | null): Exhibit | undefined {
