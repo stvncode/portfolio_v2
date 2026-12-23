@@ -9,7 +9,7 @@ import type { Point } from "@/lib/town/pathfinding";
 import { useMuseum } from "../museum-context";
 import { Crowd } from "../people/crowd";
 import { BAKED_ROOMS } from "../render/manifest";
-import { Prepared } from "../render/prepared";
+import { OFFSCREEN, Prepared } from "../render/prepared";
 import { Sky } from "../render/sky";
 import { useWorld, WorldProvider } from "../render/world";
 import { Room } from "../rooms/room";
@@ -70,7 +70,7 @@ export const Scene = memo(function Scene({ tier, startTier, setTier, ready, onLo
         <FloorTaps />
         <SightTaps />
         {!view && <WalkMarker />}
-        <Ready onLoaded={onLoaded} onCompiled={markCompiled} />
+        <Ready post={quality.post} onLoaded={onLoaded} onCompiled={markCompiled} />
       </Suspense>
       {ready && <Stream rooms={LATER_WINGS} small={small} anisotropy={quality.anisotropy} post={quality.post} />}
       {ready && (
@@ -93,7 +93,7 @@ export const Scene = memo(function Scene({ tier, startTier, setTier, ready, onLo
  * Captures the light once everything beside it has loaded, then compiles the scene's shaders, so nothing pops or
  * stutters once the cover lifts.
  */
-function Ready({ onLoaded, onCompiled }: { onLoaded: () => void; onCompiled: () => void }) {
+function Ready({ post, onLoaded, onCompiled }: { post: boolean; onLoaded: () => void; onCompiled: () => void }) {
   const { lighting } = useWorld();
   const done = useRef(false);
 
@@ -105,7 +105,9 @@ function Ready({ onLoaded, onCompiled }: { onLoaded: () => void; onCompiled: () 
   useFrame(({ gl, scene, camera }) => {
     if (done.current || !lighting.settled) return;
     done.current = true;
+    gl.setRenderTarget(post ? OFFSCREEN : null);
     gl.compile(scene, camera);
+    gl.setRenderTarget(null);
     onCompiled();
   });
 

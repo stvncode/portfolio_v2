@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { upload } from "./upload";
 
 /** Shaders compiled while this is bound serve every render target: the post-processing chain, the probes, the mirror. */
-const OFFSCREEN = new THREE.WebGLRenderTarget(1, 1);
+export const OFFSCREEN = new THREE.WebGLRenderTarget(1, 1);
 
 // One preparation at a time, so two never compile in the same frame.
 let queue: Promise<void> = Promise.resolve();
