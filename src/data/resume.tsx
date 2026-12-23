@@ -4,8 +4,8 @@ import { HomeIcon, MapIcon, NotebookIcon } from "lucide-react"
 export const DATA = {
   name: "Steven Travers",
   initials: "ST",
-  url: "https://steventravers.com",
-  location: "Lille, France",
+  url: "https://steventravers.fr",
+  location: "Rennes, France",
   locationLink: "https://www.google.com/maps/place/Rennes,+France",
   description: "Fullstack Developer / Designer",
   summary:
