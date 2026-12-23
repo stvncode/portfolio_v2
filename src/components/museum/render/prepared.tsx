@@ -40,6 +40,8 @@ export function Prepared({ children, post, onShown }: PreparedProps) {
     });
     return () => {
       live = false;
+      // The shaders of what just went away may never report back, so the next museum starts a queue of its own.
+      queue = Promise.resolve();
     };
   }, [gl, camera, scene, post]);
 
