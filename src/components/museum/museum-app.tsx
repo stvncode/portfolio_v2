@@ -10,10 +10,10 @@ import { BOUNDS, CLOSED_WINGS, OBSTACLES, PLAYER_RADIUS, ROOMS, SPAWN, VIEWS } f
 import { initialTier, TIERS } from "@/lib/museum/quality";
 import { type RoomId, roomAt, toWorld } from "@/lib/museum/space";
 import { buildWalkGrid, findPath, type Point, type WalkGrid } from "@/lib/town/pathfinding";
-import { Hud } from "./hud";
 import { MuseumContext, type MuseumControls } from "./museum-context";
 import { VISITOR_FOOTPRINTS } from "./people/visitors";
 import { Scene } from "./scene/scene";
+import { Hud } from "./ui/hud";
 
 /** Path grid resolution, in metres. */
 const GRID_CELL = 0.5;
@@ -79,7 +79,7 @@ export default function MuseumApp() {
             <Scene tier={tier} startTier={startTier} setTier={setTier} ready={ready} onReady={markReady} view={view} />
           </MuseumContext.Provider>
         </Canvas>
-        {ready && !view && <Hud />}
+        {ready && !view && <Hud room="hall" muted onMute={() => {}} onVisit={() => {}} />}
         <Cover ready={ready} />
       </div>
     </MuseumContext.Provider>
