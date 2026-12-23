@@ -6,7 +6,7 @@ export interface ArtPart {
   /** The `<part>` in `<id>--<part>.webp`, or null for the main shot. */
   name: string | null;
   src: string;
-  /** The @1k variant, or `src` when there is none. */
+  /** The @1k variant, or `src` when that is no larger. */
   srcSmall: string;
   width: number;
   height: number;
@@ -25,7 +25,7 @@ export const SHOTS: Record<string, Artwork> = {
       {
         "name": null,
         "src": "/museum/shots/2.8/player-merging.webp",
-        "srcSmall": "/museum/shots/2.8/player-merging.webp",
+        "srcSmall": "/museum/shots/2.8/player-merging@1k.webp",
         "width": 2048,
         "height": 1280
       }
@@ -37,14 +37,14 @@ export const SHOTS: Record<string, Artwork> = {
       {
         "name": "detail",
         "src": "/museum/shots/2.8/genres-explorer--detail.webp",
-        "srcSmall": "/museum/shots/2.8/genres-explorer--detail.webp",
+        "srcSmall": "/museum/shots/2.8/genres-explorer--detail@1k.webp",
         "width": 2048,
         "height": 1280
       },
       {
         "name": "grid",
         "src": "/museum/shots/2.8/genres-explorer--grid.webp",
-        "srcSmall": "/museum/shots/2.8/genres-explorer--grid.webp",
+        "srcSmall": "/museum/shots/2.8/genres-explorer--grid@1k.webp",
         "width": 2048,
         "height": 1280
       }
@@ -152,7 +152,7 @@ export const SHOTS: Record<string, Artwork> = {
       {
         "name": null,
         "src": "/museum/shots/2.8/karaoke-lyrics.webp",
-        "srcSmall": "/museum/shots/2.8/karaoke-lyrics.webp",
+        "srcSmall": "/museum/shots/2.8/karaoke-lyrics@1k.webp",
         "width": 2048,
         "height": 1280
       }
@@ -164,21 +164,21 @@ export const SHOTS: Record<string, Artwork> = {
       {
         "name": null,
         "src": "/museum/shots/2.8/party-mode-dashboard.webp",
-        "srcSmall": "/museum/shots/2.8/party-mode-dashboard.webp",
+        "srcSmall": "/museum/shots/2.8/party-mode-dashboard@1k.webp",
         "width": 2048,
         "height": 1280
       },
       {
         "name": "guest-boost",
         "src": "/museum/shots/2.8/party-mode-dashboard--guest-boost.webp",
-        "srcSmall": "/museum/shots/2.8/party-mode-dashboard--guest-boost.webp",
+        "srcSmall": "/museum/shots/2.8/party-mode-dashboard--guest-boost@1k.webp",
         "width": 942,
         "height": 2048
       },
       {
         "name": "guest-search",
         "src": "/museum/shots/2.8/party-mode-dashboard--guest-search.webp",
-        "srcSmall": "/museum/shots/2.8/party-mode-dashboard--guest-search.webp",
+        "srcSmall": "/museum/shots/2.8/party-mode-dashboard--guest-search@1k.webp",
         "width": 942,
         "height": 2048
       }
@@ -190,7 +190,7 @@ export const SHOTS: Record<string, Artwork> = {
       {
         "name": null,
         "src": "/museum/shots/2.9/discover-page.webp",
-        "srcSmall": "/museum/shots/2.9/discover-page.webp",
+        "srcSmall": "/museum/shots/2.9/discover-page@1k.webp",
         "width": 2048,
         "height": 1664
       }
@@ -202,14 +202,14 @@ export const SHOTS: Record<string, Artwork> = {
       {
         "name": "menu",
         "src": "/museum/shots/2.9/shortcuts--menu.webp",
-        "srcSmall": "/museum/shots/2.9/shortcuts--menu.webp",
+        "srcSmall": "/museum/shots/2.9/shortcuts--menu@1k.webp",
         "width": 2048,
         "height": 1280
       },
       {
         "name": "sidebar",
         "src": "/museum/shots/2.9/shortcuts--sidebar.webp",
-        "srcSmall": "/museum/shots/2.9/shortcuts--sidebar.webp",
+        "srcSmall": "/museum/shots/2.9/shortcuts--sidebar@1k.webp",
         "width": 2048,
         "height": 1280
       }
@@ -221,7 +221,7 @@ export const SHOTS: Record<string, Artwork> = {
       {
         "name": null,
         "src": "/museum/shots/2.9/sonic-similarity-search.webp",
-        "srcSmall": "/museum/shots/2.9/sonic-similarity-search.webp",
+        "srcSmall": "/museum/shots/2.9/sonic-similarity-search@1k.webp",
         "width": 2048,
         "height": 1280
       }
@@ -233,7 +233,7 @@ export const SHOTS: Record<string, Artwork> = {
       {
         "name": null,
         "src": "/museum/shots/2.9/smart-playlists.webp",
-        "srcSmall": "/museum/shots/2.9/smart-playlists.webp",
+        "srcSmall": "/museum/shots/2.9/smart-playlists@1k.webp",
         "width": 2048,
         "height": 1280
       }
@@ -245,21 +245,21 @@ export const SHOTS: Record<string, Artwork> = {
       {
         "name": null,
         "src": "/museum/shots/2.10/player-bar.webp",
-        "srcSmall": "/museum/shots/2.10/player-bar.webp",
+        "srcSmall": "/museum/shots/2.10/player-bar@1k.webp",
         "width": 2048,
         "height": 1280
       },
       {
         "name": "group-popover",
         "src": "/museum/shots/2.10/player-bar--group-popover.webp",
-        "srcSmall": "/museum/shots/2.10/player-bar--group-popover.webp",
+        "srcSmall": "/museum/shots/2.10/player-bar--group-popover@1k.webp",
         "width": 2048,
         "height": 1280
       },
       {
         "name": "mobile",
         "src": "/museum/shots/2.10/player-bar--mobile.webp",
-        "srcSmall": "/museum/shots/2.10/player-bar--mobile.webp",
+        "srcSmall": "/museum/shots/2.10/player-bar--mobile@1k.webp",
         "width": 942,
         "height": 2048
       }
@@ -271,14 +271,14 @@ export const SHOTS: Record<string, Artwork> = {
       {
         "name": "queue",
         "src": "/museum/shots/2.10/autoplay--queue.webp",
-        "srcSmall": "/museum/shots/2.10/autoplay--queue.webp",
+        "srcSmall": "/museum/shots/2.10/autoplay--queue@1k.webp",
         "width": 2048,
         "height": 1280
       },
       {
         "name": "settings",
         "src": "/museum/shots/2.10/autoplay--settings.webp",
-        "srcSmall": "/museum/shots/2.10/autoplay--settings.webp",
+        "srcSmall": "/museum/shots/2.10/autoplay--settings@1k.webp",
         "width": 2048,
         "height": 1280
       }
@@ -290,7 +290,7 @@ export const SHOTS: Record<string, Artwork> = {
       {
         "name": null,
         "src": "/museum/shots/2.10/milkdrop-visualizer.webp",
-        "srcSmall": "/museum/shots/2.10/milkdrop-visualizer.webp",
+        "srcSmall": "/museum/shots/2.10/milkdrop-visualizer@1k.webp",
         "width": 2048,
         "height": 1280
       }
@@ -302,7 +302,7 @@ export const SHOTS: Record<string, Artwork> = {
       {
         "name": null,
         "src": "/museum/shots/2.10/music-quiz.webp",
-        "srcSmall": "/museum/shots/2.10/music-quiz.webp",
+        "srcSmall": "/museum/shots/2.10/music-quiz@1k.webp",
         "width": 2048,
         "height": 1280
       }
@@ -314,21 +314,21 @@ export const SHOTS: Record<string, Artwork> = {
       {
         "name": null,
         "src": "/museum/shots/2.11/setup-wizard.webp",
-        "srcSmall": "/museum/shots/2.11/setup-wizard.webp",
+        "srcSmall": "/museum/shots/2.11/setup-wizard@1k.webp",
         "width": 1344,
         "height": 1408
       },
       {
         "name": "finish",
         "src": "/museum/shots/2.11/setup-wizard--finish.webp",
-        "srcSmall": "/museum/shots/2.11/setup-wizard--finish.webp",
+        "srcSmall": "/museum/shots/2.11/setup-wizard--finish@1k.webp",
         "width": 1344,
         "height": 1408
       },
       {
         "name": "sources",
         "src": "/museum/shots/2.11/setup-wizard--sources.webp",
-        "srcSmall": "/museum/shots/2.11/setup-wizard--sources.webp",
+        "srcSmall": "/museum/shots/2.11/setup-wizard--sources@1k.webp",
         "width": 1344,
         "height": 1408
       }
@@ -340,21 +340,21 @@ export const SHOTS: Record<string, Artwork> = {
       {
         "name": null,
         "src": "/museum/shots/2.11/artist-album-pages.webp",
-        "srcSmall": "/museum/shots/2.11/artist-album-pages.webp",
+        "srcSmall": "/museum/shots/2.11/artist-album-pages@1k.webp",
         "width": 2048,
         "height": 1280
       },
       {
         "name": "album",
         "src": "/museum/shots/2.11/artist-album-pages--album.webp",
-        "srcSmall": "/museum/shots/2.11/artist-album-pages--album.webp",
+        "srcSmall": "/museum/shots/2.11/artist-album-pages--album@1k.webp",
         "width": 2048,
         "height": 1280
       },
       {
         "name": "edit-rows",
         "src": "/museum/shots/2.11/artist-album-pages--edit-rows.webp",
-        "srcSmall": "/museum/shots/2.11/artist-album-pages--edit-rows.webp",
+        "srcSmall": "/museum/shots/2.11/artist-album-pages--edit-rows@1k.webp",
         "width": 2048,
         "height": 1280
       }
@@ -366,14 +366,14 @@ export const SHOTS: Record<string, Artwork> = {
       {
         "name": null,
         "src": "/museum/shots/2.11/marketplace.webp",
-        "srcSmall": "/museum/shots/2.11/marketplace.webp",
+        "srcSmall": "/museum/shots/2.11/marketplace@1k.webp",
         "width": 2048,
         "height": 1280
       },
       {
         "name": "sources",
         "src": "/museum/shots/2.11/marketplace--sources.webp",
-        "srcSmall": "/museum/shots/2.11/marketplace--sources.webp",
+        "srcSmall": "/museum/shots/2.11/marketplace--sources@1k.webp",
         "width": 2048,
         "height": 1280
       }
@@ -385,14 +385,14 @@ export const SHOTS: Record<string, Artwork> = {
       {
         "name": null,
         "src": "/museum/shots/2.11/statistics.webp",
-        "srcSmall": "/museum/shots/2.11/statistics.webp",
+        "srcSmall": "/museum/shots/2.11/statistics@1k.webp",
         "width": 2048,
         "height": 1280
       },
       {
         "name": "heatmap",
         "src": "/museum/shots/2.11/statistics--heatmap.webp",
-        "srcSmall": "/museum/shots/2.11/statistics--heatmap.webp",
+        "srcSmall": "/museum/shots/2.11/statistics--heatmap@1k.webp",
         "width": 2048,
         "height": 1280
       }
@@ -404,7 +404,7 @@ export const SHOTS: Record<string, Artwork> = {
       {
         "name": null,
         "src": "/museum/shots/2.11/household-sharing.webp",
-        "srcSmall": "/museum/shots/2.11/household-sharing.webp",
+        "srcSmall": "/museum/shots/2.11/household-sharing@1k.webp",
         "width": 2040,
         "height": 835
       }

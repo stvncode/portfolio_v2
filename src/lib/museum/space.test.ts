@@ -8,6 +8,7 @@ import {
   roomAt,
   type RoomId,
   slotPose,
+  softDistance,
   type Solid,
   subtractRects,
   toWorld,
@@ -120,5 +121,12 @@ describe("subtractRects", () => {
         expect(overlapX > 1e-9 && overlapZ > 1e-9).toBe(false);
       }
     }
+  });
+});
+
+describe("softDistance", () => {
+  it("is where the picture and the view have as many pixels per metre", () => {
+    // From 2 metres, a 90 degree lens sees 4 metres of wall: 1000 pixels high, that is 250 a metre.
+    expect(softDistance(250, 1000, 90)).toBeCloseTo(2);
   });
 });

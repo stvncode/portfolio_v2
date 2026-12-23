@@ -304,6 +304,14 @@ export function fitDistance(width: number, height: number, fov: number, aspect: 
   return Math.max(height / (2 * tan * fill), width / (2 * tan * aspect * fill));
 }
 
+/**
+ * How near a camera comes, in metres, before a picture with `pixelsPerMetre` looks soft: its pixels are then as large as
+ * those of a view `height` pixels high, with vertical field of view `fov` (degrees, as on a three.js camera).
+ */
+export function softDistance(pixelsPerMetre: number, height: number, fov: number): number {
+  return height / (2 * Math.tan((fov * Math.PI) / 360) * pixelsPerMetre);
+}
+
 /** Narrows `span` to where the ray is between `min` and `max` on one axis; false when nothing is left. */
 function clip(origin: number, direction: number, min: number, max: number): boolean {
   if (direction === 0) return origin >= min && origin <= max;
