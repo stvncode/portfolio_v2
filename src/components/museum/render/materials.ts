@@ -179,7 +179,12 @@ export function patchMaterial(material: THREE.MeshStandardMaterial, options: Pat
     let header = `varying vec3 vMuseumWorld;\n${SUNLIT_GLSL}\n`;
     shader.vertexShader = `varying vec3 vMuseumWorld;\n${shader.vertexShader.replace(
       "#include <worldpos_vertex>",
-      "#include <worldpos_vertex>\nvMuseumWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;",
+      `#include <worldpos_vertex>
+vec4 museumLocal = vec4( transformed, 1.0 );
+#ifdef USE_INSTANCING
+  museumLocal = instanceMatrix * museumLocal;
+#endif
+vMuseumWorld = ( modelMatrix * museumLocal ).xyz;`,
     )}`;
     if (box) {
       Object.assign(shader.uniforms, {
