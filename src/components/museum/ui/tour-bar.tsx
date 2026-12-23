@@ -4,6 +4,8 @@ import { ArrowRight, Check, Footprints, Search } from "lucide-react";
 import { type ReactNode, useEffect, useRef } from "react";
 import { GUIDE_LINES } from "@/data/museum";
 import type { Tour, TourEvent } from "@/lib/museum/tour";
+import { PRESS } from "./kit";
+import { BESIDE_WHEN_LOW } from "./panel";
 
 interface TourBarProps {
   tour: Tour;
@@ -15,8 +17,7 @@ interface TourBarProps {
   onLeave: () => void;
 }
 
-const PILL =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 motion-reduce:transition-none";
+const PILL = `inline-flex ${PRESS} items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 motion-reduce:transition-none`;
 const MAIN = `${PILL} bg-neutral-900 text-white shadow-sm hover:bg-neutral-700`;
 const OTHER = `${PILL} bg-white text-neutral-900 ring-1 ring-black/10 hover:bg-neutral-50`;
 const ENTRANCE = "animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none";
@@ -36,7 +37,7 @@ export function TourBar({ tour, onEvent, onLookCloser, onCatchUp, onLeave }: Tou
   return (
     <section
       aria-label="Guided tour"
-      className="pointer-events-auto absolute inset-x-0 bottom-0 z-30 overflow-hidden rounded-t-3xl bg-[#fffdf8]/95 text-neutral-900 shadow-[0_20px_60px_rgba(30,25,15,0.25)] ring-1 ring-black/5 backdrop-blur animate-in fade-in slide-in-from-bottom-4 motion-reduce:animate-none md:bottom-4 md:mx-auto md:w-[640px] md:rounded-3xl"
+      className={`pointer-events-auto absolute inset-x-0 bottom-0 z-30 overflow-y-auto overscroll-contain rounded-t-3xl bg-[#fffdf8]/95 text-neutral-900 shadow-[0_20px_60px_rgba(30,25,15,0.25)] ring-1 ring-black/5 backdrop-blur animate-in fade-in slide-in-from-bottom-4 motion-reduce:animate-none lg:bottom-4 lg:mx-auto lg:w-[640px] lg:rounded-3xl ${BESIDE_WHEN_LOW}`}
     >
       <div aria-hidden className="h-1 bg-black/5">
         <div
@@ -53,13 +54,13 @@ export function TourBar({ tour, onEvent, onLookCloser, onCatchUp, onLeave }: Tou
           <button
             type="button"
             onClick={onLeave}
-            className="-mr-2 min-h-10 rounded-full px-2 font-sans text-[13px] normal-case tracking-normal text-neutral-600 underline-offset-4 transition hover:text-neutral-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900"
+            className={`-mr-2 ${PRESS} rounded-full px-2 font-sans text-[13px] normal-case tracking-normal text-neutral-600 underline-offset-4 transition hover:text-neutral-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900`}
           >
             Leave the tour
           </button>
         </div>
         <div className={onTheWay ? "flex items-center gap-4" : undefined}>
-          <div aria-live="polite" className={onTheWay ? "min-w-0 flex-1" : "md:min-h-20"}>
+          <div aria-live="polite" className={onTheWay ? "min-w-0 flex-1" : "md:min-h-20 portrait:min-h-32"}>
             {said(tour)}
           </div>
           <div className={`flex flex-wrap items-center gap-2 ${onTheWay ? "" : "mt-4"}`}>

@@ -8,7 +8,7 @@ import { DISPLAY_TITLES, type DisplayId, PORTRAITS } from "@/lib/museum/contribu
 import { roomTitle } from "@/lib/museum/exhibit-facts";
 import type { Interest } from "@/lib/museum/interest";
 import type { RoomId } from "@/lib/museum/space";
-import { FOCUS, KeyCap } from "./kit";
+import { FOCUS, KeyCap, PRESS, PRESS_ROUND } from "./kit";
 
 interface HudProps {
   /** The room you are in. */
@@ -19,8 +19,8 @@ interface HudProps {
   onVisit: (to: RoomId | Interest) => void;
 }
 
-const CHIP = `inline-flex h-10 items-center gap-2 rounded-full bg-[#fffdf8]/95 px-3 text-sm font-medium text-neutral-800 shadow-[0_4px_14px_rgba(30,25,15,0.14)] ring-1 ring-black/5 backdrop-blur transition hover:bg-white ${FOCUS}`;
-const ROW = `flex min-h-10 min-w-0 flex-1 items-center rounded-xl px-3 py-2 text-left text-sm transition hover:bg-black/5 ${FOCUS} focus-visible:-outline-offset-2`;
+const CHIP = `inline-flex ${PRESS} items-center justify-center gap-2 rounded-full bg-[#fffdf8]/95 px-3 text-sm font-medium text-neutral-800 shadow-[0_4px_14px_rgba(30,25,15,0.14)] ring-1 ring-black/5 backdrop-blur transition hover:bg-white [@media(pointer:coarse)]:min-w-11 ${FOCUS}`;
+const ROW = `flex ${PRESS} min-w-0 flex-1 items-center rounded-xl px-3 py-2 text-left text-sm transition hover:bg-black/5 ${FOCUS} focus-visible:-outline-offset-2`;
 
 /** Every room in the order you walk them, with what there is to see in it. */
 const ROOM_LIST: { room: RoomId; pieces: { interest: Interest; title: string }[] }[] = [
@@ -116,7 +116,7 @@ function RoomList({ room, onVisit }: { room: RoomId; onVisit: (to: RoomId | Inte
     <nav
       id="museum-rooms"
       aria-label="Rooms"
-      className="absolute left-0 top-12 max-h-[calc(100dvh-5rem)] w-[min(20rem,calc(100vw-1.5rem))] overflow-y-auto overscroll-contain rounded-2xl bg-[#fffdf8]/95 p-1.5 text-neutral-900 shadow-xl ring-1 ring-black/5 backdrop-blur animate-in fade-in slide-in-from-top-2 motion-reduce:animate-none"
+      className="absolute left-0 top-full mt-2 max-h-[calc(100dvh-5rem)] w-[min(20rem,calc(100vw-1.5rem))] overflow-y-auto overscroll-contain rounded-2xl bg-[#fffdf8]/95 p-1.5 text-neutral-900 shadow-xl ring-1 ring-black/5 backdrop-blur animate-in fade-in slide-in-from-top-2 motion-reduce:animate-none"
     >
       <ul>
         {ROOM_LIST.map(({ room: id, pieces }) => {
@@ -134,7 +134,7 @@ function RoomList({ room, onVisit }: { room: RoomId; onVisit: (to: RoomId | Inte
                     aria-expanded={isOpen}
                     aria-label={`What's in ${roomTitle(id)}`}
                     onClick={() => setUnfolded(isOpen ? null : id)}
-                    className={`grid size-10 shrink-0 place-items-center rounded-xl text-neutral-600 transition hover:bg-black/5 ${FOCUS} focus-visible:-outline-offset-2`}
+                    className={`grid ${PRESS_ROUND} shrink-0 place-items-center rounded-xl text-neutral-600 transition hover:bg-black/5 ${FOCUS} focus-visible:-outline-offset-2`}
                   >
                     <ChevronDown className={`size-4 transition-transform motion-reduce:transition-none ${isOpen ? "rotate-180" : ""}`} aria-hidden />
                   </button>

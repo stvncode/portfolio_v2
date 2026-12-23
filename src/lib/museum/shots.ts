@@ -9,6 +9,8 @@ export interface Shot {
   target: Vec3Like;
   /** Nothing closer to the camera than this shows, so it can look past what stands in the middle of a room. */
   near?: number;
+  /** Its vertical field of view, in degrees, when that isn't the lens's own. */
+  fov?: number;
 }
 
 export interface Lens {
@@ -38,8 +40,13 @@ const ELEVATION = 0.2;
 const DEPTH_SHARE = 0.3;
 /** The camera of a conversation: behind your shoulder, looking past it at the other, with their face over the card. */
 const TALK = { back: 0.85, aside: 1.05, height: 1.6, lookAt: 1.3, seated: 0.8 };
-/** Room for the guide in the picture: this much wall past their middle, from the floor to over their head. */
-const GUIDE = { aside: 0.5, from: 0.5, to: 2 };
+/**
+ * Room for the guide in the picture: this much wall past their middle, from the floor to over their head. In a narrow
+ * picture the camera is so close that they look further aside, for standing in front of the wall.
+ */
+const GUIDE = { aside: 0.5, asideNarrow: 0.9, from: 0.5, to: 2 };
+/** The width by height under which a picture is narrow. */
+const NARROW = 1.2;
 /** How far off a wall a line has to start to leave it. */
 const OFF_WALL = 0.01;
 
@@ -53,7 +60,8 @@ const CENTREPIECES: Solid[] = [
 
 /**
  * The camera for looking at a sight up close, so that it fills the part of the screen no panel covers. Flat art, or a
- * `detail` of it, is seen square on; a 3D piece is seen from `angle`, a heading from its middle.
+ * `detail` of it, is seen square on, with a wider lens where the camera can't stand far enough back for all of it; a 3D
+ * piece is seen from `angle`, a heading from its middle.
  */
 export function closeUp(sight: Sight, lens: Lens, angle: number, detail?: Detail): Shot {
   const { normal, centre, size } = sight;
@@ -62,15 +70,21 @@ export function closeUp(sight: Sight, lens: Lens, angle: number, detail?: Detail
   const middle = { x: centre.x + normal.z * x, y: centre.y + y, z: centre.z - normal.x * x };
   const start = { x: middle.x + normal.x * OFF_WALL, y: middle.y, z: middle.z + normal.z * OFF_WALL };
   const open = openFloor(sight, normal);
-  // Further back than this, looking past what is in the middle of the room would cut into the floor you see.
+  const roomy = fit(w, h, lens);
+  // From closer by than this, only a wider lens shows all of it.
+  const whole = roomy * FILL;
+  // Further back than this, looking past what is in the middle of the room would cut into the floor you see. A wider
+  // lens sees floor that is closer to it.
   const floorFrom = middle.y / (Math.tan((lens.fov * Math.PI) / 360) * (1 - lens.covered.bottom));
-  const wanted = Math.min(fit(w, h, lens), open + floorFrom);
+  const furthest = open + floorFrom < whole ? open / (1 - floorFrom / whole) : open + floorFrom;
+  const wanted = Math.min(roomy, furthest);
   const clear = rayBoxes(start, { x: normal.x, y: 0, z: normal.z }, CAMERA_WALLS, wanted + CLEARANCE) - CLEARANCE;
   const distance = Math.max(NEAREST, Math.min(wanted, clear));
   return {
     position: { x: middle.x + normal.x * distance, y: middle.y, z: middle.z + normal.z * distance },
     target: middle,
     near: Math.max(0, distance - open),
+    fov: widened(lens.fov, whole / distance),
   };
 }
 
@@ -83,8 +97,9 @@ export function tourShot(sight: Sight, guide: Point, you: Point, lens: Lens): Sh
     return aroundShot(both, lens, Math.atan2(you.x - centre.x, you.z - centre.z));
   }
   const beside = (guide.x - centre.x) * normal.z - (guide.z - centre.z) * normal.x;
-  const left = Math.min(-size.w / 2, beside - GUIDE.aside);
-  const right = Math.max(size.w / 2, beside + GUIDE.aside);
+  const aside = lens.aspect * (1 - lens.covered.right) < NARROW ? GUIDE.asideNarrow : GUIDE.aside;
+  const left = Math.min(-size.w / 2, beside - aside);
+  const right = Math.max(size.w / 2, beside + aside);
   const bottom = Math.min(centre.y - size.h / 2, GUIDE.from);
   const top = Math.max(centre.y + size.h / 2, GUIDE.to);
   return closeUp(sight, lens, 0, { x: (left + right) / 2, y: (bottom + top) / 2 - centre.y, w: right - left, h: top - bottom });
@@ -138,4 +153,9 @@ function openFloor({ centre, room }: Sight, normal: Point): number {
 /** How far away something `w` by `h` fills its share of the free screen. */
 function fit(w: number, h: number, { fov, aspect, covered }: Lens): number {
   return fitDistance(w / (1 - covered.right), h / (1 - covered.bottom), fov, aspect, FILL);
+}
+
+/** The field of view that shows `by` times as much as `fov` from the same spot, in degrees. Never less than `fov`. */
+function widened(fov: number, by: number): number {
+  return by <= 1 ? fov : (Math.atan(Math.tan((fov * Math.PI) / 360) * by) * 360) / Math.PI;
 }

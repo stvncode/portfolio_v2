@@ -99,7 +99,7 @@ export default function MuseumApp() {
   return (
     <MuseumContext.Provider value={controls}>
       {/* The quality tier is on the page for devtools and performance scripts. */}
-      <div className="fixed inset-0 select-none overflow-hidden bg-[#efe9df]" data-tier={tier}>
+      <div className="fixed inset-0 select-none overflow-hidden bg-[#efe9df] [&_button]:touch-manipulation" data-tier={tier}>
         <Canvas
           dpr={[1, TIERS[tier].dpr]}
           // With post-processing the composer resolves MSAA and tone-maps; without it the canvas and renderer do.

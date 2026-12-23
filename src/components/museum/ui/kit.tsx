@@ -6,7 +6,12 @@ export const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visibl
 
 export const EYEBROW = "font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500";
 
-const PILL = `inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition ${FOCUS}`;
+/** The least height of what you can press, with a mouse and with a finger. */
+export const PRESS = "min-h-10 [@media(pointer:coarse)]:min-h-11";
+/** The size of a round button, with a mouse and with a finger. */
+export const PRESS_ROUND = "size-10 [@media(pointer:coarse)]:size-11";
+
+const PILL = `inline-flex ${PRESS} items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition ${FOCUS}`;
 export const MAIN_BUTTON = `${PILL} bg-neutral-900 text-white shadow-sm hover:bg-neutral-700`;
 export const BUTTON = `${PILL} bg-white text-neutral-900 ring-1 ring-black/10 hover:bg-neutral-50`;
 

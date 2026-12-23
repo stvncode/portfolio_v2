@@ -11,7 +11,7 @@ import { closeUp, type Detail, type Lens, type Shot, talkShot, tourShot } from "
 import { rayBoxes } from "@/lib/museum/space";
 import { angleDelta } from "@/lib/town/movement";
 import { type Focus, type MuseumControls, TAP_SLOP, useMuseum } from "../museum-context";
-import { panelCover } from "../ui/panel";
+import { cardCover, panelCover } from "../ui/panel";
 
 /** Nothing closer than this shows, in metres, unless a shot looks past what is in the way. */
 export const NEAR = 0.1;
@@ -57,8 +57,8 @@ const ORBIT_START = 0.5;
 const ORBIT_LIMIT = 0.9;
 /** The first look into the hall, from over the main doors. */
 const WELCOME: Shot = { position: { x: 4.2, y: 3.1, z: 5 }, target: { x: -1.2, y: 2.7, z: -9 } };
-/** The share of the screen the card at the bottom covers on a tour. */
-const TOUR_CARD = 0.28;
+/** How high the card of a tour is, in CSS pixels. */
+const TOUR_CARD = 252;
 const UNCOVERED: Lens["covered"] = { right: 0, bottom: 0 };
 
 // Scratch objects, so the per-frame work allocates nothing.
@@ -78,6 +78,7 @@ export function CameraRig({ view }: { view?: View }) {
   const museum = useMuseum();
   const { camera, gl, size } = useThree();
   const portrait = size.width < size.height;
+  const fov = view?.fov ?? (portrait ? PORTRAIT_FOV : FOV);
   const pitch = useRef(PITCH);
   const distance = useRef(portrait ? PORTRAIT_DISTANCE : DISTANCE);
   // How far out the camera is right now, after pulling in for walls.
@@ -88,16 +89,16 @@ export function CameraRig({ view }: { view?: View }) {
   const lastDrag = useRef(-Infinity);
   const [calm] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const glide = useRef({ focus: null as Focus | null, from: new THREE.PerspectiveCamera(), time: 0, length: 0 });
-  // How the picture is framed right now and at the start of the glide: what a panel covers, and how near it starts.
-  const framing = useRef({ now: { ...UNCOVERED, near: NEAR }, from: { ...UNCOVERED, near: NEAR } });
+  // How the picture is framed right now and at the start of the glide: what a panel covers, how near it starts and how wide it is.
+  const framing = useRef({ now: { ...UNCOVERED, near: NEAR, fov }, from: { ...UNCOVERED, near: NEAR, fov } });
   // The heading a 3D piece is seen from, from its middle.
   const orbit = useRef(0);
 
   useLayoutEffect(() => {
     const perspective = camera as THREE.PerspectiveCamera;
-    perspective.fov = view?.fov ?? (portrait ? PORTRAIT_FOV : FOV);
+    perspective.fov = fov;
     perspective.updateProjectionMatrix();
-  }, [camera, portrait, view]);
+  }, [camera, fov]);
 
   useEffect(() => {
     const element = gl.domElement;
@@ -211,11 +212,13 @@ export function CameraRig({ view }: { view?: View }) {
     museum.sightline.current = null;
     const covered = coverOf(focus, size);
     let near = NEAR;
+    let wide = fov;
     if (focus) {
       if (focus.kind === "look" && !calm && !dragging.current) orbit.current += ORBIT_SPEED * delta;
-      const lens = { fov: (camera as THREE.PerspectiveCamera).fov, aspect: size.width / size.height, covered };
+      const lens = { fov, aspect: size.width / size.height, covered };
       const shot = shotOf(museum, focus, orbit, lens);
       near = Math.max(NEAR, shot.near ?? 0);
+      wide = shot.fov ?? fov;
       pose.position.copy(shot.position);
       pose.lookAt(shot.target.x, shot.target.y, shot.target.z);
       if (focus.kind !== "welcome") museum.sightline.current = { from: shot.position, to: shot.target };
@@ -232,10 +235,13 @@ export function CameraRig({ view }: { view?: View }) {
     now.right = THREE.MathUtils.lerp(from.right, covered.right, share);
     now.bottom = THREE.MathUtils.lerp(from.bottom, covered.bottom, share);
     now.near = THREE.MathUtils.lerp(from.near, near, share);
-    camera.near = now.near;
+    now.fov = THREE.MathUtils.lerp(from.fov, wide, share);
+    const perspective = camera as THREE.PerspectiveCamera;
+    perspective.near = now.near;
+    perspective.fov = now.fov;
     // Moves the middle of the picture to the middle of what no panel covers.
     const { width, height } = size;
-    (camera as THREE.PerspectiveCamera).setViewOffset(width, height, (now.right / 2) * width, (now.bottom / 2) * height, width, height);
+    perspective.setViewOffset(width, height, (now.right / 2) * width, (now.bottom / 2) * height, width, height);
   });
 
   return null;
@@ -243,8 +249,17 @@ export function CameraRig({ view }: { view?: View }) {
 
 /** What a panel or card covers of the screen while the focus is on something. */
 function coverOf(focus: Focus | null, { width, height }: { width: number; height: number }): Lens["covered"] {
-  if (focus?.kind === "look") return panelCover(width, height);
-  return focus?.kind === "tour" ? { right: 0, bottom: TOUR_CARD } : UNCOVERED;
+  switch (focus?.kind) {
+    case "look":
+      return panelCover(width, height);
+    case "tour":
+      return cardCover(width, height, TOUR_CARD);
+    case "talk":
+      // The face is over a card at the bottom as it is.
+      return cardCover(width, height, 0);
+    default:
+      return UNCOVERED;
+  }
 }
 
 /** The camera for what the focus is on. */

@@ -19,7 +19,7 @@ import {
   roomTitle,
 } from "@/lib/museum/exhibit-facts";
 import type { Interest } from "@/lib/museum/interest";
-import { BUTTON, EYEBROW, FOCUS, OutLink, PrevNext, Section } from "./kit";
+import { BUTTON, EYEBROW, FOCUS, OutLink, PRESS, PrevNext, Section } from "./kit";
 import { Lightbox } from "./lightbox";
 import { Panel } from "./panel";
 
@@ -112,7 +112,7 @@ function Thumbnails({ parts, part, onPart }: { parts: ArtPart[]; part: number | 
   }, [part]);
 
   const frame = (current: boolean) =>
-    `h-16 shrink-0 overflow-hidden rounded-xl transition ${FOCUS} ${current ? "ring-[3px] ring-amber-600" : "ring-1 ring-black/10 hover:ring-black/30"}`;
+    `h-16 shrink-0 overflow-hidden rounded-xl transition [@media(pointer:coarse)]:min-w-11 ${FOCUS} ${current ? "ring-[3px] ring-amber-600" : "ring-1 ring-black/10 hover:ring-black/30"}`;
   return (
     <div className="mt-5">
       <div ref={row} role="group" aria-label="Screenshots" className="relative -mx-6 flex gap-2.5 overflow-x-auto px-6 py-1.5">
@@ -139,7 +139,7 @@ function Thumbnails({ parts, part, onPart }: { parts: ArtPart[]; part: number | 
               alt=""
               width={Math.round((64 * shot.width) / shot.height)}
               height={64}
-              className="h-full w-auto max-w-none"
+              className="h-full w-auto min-w-full max-w-none object-cover"
             />
           </button>
         ))}
@@ -189,7 +189,7 @@ function PullRequestLink({ pr }: { pr: PullRequest }) {
       rel="noopener noreferrer"
       title={pr.title}
       aria-label={`${name}: ${pr.title}`}
-      className={`inline-flex items-center rounded-full bg-black/[0.04] px-2.5 py-1 text-[13px] tabular-nums text-neutral-600 transition hover:bg-black/10 hover:text-neutral-900 max-md:min-h-10 max-md:px-3.5 ${FOCUS}`}
+      className={`inline-flex items-center rounded-full bg-black/[0.04] px-2.5 py-1 text-[13px] tabular-nums text-neutral-600 transition hover:bg-black/10 hover:text-neutral-900 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-3.5 ${FOCUS}`}
     >
       {name}
     </a>
@@ -198,7 +198,7 @@ function PullRequestLink({ pr }: { pr: PullRequest }) {
 
 /** Someone who worked on it: opens their portrait, or GitHub for who doesn't have one. */
 function Maker({ login, onOpen }: { login: string; onOpen: (interest: Interest) => void }) {
-  const look = `inline-flex min-h-10 items-center gap-2 rounded-full bg-white py-1 pl-1 pr-3.5 text-sm font-medium ring-1 ring-black/10 transition hover:bg-neutral-50 ${FOCUS}`;
+  const look = `inline-flex ${PRESS} items-center gap-2 rounded-full bg-white py-1 pl-1 pr-3.5 text-sm font-medium ring-1 ring-black/10 transition hover:bg-neutral-50 ${FOCUS}`;
   const face = (
     <>
       <Image src={`/museum/portraits/${login}@96.webp`} alt="" width={32} height={32} unoptimized className="size-8 rounded-full" />@{login}
