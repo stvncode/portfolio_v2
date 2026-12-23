@@ -43,7 +43,6 @@ export type TourPhase =
 
 /** A tour in progress. */
 export interface Tour {
-  route: RouteId;
   stops: Stop[];
   /** The stop you are at or on the way to. */
   stop: number;
@@ -101,7 +100,7 @@ const INTRO = { guide: { u: 2.8, v: -1.2 }, you: { u: 1.1, v: 0.4 } };
 
 /** A tour along `route`, about to set off for its first stop. */
 export function startTour(route: RouteId): Tour {
-  return { route, stops: stopsOf(route), stop: 0, phase: "walking", line: 0, answer: null };
+  return { stops: stopsOf(route), stop: 0, phase: "walking", line: 0, answer: null };
 }
 
 /** The tour after `event`; null once it is over. An event that makes no sense right now leaves it as it is. */
@@ -143,12 +142,17 @@ function stopsOf(route: RouteId): Stop[] {
   return framedBy(stops, [], GUIDE_LINES.roomGoodbye);
 }
 
-/** The stops with `welcome` said before the first line and `goodbye` after the last. */
-function framedBy(stops: Stop[], welcome: string[], goodbye: string): Stop[] {
-  return stops.map((stop, index) => ({
-    ...stop,
-    says: [...(index === 0 ? welcome : []), ...stop.says, ...(index === stops.length - 1 ? [goodbye] : [])],
-  }));
+/** The stops with `welcome` said before the first line and `goodbye` as the last thing of all. */
+function framedBy([first, ...others]: Stop[], welcome: string[], goodbye: string): Stop[] {
+  const stops = [{ ...first, says: [...welcome, ...first.says] }, ...others];
+  return [...stops.slice(0, -1), endingWith(stops[stops.length - 1], goodbye)];
+}
+
+/** The stop with a goodbye at its end: after the reply to your answer, when there is a question. */
+function endingWith({ says, question, ...stop }: Stop, goodbye: string): Stop {
+  if (!question) return { ...stop, says: [...says, goodbye] };
+  const answers = question.answers.map((answer) => ({ ...answer, reply: `${answer.reply} ${goodbye}` }));
+  return { ...stop, says, question: { ...question, answers } };
 }
 
 /** A wing's exhibits in the order you come past them, from its archway to its end wall. */
@@ -174,7 +178,7 @@ function contributorStops(): Stop[] {
   return [
     introStop("contributors", "The contributors' room", CONTRIBUTOR_LINES.intro),
     stopAt(topThree, "The top three", CONTRIBUTOR_LINES.podium),
-    stopAt(findSight({ kind: "display", id: "names" })!, "The wall of names", CONTRIBUTOR_LINES.names),
+    stopAt(findSight({ kind: "display", id: "names" })!, "The Orchestra", CONTRIBUTOR_LINES.names),
     stopAt(findSight({ kind: "display", id: "empty-frame" })!, "The empty frame", CONTRIBUTOR_LINES.emptyFrame),
   ];
 }

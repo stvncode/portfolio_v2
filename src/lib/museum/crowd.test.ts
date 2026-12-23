@@ -10,6 +10,7 @@ import { followPath } from "./walker";
 
 const STEP = 1 / 20;
 const FAR_AWAY = { x: 1000, z: 1000 };
+const CHATTING = ["talk", "talk_relaxed", "talk_happy", "present", "listen"];
 const { avatars, clips } = manifest.people as unknown as {
   avatars: Record<string, { gender: "m" | "f" }>;
   clips: Record<"m" | "f", { clips: Record<string, ClipFacts> }>;
@@ -66,6 +67,18 @@ describe("the crowd", () => {
     }
     expect(sat.size).toBeGreaterThan(2);
     expect(rose.size).toBeGreaterThan(1);
+  });
+
+  it("sends visitors home, and nobody goes on talking to them", () => {
+    const crowd = createCrowd(PEOPLE);
+    const visitors = crowd.actors.filter(({ member }) => member.role === "visitor");
+    const chatting = () => visitors.filter(({ clip }) => CHATTING.includes(clip));
+    while (chatting().length < 2) crowd.step(STEP, FAR_AWAY);
+    const [stays, leaves] = chatting();
+    crowd.admit(visitors.indexOf(leaves));
+    expect(crowd.actors).not.toContain(leaves);
+    expect(crowd.actors).toContain(stays);
+    expect(CHATTING).not.toContain(stays.clip);
   });
 
   it("stops for you and turns to you, then goes on", () => {

@@ -2,6 +2,7 @@ import { EXHIBITS, findExhibit } from "@/data/museum";
 import { CAST, type CastMember } from "@/data/museum-cast";
 import { CURATOR, type Greetings, GUARD, GUIDE, type VisitorLines, VISITORS } from "@/data/museum-chat";
 import { type Exchange, type Line, REMARKS } from "@/data/museum-remarks";
+import type { DisplayId } from "./contributor-facts";
 import type { Interest } from "./interest";
 import type { RoomId } from "./space";
 import type { RouteId } from "./tour";
@@ -61,8 +62,6 @@ export interface Conversation {
   first: string;
   beats: Record<string, Beat>;
 }
-
-type DisplayId = Extract<Interest, { kind: "display" }>["id"];
 
 const BYE: Reply = { text: "Just saying hello" };
 
@@ -149,8 +148,8 @@ function guideTalk(moment: Moment): Conversation {
       hello: {
         ...greeting(GUIDE, moment.met),
         replies: [
-          tour("The highlights, about 6 minutes", "highlights"),
-          tour("Everything, about 20 minutes", "everything"),
+          tour("The highlights, about 8 minutes", "highlights"),
+          tour("Everything, about 15 minutes", "everything"),
           { text: "Just one room, please", next: "rooms" },
           { text: "No thank you, I'll wander" },
         ],

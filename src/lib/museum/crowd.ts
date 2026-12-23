@@ -27,12 +27,14 @@ export interface Actor extends Presence {
 
 /** Everyone in the museum but you, going about their visit. */
 export interface Crowd {
-  actors: Actor[];
+  readonly actors: Actor[];
+  /** Sends the visitors home, all but the first `visitors`. */
+  admit(visitors: number): void;
   /** The one with that id. Throws for someone who isn't in the museum. */
   actor(id: string): Actor;
   /** Moves everyone on by `delta` seconds. They keep clear of you and of each other. */
   step(delta: number, you: Point): void;
-  /** Stops someone where they are, turned to you, until `release`. */
+  /** Stops someone where they are, turned to you, until there has been a `release` for every `hold`. */
   hold(id: string): void;
   release(id: string): void;
   /** Plays a clip once for someone who is held or sent somewhere. Seated people stay as they are. */
@@ -79,7 +81,8 @@ interface Mind {
   /** When they started what they are doing, and where they were then: a walk that gets nowhere is given up. */
   since: number;
   from: Point;
-  held: boolean;
+  /** How often they are held: by you, by the tour or by both. */
+  held: number;
   sent: boolean;
   chat: Chat | null;
   /** The ids of what they saw last, so they don't go straight back. */
@@ -95,7 +98,8 @@ const TALKING = ["talk", "talk_relaxed", "talk_happy", "present"];
 /** Chance that someone does something after standing a while, and that two people at the same piece start to talk. */
 const BUSY = 0.6;
 const CHATTY = 0.5;
-const CHAT_WITHIN = 2.8;
+/** Two people beside a wide print or next to each other at a centrepiece are this near, in metres. */
+const CHAT_WITHIN = 3.7;
 const CHAT_SECONDS: [number, number] = [10, 20];
 /** Further than this they walk, closer they stroll, in metres. */
 const WALK_FROM = 6;
@@ -321,7 +325,7 @@ export function createCrowd(people: { member: CastMember; clips: Record<string, 
       clipUntil: 0,
       since: 0,
       from: { x: start.spot.x, z: start.spot.z },
-      held: false,
+      held: 0,
       sent: false,
       chat: null,
       recent: [],
@@ -334,7 +338,16 @@ export function createCrowd(people: { member: CastMember; clips: Record<string, 
   }
 
   return {
-    actors: minds.map((mind) => mind.actor),
+    get actors() {
+      return minds.map((mind) => mind.actor);
+    },
+    admit(visitors) {
+      const guests = minds.filter(({ actor }) => actor.member.role === "visitor");
+      for (const mind of guests.slice(visitors)) {
+        endChat(mind);
+        minds.splice(minds.indexOf(mind), 1);
+      }
+    },
     actor: (id) => find(id).actor,
     step(delta, you) {
       now += delta;
@@ -365,25 +378,26 @@ export function createCrowd(people: { member: CastMember; clips: Record<string, 
           if (mind.chat) mind.chat.talks = !mind.chat.talks;
           pose(mind, mind.chat ? (mind.chat.talks ? oneOf(TALKING) : "listen") : null);
         }
-        if (!mind.sent && now >= mind.until) goTo(mind, nextPlace(mind));
+        if (!mind.sent && now >= mind.until && mind.rounds.length !== 1) goTo(mind, nextPlace(mind));
       });
     },
     hold(id) {
       const mind = find(id);
-      if (mind.held) return;
+      mind.held += 1;
+      if (mind.held > 1) return;
       endChat(mind);
-      mind.held = true;
       if (mind.doing === "standing" || mind.doing === "walking") pose(mind, "listen");
     },
     release(id) {
       const mind = find(id);
-      mind.held = false;
+      mind.held -= 1;
+      if (mind.held > 0) return;
       mind.until = Math.max(mind.until, now + LINGER);
       if (mind.doing === "standing") pose(mind, "idle");
     },
     act(id, clip) {
       const mind = find(id);
-      if (mind.doing === "standing" || mind.held) if (!mind.actor.seated) pose(mind, clip);
+      if (mind.doing === "standing" || (mind.doing === "walking" && mind.held)) pose(mind, clip);
     },
     send(id, spot) {
       const mind = find(id);

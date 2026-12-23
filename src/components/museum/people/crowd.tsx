@@ -24,8 +24,9 @@ export function Crowd({ visitors, small, softHair, post }: CrowdProps) {
   const { crowd, player } = useMuseum();
   const view = useRef(new THREE.Frustum());
   const actors = useMemo(() => {
-    const [staff, guests] = [false, true].map((visits) => crowd.actors.filter(({ member }) => (member.role === "visitor") === visits));
-    return [...staff, ...guests.slice(0, visitors)];
+    // Nobody is there unseen, or people would talk to thin air.
+    crowd.admit(visitors);
+    return crowd.actors;
   }, [crowd, visitors]);
 
   useFrame(({ camera }, delta) => {

@@ -5,16 +5,14 @@ import type { ClickMark, PlayerState } from "@/components/town/town-context";
 import { CAST } from "@/data/museum-cast";
 import { type Actor, BODY_RADIUS, createCrowd } from "@/lib/museum/crowd";
 import { findSight, type Interest, reachesPerson, reachesSight, type Sight, talkingSpot } from "@/lib/museum/interest";
-import { CLOSED_WINGS, ROOMS, SPAWN } from "@/lib/museum/plan";
+import { ROOMS, SPAWN } from "@/lib/museum/plan";
 import { route } from "@/lib/museum/route";
-import { type RoomId, roomAt, toWorld } from "@/lib/museum/space";
+import { type RoomId, toWorld } from "@/lib/museum/space";
 import type { Point } from "@/lib/town/pathfinding";
 import type { MuseumControls, Sightline, Walk } from "./museum-context";
 import { MANIFEST } from "./render/manifest";
 import { createSoundscape } from "./sound/soundscape";
 
-/** A tap inside a closed wing walks you this far short of its doors. */
-const DOOR_STANDOFF = 1.2;
 /** Near enough to where you should stand to talk to someone who sits, in metres. */
 const IN_FRONT = 0.9;
 /** How far past its doorway a visit to a room begins. */
@@ -26,16 +24,23 @@ export interface Visit extends Omit<MuseumControls, "focus"> {
   open: Interest | null;
   /** What you could use from where you stand. */
   nearby: Interest | null;
-  /** Stops looking or talking. */
+  /** Stops looking, talking or walking up to something. */
   close: () => void;
   /** Walks to a room, just past its doorway. */
   visitRoom: (room: RoomId) => void;
 }
 
-/** Your visit, from the spawn. `onOpen` is called as something opens. */
-export function useVisit(onOpen: (interest: Interest) => void): Visit {
-  const opened = useRef(onOpen);
-  opened.current = onOpen;
+interface VisitEvents {
+  /** Something opens. */
+  onOpen: (interest: Interest) => void;
+  /** You set off for something you picked, instead of with the walking keys. */
+  onSetOff: () => void;
+}
+
+/** Your visit, from the spawn. */
+export function useVisit(events: VisitEvents): Visit {
+  const latest = useRef(events);
+  latest.current = events;
   const player = useRef<PlayerState>({ x: SPAWN.x, z: SPAWN.z, heading: SPAWN.heading, vx: 0, vz: 0 });
   const walk = useRef<Walk | null>(null);
   const keys = useRef(new Set<string>());
@@ -55,6 +60,7 @@ export function useVisit(onOpen: (interest: Interest) => void): Visit {
   const go = useCallback((next: Walk | null) => {
     const last = walk.current;
     walk.current = next;
+    clickMark.current = null;
     last?.dropped?.();
   }, []);
 
@@ -67,30 +73,39 @@ export function useVisit(onOpen: (interest: Interest) => void): Visit {
     [crowd],
   );
 
+  const setOff = useCallback(
+    (next: Walk) => {
+      go(next);
+      latest.current.onSetOff();
+    },
+    [go],
+  );
+
   const close = useCallback(() => {
+    go(null);
     holdOn(null);
     setOpen(null);
-  }, [holdOn]);
+  }, [go, holdOn]);
 
   const walkTo = useCallback(
     (x: number, z: number) => {
       close();
-      const path = route(player.current, reachable(x, z));
+      const path = route(player.current, { x, z });
       const end = path[path.length - 1];
       if (!end) return;
-      go({ path });
+      setOff({ path });
       clickMark.current = { x: end.x, z: end.z, at: performance.now() };
     },
-    [close, go],
+    [close, setOff],
   );
 
   const visitRoom = useCallback(
     (room: RoomId) => {
       close();
       const to = room === "hall" ? SPAWN : toWorld(ROOMS[room], INSIDE, 0);
-      go({ path: route(player.current, to) });
+      setOff({ path: route(player.current, to) });
     },
-    [close, go],
+    [close, setOff],
   );
 
   const use = useCallback(
@@ -109,13 +124,13 @@ export function useVisit(onOpen: (interest: Interest) => void): Visit {
         const at = actor ?? sight!.centre;
         yaw.current = Math.atan2(at.x - you.x, at.z - you.z);
         setOpen(interest);
-        opened.current(interest);
+        latest.current.onOpen(interest);
       };
       if (within()) return show();
       const to = actor ? talkingSpot(you, actor) : freeSpot(sight!, you, people.current.values());
-      go({ path: [...route(you, to), to], then: show, dropped: () => holdOn(null) });
+      setOff({ path: [...route(you, to), to], then: show, dropped: () => holdOn(null) });
     },
-    [close, crowd, go, holdOn],
+    [close, crowd, setOff, holdOn],
   );
 
   return useMemo(
@@ -128,13 +143,6 @@ export function useVisit(onOpen: (interest: Interest) => void): Visit {
 function gather() {
   const { avatars, clips } = MANIFEST.people;
   return createCrowd(CAST.map((member) => ({ member, clips: clips[avatars[member.avatar].gender].clips })));
-}
-
-/** Where a walk to (x, z) ends: in front of the doors when (x, z) is inside a closed wing. */
-function reachable(x: number, z: number): Point {
-  const room = roomAt(ROOMS, x, z, "hall");
-  if (!CLOSED_WINGS.includes(room)) return { x, z };
-  return toWorld(ROOMS[room], -DOOR_STANDOFF, 0);
 }
 
 /** The viewing spot nearest to you that nobody stands on. */

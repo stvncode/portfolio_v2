@@ -1,6 +1,6 @@
+import { countText, DAYS, NAMES, PEOPLE, PORTRAITS, sumUpDays } from "@/lib/museum/contributor-facts";
 import type { Question } from "@/lib/museum/tour";
 import type { Release } from "./museum";
-import contributors from "./museum-contributors.json";
 
 /** The two pieces of each wing you shouldn't miss, in walking order. */
 export const HIGHLIGHTS: Record<Release, [string, string]> = {
@@ -188,24 +188,24 @@ export const WING_QUESTIONS: Record<Release, Question & { at: string }> = {
   },
 };
 
-const [first, second, third] = contributors.framed;
-const people = contributors.framed.length + contributors.others.length;
-const podiumShare = Math.round(((first.merged + second.merged + third.merged) / contributors.merged) * 100);
-const once = contributors.others.filter(([, merged]) => merged === 1).length;
+const [first, second, third] = PORTRAITS;
+const { total } = sumUpDays(DAYS);
+const podiumShare = Math.round(((first.merged + second.merged + third.merged) / total) * 100);
+const once = NAMES.filter(({ merged }) => merged === 1).length;
 
 /** What the guide says at each stop in the contributors' room. */
 export const CONTRIBUTOR_LINES = {
   intro: [
     "This room isn't about features. It's about the people who made them.",
-    `Music Assistant is open source. This year ${people} people contributed ${count(contributors.merged)} changes to the server and the app.`,
+    `Music Assistant is open source. This year ${PEOPLE} people contributed ${countText(total)} changes to the server and the app.`,
   ],
   podium: [
-    `These three made the most changes this year. ${first.login} leads with ${count(first.merged)}.`,
-    `${second.login} made ${count(second.merged)}, and ${third.login} made ${count(third.merged)}.`,
-    `Together that's ${podiumShare}% of the year's changes. The other ${contributors.framed.length - 3} portraits are on the side walls.`,
+    `These three made the most changes this year. ${first.login} leads with ${countText(first.merged)}.`,
+    `${second.login} made ${countText(second.merged)}, and ${third.login} made ${countText(third.merged)}.`,
+    `Together that's ${podiumShare}% of the year's changes. The other ${PORTRAITS.length - 3} portraits are on the side walls.`,
   ],
   names: [
-    `And here's everyone else: ${contributors.others.length} more names, in marble.`,
+    `And here's the orchestra: ${NAMES.length} more names, in marble.`,
     `${once} of them made exactly one change. One is all it takes to be on this wall.`,
   ],
   emptyFrame: [
@@ -213,8 +213,3 @@ export const CONTRIBUTOR_LINES = {
     "It's waiting for the next contributor. The code is open to everyone, so it could be you.",
   ],
 };
-
-/** A whole number with a comma between the thousands. */
-function count(value: number): string {
-  return value.toLocaleString("en-US");
-}

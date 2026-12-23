@@ -31,6 +31,8 @@ const PORTRAIT_DISTANCE = 4.8;
 const MIN_DISTANCE = 1.8;
 const MAX_DISTANCE = 7.5;
 const WHEEL_STEP = 0.1;
+/** What a mouse reports for one notch of its wheel, in pixels. */
+const WHEEL_NOTCH = 100;
 const FOLLOW = 12;
 /** Closest the camera comes when a wall is in the way: just enough to keep a direction to look along. */
 const NEAREST = 0.1;
@@ -137,8 +139,10 @@ export function CameraRig({ view }: { view?: View }) {
     }
     function handleWheel(event: WheelEvent) {
       event.preventDefault();
-      const factor = event.deltaY > 0 ? 1 + WHEEL_STEP : 1 - WHEEL_STEP;
-      distance.current = THREE.MathUtils.clamp(distance.current * factor, MIN_DISTANCE, MAX_DISTANCE);
+      if (glide.current.focus) return;
+      // A mouse sends whole notches, a trackpad many small parts of one.
+      const notches = THREE.MathUtils.clamp(event.deltaY / WHEEL_NOTCH, -1, 1);
+      distance.current = THREE.MathUtils.clamp(distance.current * (1 + WHEEL_STEP) ** notches, MIN_DISTANCE, MAX_DISTANCE);
     }
 
     element.addEventListener("pointerdown", handlePointerDown);

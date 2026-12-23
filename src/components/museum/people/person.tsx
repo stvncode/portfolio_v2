@@ -92,6 +92,7 @@ export function usePerson(id: string, { sets, small, softHair }: PersonOptions):
   }, [lighting, person]);
 
   useFrame((_, delta) => {
+    person.pass(delta);
     if (!person.root.visible) return;
     const { x, z } = person.root.position;
     room.current = roomAt(ROOMS, x, z, room.current);
@@ -101,7 +102,7 @@ export function usePerson(id: string, { sets, small, softHair }: PersonOptions):
       lighting.sample(room.current, x, z, person.sh);
       for (const coefficient of person.sh) coefficient.multiplyScalar(person.lift.value);
     }
-    person.mixer.update(delta);
+    person.animate();
   });
 
   return person;
@@ -148,12 +149,13 @@ function build(scene: THREE.Object3D, clips: THREE.AnimationClip[], softHair: bo
   const actions = new Map(clips.map((clip) => [clip.name, mixer.clipAction(clip)]));
   let current: THREE.AnimationAction | null = null;
   let envMap: THREE.Texture | null = null;
+  // Seconds into the clip that haven't been animated yet: more than a frame when they were out of sight.
+  let behind = 0;
 
   return {
     root,
     ...look,
     lift: { value: 1 },
-    mixer,
     play(name: string, { fade = FADE, sync = false, once = false }: PlayOptions = {}) {
       const next = actions.get(name);
       if (!next) throw new Error(`Museum person has no clip "${name}"`);
@@ -166,7 +168,15 @@ function build(scene: THREE.Object3D, clips: THREE.AnimationClip[], softHair: bo
         current.crossFadeTo(next, fade, false);
       }
       current = next;
+      behind = 0;
       return next;
+    },
+    pass(delta: number) {
+      behind += delta;
+    },
+    animate() {
+      mixer.update(behind);
+      behind = 0;
     },
     hold(bone: string, object: THREE.Object3D) {
       object.traverse((part) => {

@@ -1,4 +1,5 @@
-import contributors from "./museum-contributors.json";
+import { countText, DAYS, NAMES, PEOPLE, PORTRAITS, sumUpDays } from "@/lib/museum/contributor-facts";
+import { dayAndMonth } from "@/lib/museum/exhibit-facts";
 import type { Exchange, Line } from "./museum-remarks";
 
 /** The first thing someone says to you, and what they open with in turn when you come back: always two or more. */
@@ -424,12 +425,9 @@ export const GUIDE: Greetings & { rooms: Line } = {
   rooms: { clip: "present_right", says: "Happy to. There's a wing for every season, and a red room for the people who made it all. Which one?" },
 };
 
-const count = (amount: number) => amount.toLocaleString("en-GB");
-const people = contributors.framed.length + contributors.others.length;
-const busiest = Math.max(...contributors.days);
-const busiestDay = new Date(Date.parse(contributors.from) + contributors.days.indexOf(busiest) * 24 * 60 * 60 * 1000);
-const quietDays = contributors.days.filter((merged) => merged === 0).length;
-const portraitFrom = Math.min(...contributors.framed.map((person) => person.merged));
+const { total, busiest } = sumUpDays(DAYS);
+const quietDays = DAYS.filter((merged) => merged === 0).length;
+const portraitFrom = Math.min(...PORTRAITS.map((person) => person.merged));
 
 /** The numbers are counted from museum-contributors.json. */
 export const CURATOR: Greetings & Record<"room" | "busiest" | "quiet" | "portrait", Line> = {
@@ -441,18 +439,18 @@ export const CURATOR: Greetings & Record<"room" | "busiest" | "quiet" | "portrai
   ],
   room: {
     clip: "present",
-    says: `${count(people)} people had a change accepted in Music Assistant this year, ${count(contributors.merged)} changes in all. ${count(contributors.framed.length)} hang here in a frame, and the other ${count(contributors.others.length)} are on the wall of names.`,
+    says: `${countText(PEOPLE)} people had a change accepted in Music Assistant this year, ${countText(total)} changes in all. ${countText(PORTRAITS.length)} hang here in a frame, and the other ${countText(NAMES.length)} are on the wall of names.`,
   },
   busiest: {
     clip: "present_right",
-    says: `${busiestDay.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })}. ${count(busiest)} changes were accepted in a single day. You can't miss it in the skyline, it's the highest point of the year.`,
+    says: `${dayAndMonth(busiest.date)}. ${countText(busiest.merged)} changes were accepted in a single day. You can't miss it in the skyline, it's the highest point of the year.`,
   },
   quiet: {
     clip: "talk_relaxed",
-    says: `There were ${count(quietDays)} days without a single change. I like those too. Everybody needs an afternoon with the music on and the computer off.`,
+    says: `There were ${countText(quietDays)} days without a single change. I like those too. Everybody needs an afternoon with the music on and the computer off.`,
   },
   portrait: {
     clip: "talk_happy",
-    says: `Help make Music Assistant better. One accepted change puts you on the wall of names. The portraits begin at ${count(portraitFrom)} this year. We keep an empty frame ready.`,
+    says: `Help make Music Assistant better. One accepted change puts you on the wall of names. The portraits begin at ${countText(portraitFrom)} this year. We keep an empty frame ready.`,
   },
 };

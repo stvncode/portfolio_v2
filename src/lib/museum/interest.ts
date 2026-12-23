@@ -2,8 +2,8 @@ import { EXHIBITS } from "@/data/museum";
 import contributors from "@/data/museum-contributors.json";
 import { angleDelta, type Rect } from "@/lib/town/movement";
 import type { Point } from "@/lib/town/pathfinding";
-import { EMPTY_FRAME, NAMES_WALL, PIECES, PORTRAITS, ROOMS, SKYLINE, SLOTS, standOf } from "./plan";
-import { type RoomId, type Slot, slotPose, type Vec3Like, type ViewSpot, viewingSpots } from "./space";
+import { CAMERA_WALLS, EMPTY_FRAME, NAMES_WALL, PIECES, PORTRAITS, ROOMS, SKYLINE, SLOTS, standOf } from "./plan";
+import { rayBoxes, type RoomId, type Slot, slotPose, type Vec3Like, type ViewSpot, viewingSpots } from "./space";
 
 /**
  * Something you can walk up to and use: look at it closely, or talk to them. A `portrait` goes by its GitHub login, a
@@ -50,8 +50,10 @@ const REACH = 2.6;
 /** Wide art is looked at from further away: this much more reach per metre of width. */
 const REACH_PER_WIDTH = 0.15;
 const REACH_PERSON = 2.4;
-/** How far apart you stand to talk. */
+/** How far apart you stand to talk, and how far round someone you try each next spot when a wall is in the way, in radians. */
 const TALKING_DISTANCE = 1.45;
+const AROUND = [0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1, Math.PI];
+const FACE = 1.6;
 /** Once offered, something stays on offer this much further out, so the prompt doesn't flicker. */
 const KEEP = 0.4;
 /** Half the angle you can use things in, from where the camera looks. */
@@ -115,15 +117,17 @@ export function reachesSight(at: Point, sight: Sight, extra = 0): boolean {
   return distanceTo(sight.rect, at) <= REACH + (sight.normal ? sight.size.w * REACH_PER_WIDTH : 0) + extra;
 }
 
-/** Whether you are near enough to someone to talk, `extra` metres of reach included. */
+/** Whether you are near enough to someone to talk, `extra` metres of reach included, with no wall in between. */
 export function reachesPerson(at: Point, person: Presence, extra = 0): boolean {
-  return Math.hypot(person.x - at.x, person.z - at.z) <= REACH_PERSON + extra;
+  return Math.hypot(person.x - at.x, person.z - at.z) <= REACH_PERSON + extra && inTheOpen(at, person);
 }
 
-/** Where to stand to talk to someone: on your side of them, or in front of them when they sit. */
+/** Where to stand to talk to someone: on your side of them, unless a wall is there, or in front of them when they sit. */
 export function talkingSpot(you: Point, person: Presence): Point {
-  const way = person.seated ? person.heading : Math.atan2(you.x - person.x, you.z - person.z);
-  return { x: person.x + Math.sin(way) * TALKING_DISTANCE, z: person.z + Math.cos(way) * TALKING_DISTANCE };
+  const spot = (way: number) => ({ x: person.x + Math.sin(way) * TALKING_DISTANCE, z: person.z + Math.cos(way) * TALKING_DISTANCE });
+  if (person.seated) return spot(person.heading);
+  const yours = Math.atan2(you.x - person.x, you.z - person.z);
+  return AROUND.map((turn) => spot(yours + turn)).find((at) => inTheOpen(at, person)) ?? spot(yours);
 }
 
 /**
@@ -190,6 +194,14 @@ function skylineSight(): Sight {
     rect,
     spots,
   };
+}
+
+/** Whether there is no wall between two people. */
+function inTheOpen(from: Point, to: Point): boolean {
+  const distance = Math.hypot(to.x - from.x, to.z - from.z);
+  if (distance === 0) return true;
+  const direction = { x: (to.x - from.x) / distance, y: 0, z: (to.z - from.z) / distance };
+  return rayBoxes({ x: from.x, y: FACE, z: from.z }, direction, CAMERA_WALLS, distance) === distance;
 }
 
 /** The stretch of wall `width` metres of flat art covers. */

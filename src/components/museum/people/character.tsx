@@ -1,14 +1,12 @@
 "use client";
 
-import { type ThreeEvent, useFrame } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import { type MutableRefObject, useEffect, useLayoutEffect, useRef } from "react";
 import * as THREE from "three";
 import type { Actor } from "@/lib/museum/crowd";
-import { CAMERA_WALLS } from "@/lib/museum/plan";
-import { rayBoxes } from "@/lib/museum/space";
-import { type MuseumControls, TAP_SLOP, useMuseum } from "../museum-context";
+import { type MuseumControls, useMuseum } from "../museum-context";
 import { MANIFEST } from "../render/manifest";
-import { useCursor } from "../use-cursor";
+import { useTaps } from "../use-taps";
 import { inTheWay } from "./in-the-way";
 import { BlobShadow, footDown, usePerson } from "./person";
 import { holdPhone, takeAway, wearHeadphones } from "./props";
@@ -47,7 +45,7 @@ export function Character({ actor, view, small, softHair }: CharacterProps) {
   const phone = useRef<THREE.Object3D | null>(null);
   const clip = useRef("");
   const foot = useRef(0);
-  const point = useCursor();
+  const taps = useTaps();
   const { clips } = MANIFEST.people.clips[MANIFEST.people.avatars[actor.member.avatar].gender];
 
   useLayoutEffect(() => {
@@ -93,18 +91,17 @@ export function Character({ actor, view, small, softHair }: CharacterProps) {
     foot.current = down;
   });
 
-  function handleClick(event: ThreeEvent<MouseEvent>) {
-    if (event.delta > TAP_SLOP || person.fade.value < 1) return;
-    const { origin, direction } = event.ray;
-    if (rayBoxes(origin, direction, CAMERA_WALLS, event.distance) < event.distance) return;
-    event.stopPropagation();
-    museum.use({ kind: "person", id: actor.id });
-  }
-
   return (
     <primitive object={person.root}>
       <BlobShadow radius={0.4} />
-      <mesh visible={false} position-y={TAP.height / 2} onClick={handleClick} {...point}>
+      <mesh
+        visible={false}
+        position-y={TAP.height / 2}
+        {...taps(
+          () => museum.use({ kind: "person", id: actor.id }),
+          () => person.fade.value === 1,
+        )}
+      >
         <boxGeometry args={[TAP.width, TAP.height, TAP.width]} />
       </mesh>
     </primitive>

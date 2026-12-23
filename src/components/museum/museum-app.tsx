@@ -43,12 +43,12 @@ export default function MuseumApp() {
   const seen = useRef(new Set<string>());
   const met = useRef(new Map<string, number>());
 
-  const visit = useVisit(handleOpen);
+  const visit = useVisit({ onOpen: handleOpen, onSetOff: () => guided.roam() });
   const { open, nearby, close, use, visitRoom, crowd, sound } = visit;
   const room = useRoom(visit.roomNow);
   const [muted, toggleMuted] = useMuted(sound);
 
-  /** Remembers what you have seen and whom you have met, and what they have to say this time. */
+  /** Remembers what you have looked at and whom you have met, and what they have to say this time. */
   function handleOpen(interest: Interest) {
     setPart(null);
     if (interest.kind === "exhibit") seen.current.add(interest.id);
@@ -61,6 +61,10 @@ export default function MuseumApp() {
   }
 
   const { tour, stop, ...guided } = useTour(visit, open !== null);
+  const shown = stop?.sight?.interest;
+  useEffect(() => {
+    if (shown?.kind === "exhibit") seen.current.add(shown.id);
+  }, [shown]);
   const focus = useMemo<Focus | null>(() => {
     if (!entered) return { kind: "welcome" };
     if (!open) return stop && { kind: "tour", stop };

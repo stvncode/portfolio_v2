@@ -19,6 +19,9 @@ export function Sky() {
   const mesh = useRef<THREE.Mesh>(null);
   const material = useMemo(() => {
     texture.colorSpace = THREE.SRGBColorSpace;
+    // Where the panorama's two ends meet, mipmaps would draw a thin line in its average colour.
+    texture.generateMipmaps = false;
+    texture.minFilter = THREE.LinearFilter;
     return new THREE.ShaderMaterial({
       uniforms: { sky: { value: texture } },
       vertexShader: VERTEX,

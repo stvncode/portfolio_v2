@@ -47,7 +47,7 @@ export const COUNTED_TO: string = contributors.to;
 export const DAYS: number[] = contributors.days;
 
 export const DISPLAY_TITLES: Record<DisplayId, string> = {
-  names: "Everyone who helped",
+  names: "The Orchestra",
   skyline: "A year of building",
   "empty-frame": "The empty frame",
 };

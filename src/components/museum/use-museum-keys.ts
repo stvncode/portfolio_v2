@@ -12,7 +12,7 @@ export interface MuseumKeyActions {
 
 const WALK_KEYS = ["w", "a", "s", "d", "z", "q", "arrowup", "arrowdown"];
 
-/** Tracks the held keys for walking and routes the others. Typing in a field stays in the field. */
+/** Tracks the held keys for walking and routes the others. */
 export function useMuseumKeys(keys: MutableRefObject<Set<string>>, actions: MuseumKeyActions) {
   const latest = useRef(actions);
   latest.current = actions;
@@ -22,7 +22,6 @@ export function useMuseumKeys(keys: MutableRefObject<Set<string>>, actions: Muse
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const key = event.key.toLowerCase();
       if (key === "escape") return latest.current.onEscape();
-      if (event.target instanceof HTMLInputElement) return;
       if (key.startsWith("arrow")) event.preventDefault();
       keys.current.add(key);
       if (event.repeat) return;
