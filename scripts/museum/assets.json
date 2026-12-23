@@ -1,5 +1,5 @@
 {
-  "$comment": "Every third-party asset the museum bake uses. fetch-assets.mjs downloads exactly these into .museum-cache/; THIRD-PARTY.md is generated from this file. `res` is the downloaded resolution, `pack` the size pack.mjs ships (phones get 1024 at most).",
+  "$comment": "Every third-party asset the museum uses. fetch-assets.mjs downloads the ones for the bake into .museum-cache/ and sounds.mjs the recordings; THIRD-PARTY.md is generated from this file. `res` is the downloaded resolution, `pack` the size pack.mjs ships (phones get 1024 at most).",
   "licenses": {
     "CC0-1.0": {
       "name": "CC0 1.0 Universal (public domain)",
@@ -131,6 +131,90 @@
       "authors": { "Greg Zaal": "All" },
       "res": "2k",
       "use": "Clear late-morning sky and sun"
+    }
+  ],
+  "$sounds": "`page` states the licence, `file` is the recording sounds.mjs downloads from the same site.",
+  "sounds": [
+    {
+      "id": "steps-stone",
+      "name": "R10-05-Footsteps on Hard Tile Floor",
+      "license": "CC0-1.0",
+      "authors": { "craigsmith": "All" },
+      "page": "https://freesound.org/people/craigsmith/sounds/480592/",
+      "file": "https://cdn.freesound.org/previews/480/480592_2524442-hq.mp3",
+      "use": "Footsteps on the hall's marble"
+    },
+    {
+      "id": "steps-wood",
+      "name": "Footsteps_Wood_Walk_Mono",
+      "license": "CC0-1.0",
+      "authors": { "Nox_Sound": "All" },
+      "page": "https://freesound.org/people/Nox_Sound/sounds/543685/",
+      "file": "https://cdn.freesound.org/previews/543/543685_9250976-hq.mp3",
+      "use": "Footsteps on the parquet"
+    },
+    {
+      "id": "murmur",
+      "name": "museum1",
+      "license": "CC0-1.0",
+      "authors": { "moxobna": "All" },
+      "page": "https://freesound.org/people/moxobna/sounds/44681/",
+      "file": "https://cdn.freesound.org/previews/44/44681_43834-hq.mp3",
+      "use": "The murmur of the other visitors"
+    },
+    {
+      "id": "record-a",
+      "name": "All The Way Sad",
+      "license": "CC0-1.0",
+      "authors": { "HoliznaCC0": "All" },
+      "page": "https://freemusicarchive.org/music/holiznacc0/lo-fi-and-chill/all-the-way-sad/",
+      "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/k6ful1Fc3bJzZlXEcWBy7HVGuPOWfhkFsANqMLDx.mp3",
+      "use": "Music at the smart fades piece: the first record"
+    },
+    {
+      "id": "record-b",
+      "name": "Glad To Be Stuck Inside",
+      "license": "CC0-1.0",
+      "authors": { "HoliznaCC0": "All" },
+      "page": "https://freemusicarchive.org/music/holiznacc0/lo-fi-and-chill/glad-to-be-stuck-insidemp3/",
+      "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/2vMps2c9OEHdkncSObxKRhBtrY5tPKRxROyIM3Kw.mp3",
+      "use": "Music at the smart fades piece: the second record"
+    },
+    {
+      "id": "lights",
+      "name": "Small Towns Smaller Lives",
+      "license": "CC0-1.0",
+      "authors": { "HoliznaCC0": "All" },
+      "page": "https://freemusicarchive.org/music/holiznacc0/lo-fi-and-chill/small-towns-smaller-lives/",
+      "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/0FIn9jCJbW1dgviRdVqoJWsyBCmfPZtgfNmlhy3u.mp3",
+      "use": "Music at the light show"
+    },
+    {
+      "id": "jukebox",
+      "name": "Boogie Woogie",
+      "license": "CC0-1.0",
+      "authors": { "Prime45": "All" },
+      "page": "https://freesound.org/people/Prime45/sounds/489851/",
+      "file": "https://cdn.freesound.org/previews/489/489851_5873027-hq.mp3",
+      "use": "Music at the smart shuffle jukebox"
+    },
+    {
+      "id": "radio",
+      "name": "2 (jazz)",
+      "license": "CC0-1.0",
+      "authors": { "HoliznaCC0": "All" },
+      "page": "https://freemusicarchive.org/music/holiznacc0/busted-guitar-jazz/2-jazz/",
+      "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/RAhpT3UVJ6LGPxXrM8atr526kdskbJTAs1Fw1QRw.mp3",
+      "use": "Music at the radio booth"
+    },
+    {
+      "id": "pair",
+      "name": "The Open Goldberg Variations: Aria",
+      "license": "CC0-1.0",
+      "authors": { "Kimiko Ishizaka": "All" },
+      "page": "https://archive.org/details/OpenGoldbergVariations",
+      "file": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20%28Piano%29%20-%2001%20Aria.mp3",
+      "use": "Music at the stereo pair"
     }
   ],
   "rocketbox": {
