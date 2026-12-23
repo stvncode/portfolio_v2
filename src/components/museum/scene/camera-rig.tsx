@@ -59,6 +59,8 @@ const GLIDE = { base: 0.7, perMetre: 0.09, longest: 1.8 };
 const ORBIT_SPEED = 0.06;
 const ORBIT_START = 0.5;
 const ORBIT_LIMIT = 0.9;
+/** How quickly the camera comes closer when, as a piece turns, something gets in its way, and goes back out. */
+const SETTLE = 3;
 /** The first look into the hall, from over the main doors. */
 const WELCOME: Shot = { position: { x: 4.2, y: 3.1, z: 5 }, target: { x: -1.2, y: 2.7, z: -9 } };
 /** What the card of a tour covers at the bottom: this share of a wide screen, or this many CSS pixels of an upright one. */
@@ -97,6 +99,8 @@ export function CameraRig({ view }: { view?: View }) {
   const glide = useRef({ focus: null as Focus | null, from: new THREE.PerspectiveCamera(), time: 0, length: 0 });
   // How the picture is framed right now and at the start of the glide: what a panel covers, how near it starts and how wide it is.
   const framing = useRef({ now: { ...UNCOVERED, near: NEAR, fov }, from: { ...UNCOVERED, near: NEAR, fov } });
+  // How far from what it looks at the camera stands, and with how wide a lens.
+  const stand = useRef({ off: 0, fov });
   // The heading a 3D piece is seen from, from its middle.
   const orbit = useRef(0);
 
@@ -212,6 +216,7 @@ export function CameraRig({ view }: { view?: View }) {
 
     const { focus } = museum;
     const state = glide.current;
+    const settle = focus === state.focus ? 1 - Math.exp(-SETTLE * delta) : 1;
     if (focus !== state.focus) {
       if (focus?.kind === "look") orbit.current = startAngle(museum, focus);
       state.focus = focus;
@@ -230,9 +235,14 @@ export function CameraRig({ view }: { view?: View }) {
       const lens = { fov, aspect: size.width / size.height, covered };
       const shot = shotOf(museum, focus, orbit, lens);
       near = Math.max(NEAR, shot.near ?? 0);
-      wide = shot.fov ?? fov;
-      pose.position.copy(shot.position);
-      pose.lookAt(shot.target.x, shot.target.y, shot.target.z);
+      goal.copy(shot.target);
+      back.copy(shot.position).sub(goal);
+      const at = stand.current;
+      at.off += (back.length() - at.off) * settle;
+      at.fov += ((shot.fov ?? fov) - at.fov) * settle;
+      wide = at.fov;
+      pose.position.copy(goal).add(back.setLength(at.off));
+      pose.lookAt(goal);
       if (focus.kind !== "welcome") museum.sightline.current = { from: shot.position, to: shot.target };
     }
     if (state.length === Infinity) {

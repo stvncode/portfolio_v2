@@ -52,6 +52,9 @@ const OFF_WALL = 0.01;
 /** How far the brass band around a dais sticks out. */
 const BAND = 0.01;
 
+/** The ways to the walls from a piece in the middle of a room: none is closer in between. */
+const SIDES = [{ x: 1, y: 0, z: 0 }, { x: -1, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }, { x: 0, y: 0, z: -1 }];
+
 /** What stands in the middle of the rooms. */
 const CENTREPIECES: Solid[] = [
   ...Object.values(SLOTS)
@@ -67,7 +70,7 @@ const CENTREPIECES: Solid[] = [
  */
 export function closeUp(sight: Sight, lens: Lens, angle: number, detail?: Detail): Shot {
   const { normal, centre, size } = sight;
-  if (!normal || size.d > 0) return aroundShot(sight, lens, angle);
+  if (!normal || size.d > 0) return aroundShot(sight, lens, angle, true);
   const { x, y, w, h } = detail ?? { x: 0, y: 0, w: size.w, h: size.h };
   const middle = { x: centre.x + normal.z * x, y: centre.y + y, z: centre.z - normal.x * x };
   const start = { x: middle.x + normal.x * OFF_WALL, y: middle.y, z: middle.z + normal.z * OFF_WALL };
@@ -97,7 +100,7 @@ export function tourShot(sight: Sight, guide: Point, you: Point, lens: Lens): Sh
   if (!normal || size.d > 0) {
     const across = 2 * (Math.hypot(guide.x - centre.x, guide.z - centre.z) + GUIDE.aside);
     const both = { ...sight, size: { w: across, h: Math.max(size.h, GUIDE.to), d: 0 } };
-    return aroundShot(both, lens, Math.atan2(you.x - centre.x, you.z - centre.z));
+    return aroundShot(both, lens, Math.atan2(you.x - centre.x, you.z - centre.z), false);
   }
   const beside = (guide.x - centre.x) * normal.z - (guide.z - centre.z) * normal.x;
   const aside = lens.aspect * (1 - lens.covered.right) < NARROW ? GUIDE.asideNarrow : GUIDE.aside;
@@ -125,15 +128,19 @@ export function talkShot(you: Point, other: Point, seated = false): Shot {
   return { position, target: { x: other.x, y: seated ? TALK.seated : TALK.lookAt, z: other.z } };
 }
 
-/** A piece seen from `angle` and a little above, with a wider lens where the camera can't stand far enough back. */
-function aroundShot({ centre, size, normal }: Sight, lens: Lens, angle: number): Shot {
+/**
+ * A piece seen from `angle` and a little above, with a wider lens where the camera can't stand far enough back. For a
+ * piece that `turns` in the middle of a room, the camera is as far away on every side, so it never jumps.
+ */
+function aroundShot({ centre, size, normal }: Sight, lens: Lens, angle: number, turns: boolean): Shot {
   const across = Math.max(size.w, size.d);
   const roomy = fit(across, size.h, lens);
   const wanted = roomy + across * DEPTH_SHARE;
   const direction = { x: Math.sin(angle), y: 0, z: Math.cos(angle) };
   // A piece in the middle of the room is in its own way; for one against a wall, those in the middle are.
   const blockers = normal ? [...CAMERA_WALLS, ...CENTREPIECES] : CAMERA_WALLS;
-  const clear = rayBoxes(centre, direction, blockers, wanted + CLEARANCE) - CLEARANCE;
+  const ways = turns && !normal ? SIDES : [direction];
+  const clear = Math.min(...ways.map((way) => rayBoxes(centre, way, blockers, wanted + CLEARANCE))) - CLEARANCE;
   const distance = Math.max((normal ? size.d : across) / 2 + CLEARANCE, Math.min(wanted, clear));
   return {
     position: {
