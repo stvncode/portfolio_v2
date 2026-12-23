@@ -881,7 +881,8 @@ def _slab(scene, rid, slab, mats):
     """A marble slab on a wall, lettered all over."""
     c, n, r = Vector(slab["center"]), Vector(slab["normal"]), Vector(slab["right"])
     w, h = slab["size"]
-    _bevel_box(scene.part(rid, "props"), lambda p: c + r * p[0] + n * p[1] + UP * p[2], (-w / 2, 0, -h / 2),
+    # -r, n and up are right-handed, so the box's faces turn outwards.
+    _bevel_box(scene.part(rid, "props"), lambda p: c - r * p[0] + n * p[1] + UP * p[2], (-w / 2, 0, -h / 2),
                (w / 2, SLAB_DEPTH, h / 2), mats["marble"], 0.008, 2)
     _text_card(scene, rid, slab, SLAB_DEPTH + LETTERING_GAP, LABEL_COLOR, clear=True)
 
