@@ -14,6 +14,8 @@ import { useWorld } from "../render/world";
 
 /** Hair cards more opaque than this write depth, through alpha-to-coverage. */
 const HAIR_CUTOFF = 0.6;
+/** Hair cards are flat: at full strength those on top of a head mirror the skylight like plastic. */
+const HAIR_SHEEN = 0.25;
 const FADE = 0.25;
 const BLOB_SIZE = 64;
 /** Where in every gait's cycle one foot lands. The other lands half a cycle later. */
@@ -199,6 +201,7 @@ function dress(source: THREE.Material | THREE.Material[], look: Look): THREE.Mes
 /** Hair cards: an alpha-to-coverage core that writes depth, plus, with `soft`, a blended fringe drawn after it. */
 function setUpHair(mesh: THREE.SkinnedMesh, soft: boolean, look: Look) {
   const core = mesh.material as THREE.MeshStandardMaterial;
+  core.envMapIntensity = HAIR_SHEEN;
   const fringe = core.clone();
   core.transparent = false;
   core.depthWrite = true;
