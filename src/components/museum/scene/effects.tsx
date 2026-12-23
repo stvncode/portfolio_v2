@@ -4,6 +4,7 @@ import { Bloom, EffectComposer, HueSaturation, N8AO, ToneMapping, Vignette, wrap
 import { Effect, type EffectComposer as Composer, ToneMappingMode } from "postprocessing";
 import { memo, useCallback, useRef } from "react";
 import { HalfFloatType, SRGBColorSpace, Uniform } from "three";
+import { GRADE } from "../render/grade";
 
 /** MSAA rather than SMAA: the hair's alpha-to-coverage needs real samples. */
 const MULTISAMPLING = 4;
@@ -15,8 +16,6 @@ const AO = { aoRadius: 0.8, distanceFalloff: 0.4, intensity: 1.5, halfRes: true 
 /** Only what is brighter than display white glows: the sky through the glass, sun patches, lamps. */
 const BLOOM = { luminanceThreshold: 2.5, luminanceSmoothing: 0.4, intensity: 0.25, radius: 0.75, levels: 6 } as const;
 const VIGNETTE = { offset: 0.35, darkness: 0.35 } as const;
-/** AgX on its own is flat; contrast and a little colour, like a camera's standard picture style. */
-const GRADE = { contrast: 0.5, saturation: 0.1 } as const;
 
 /**
  * The photographic finish: ambient occlusion when `ao` is on, bloom, AgX tone mapping, a light grade and a faint vignette.

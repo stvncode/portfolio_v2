@@ -3,7 +3,6 @@
 import { useProgress } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AgXToneMapping } from "three";
 import { castMember } from "@/data/museum-cast";
 import type { Interest } from "@/lib/museum/interest";
 import { VIEWS } from "@/lib/museum/plan";
@@ -11,6 +10,7 @@ import { initialTier, TIERS } from "@/lib/museum/quality";
 import type { RoomId } from "@/lib/museum/space";
 import { type Conversation, converse, type TalkAction } from "@/lib/museum/talk";
 import { type Focus, MuseumContext, type MuseumControls } from "./museum-context";
+import { GRADED_AGX } from "./render/grade";
 import { NEAR } from "./scene/camera-rig";
 import { Scene } from "./scene/scene";
 import { ExhibitPanel } from "./ui/exhibit-panel";
@@ -107,7 +107,7 @@ export default function MuseumApp() {
           // The sun's shadows of the people, on tiers with post-processing.
           shadows={TIERS[startTier].post}
           onCreated={({ gl }) => {
-            gl.toneMapping = AgXToneMapping;
+            gl.toneMapping = GRADED_AGX;
             // Reading shader logs stalls the GPU, so only while developing.
             gl.debug.checkShaderErrors = process.env.NODE_ENV === "development";
           }}
