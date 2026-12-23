@@ -141,6 +141,9 @@ export const DESK_HEIGHT = 1.05;
 /** How far the wing skylights' light wells rise above the ceiling. */
 export const WELL_DEPTH = 1.2;
 
+/** Eye level. */
+export const EYE = 1.6;
+
 const WING_DEPTH = 24;
 const WING_HEIGHT = 7;
 const PANEL_IN = 5;
@@ -152,7 +155,6 @@ const FROSTED: Partial<Record<Release, number[]>> = { "2.8": [2], "2.9": [0, 1],
 const SKYLIGHT_ALONG = 3.4;
 const SKYLIGHT_ACROSS = 4.4;
 const WALL_PAINT = "beige_wall_001";
-const EYE = 1.6;
 /** Half the angle you see across from the spawn, with room to spare. */
 const SPAWN_VIEW = Math.PI / 4;
 /** How far either side of a wing's middle its benches stand. */
