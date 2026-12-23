@@ -202,7 +202,7 @@ export const CONTRIBUTOR_LINES = {
   podium: [
     `These three made the most changes this year. ${first.login} leads with ${count(first.merged)}.`,
     `${second.login} made ${count(second.merged)}, and ${third.login} made ${count(third.merged)}.`,
-    `Together that's ${podiumShare}% of everything in this room. The other ${contributors.framed.length - 3} portraits are on the side walls.`,
+    `Together that's ${podiumShare}% of the year's changes. The other ${contributors.framed.length - 3} portraits are on the side walls.`,
   ],
   names: [
     `And here's everyone else: ${contributors.others.length} more names, in marble.`,

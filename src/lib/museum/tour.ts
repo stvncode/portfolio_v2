@@ -1,10 +1,11 @@
 import { findExhibit, GUIDE_LINES, type Release, RELEASES, WINGS } from "@/data/museum";
-import { EXHIBIT_LINES, HIGHLIGHTS, WING_INTROS, WING_QUESTIONS } from "@/data/museum-tour";
+import contributors from "@/data/museum-contributors.json";
+import { CONTRIBUTOR_LINES, EXHIBIT_LINES, HIGHLIGHTS, WING_INTROS, WING_QUESTIONS } from "@/data/museum-tour";
 import { angleDelta, collides } from "@/lib/town/movement";
 import type { Point } from "@/lib/town/pathfinding";
 import { findSight, type Interest, reachesSight, type Sight, SIGHTS } from "./interest";
-import { OBSTACLES, PLAYER_RADIUS, ROOMS } from "./plan";
-import { type RoomId, toWorld, type ViewSpot } from "./space";
+import { EMPTY_FRAME, NAMES_WALL, OBSTACLES, PLAYER_RADIUS, PORTRAITS, ROOMS } from "./plan";
+import { type RoomId, type Slot, slotPose, toWorld, viewingSpots, type ViewSpot } from "./space";
 
 /** The best pieces of every room, everything there is, or one room. */
 export type RouteId = "highlights" | "everything" | Release | "contributors";
@@ -96,6 +97,8 @@ const CLOSER = 0.2;
 const CLEARANCE = PLAYER_RADIUS + 0.3;
 const GUIDE_STEP = 0.1;
 const YOU_STEP = 0.4;
+/** How many portraits hang on the end wall of the contributors' room. */
+const PODIUM = 3;
 /** A room's introduction, in metres in from its door and right of its middle. */
 const INTRO = { guide: { u: 2.8, v: -1.2 }, you: { u: 1.1, v: 0.4 } };
 
@@ -137,9 +140,9 @@ function stopsOf(route: RouteId): Stop[] {
   if (route === "highlights" || route === "everything") {
     const pick = route === "highlights" ? (release: Release) => HIGHLIGHTS[release] : piecesOf;
     const stops = RELEASES.flatMap((release) => wingStops(release, pick(release)));
-    return framedBy(stops, [GUIDE_LINES.welcome], GUIDE_LINES.goodbye);
+    return framedBy([...stops, ...contributorStops()], [GUIDE_LINES.welcome], GUIDE_LINES.goodbye);
   }
-  const stops = route === "contributors" ? [] : wingStops(route, piecesOf(route));
+  const stops = route === "contributors" ? contributorStops() : wingStops(route, piecesOf(route));
   return framedBy(stops, [], GUIDE_LINES.roomGoodbye);
 }
 
@@ -166,6 +169,48 @@ function wingStops(release: Release, ids: string[]): Stop[] {
   return [introStop(release, name.split(":")[0], WING_INTROS[release]), ...ids.map(exhibitStop)];
 }
 
+/** The contributors' room: its introduction, the end wall's portraits, the wall of names and the empty frame. */
+function contributorStops(): Stop[] {
+  const podium = PORTRAITS.slice(0, PODIUM);
+  const width = 2 * Math.max(...podium.map(({ v = 0, size }) => Math.abs(v) + size[0] / 2));
+  const others = [...PORTRAITS.slice(PODIUM), NAMES_WALL, EMPTY_FRAME];
+  const stopAt = (title: string, at: Interest, slot: Slot, says: string[]): Stop => ({
+    room: slot.room,
+    exhibit: null,
+    title,
+    at,
+    says,
+    ...placesAt(hungSight(at, slot), others.filter((other) => other !== slot).map((other) => hungSight(at, other))),
+  });
+  return [
+    introStop("contributors", "The contributors' room", CONTRIBUTOR_LINES.intro),
+    stopAt(
+      "The top three",
+      { kind: "portrait", id: contributors.framed[0].login },
+      { ...podium[0], size: [width, podium[0].size[1]] },
+      CONTRIBUTOR_LINES.podium,
+    ),
+    stopAt("The wall of names", { kind: "display", id: "names" }, NAMES_WALL, CONTRIBUTOR_LINES.names),
+    stopAt("The empty frame", { kind: "display", id: "empty-frame" }, EMPTY_FRAME, CONTRIBUTOR_LINES.emptyFrame),
+  ];
+}
+
+/** Something that hangs on a wall as a sight. */
+function hungSight(interest: Interest, slot: Slot): Sight {
+  const pose = slotPose(ROOMS[slot.room], slot);
+  const [w, h] = slot.size;
+  const facesX = Math.abs(pose.normal.x) > Math.abs(pose.normal.z);
+  return {
+    interest,
+    room: slot.room,
+    centre: { x: pose.x, y: pose.y, z: pose.z },
+    size: { w, h, d: 0 },
+    normal: pose.normal,
+    rect: { x: pose.x, z: pose.z, w: facesX ? 0 : w, d: facesX ? w : 0 },
+    spots: viewingSpots(ROOMS[slot.room], slot),
+  };
+}
+
 /** The stop just inside a room's archway. */
 function introStop(room: RoomId, title: string, says: string[]): Stop {
   const guide = toWorld(ROOMS[room], INTRO.guide.u, INTRO.guide.v);
@@ -188,7 +233,7 @@ function exhibitStop(id: string): Stop {
   const sight = findSight(at);
   if (!exhibit || !sight) throw new Error(`The tour can't stop at "${id}": it isn't in the museum`);
   const question = Object.values(WING_QUESTIONS).find((candidate) => candidate.at === id);
-  return { room: sight.room, exhibit: id, title: exhibit.title, at, says: EXHIBIT_LINES[id], question, ...placesAt(sight, SIGHTS) };
+  return { room: sight.room, exhibit: id, title: exhibit.title, at, says: EXHIBIT_LINES[id], question, ...placesAt(sight, SIGHTS.filter((other) => other !== sight)) };
 }
 
 /**
@@ -197,7 +242,7 @@ function exhibitStop(id: string): Stop {
  */
 function placesAt(sight: Sight, others: Sight[]): Places {
   const front = frontOf(sight);
-  const neighbours = others.filter((other) => other !== sight && other.room === sight.room).map(frontOf);
+  const neighbours = others.filter((other) => other.room === sight.room).map(frontOf);
   const free = (at: Point) => !collides(at.x, at.z, CLEARANCE, OBSTACLES);
   const spots = steps(-front.half / 2, front.half / 2, YOU_STEP)
     .flatMap((across) => steps(YOU_NEAR, YOU_FAR, YOU_STEP).map((away) => inFrontOf(front, across, away)))

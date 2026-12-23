@@ -8,7 +8,7 @@ import { BOUNDS, CAMERA_WALLS, OBSTACLES, PLAYER_RADIUS, SPAWN } from "./plan";
 import { rayBoxes } from "./space";
 import { continueTour, type RouteId, startTour, type Stop, type Tour } from "./tour";
 
-const ROUTES: RouteId[] = ["highlights", "everything", ...RELEASES];
+const ROUTES: RouteId[] = ["highlights", "everything", ...RELEASES, "contributors"];
 const STOPS = ROUTES.flatMap((route) => startTour(route).stops.map((stop) => ({ route, stop })));
 const LONGEST_LINE = 170;
 const EYE = 1.6;
@@ -80,6 +80,14 @@ describe("the routes", () => {
   it("keeps the Mona Lisa for the end of the last wing", () => {
     expect(exhibitsOf("2.11").at(-1)).toBe(MONA_LISA_ID);
     expect(exhibitsOf("everything").at(-1)).toBe(MONA_LISA_ID);
+  });
+
+  it("ends the year in the contributors' room, at the empty frame", () => {
+    for (const route of ["highlights", "everything", "contributors"] as const) {
+      const finale = startTour(route).stops.slice(-4);
+      expect(finale.map((stop) => stop.room), route).toEqual(Array(4).fill("contributors"));
+      expect(finale.at(-1)?.at, route).toEqual({ kind: "display", id: "empty-frame" });
+    }
   });
 
   it("asks one question in every wing", () => {
