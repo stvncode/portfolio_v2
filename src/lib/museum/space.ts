@@ -2,7 +2,7 @@ import type { Release } from "@/data/museum";
 import type { Rect } from "@/lib/town/movement";
 import type { Point } from "@/lib/town/pathfinding";
 
-export type RoomId = "hall" | Release;
+export type RoomId = "hall" | Release | "contributors";
 
 /** A free-standing wall facing the door, a little way into a wing. */
 export interface Panel {
@@ -30,7 +30,7 @@ export interface Room {
   panel?: Panel;
 }
 
-export type SlotWall = "left" | "right" | "end" | "panel" | "floor";
+export type SlotWall = "left" | "right" | "end" | "door" | "panel" | "floor";
 
 /** Where an exhibit goes, in its room's frame. */
 export interface Slot {
@@ -38,7 +38,7 @@ export interface Slot {
   wall: SlotWall;
   /** Metres in from the door: for the side walls and the floor. */
   u?: number;
-  /** Metres right of the centre line: for the end wall, the panel and the floor. Defaults to 0. */
+  /** Metres right of the centre line: for the end and door walls, the panel and the floor. Defaults to 0. */
   v?: number;
   /**
    * Frame width and height on a wall, or for a sculpture its plinth's length along the wall and depth out from it;
@@ -326,6 +326,8 @@ function anchor(room: Room, slot: Slot): { u: number; v: number; normal: Point }
       return { u: slot.u ?? 0, v: inner, normal: { x: -right.x, z: -right.z } };
     case "end":
       return { u: room.depth - WALL_THICKNESS / 2, v: slot.v ?? 0, normal: back };
+    case "door":
+      return { u: WALL_THICKNESS / 2, v: slot.v ?? 0, normal: room.axis };
     case "panel":
       if (!room.panel) throw new Error(`Room ${room.id} has no panel`);
       return { u: room.panel.u - PANEL_THICKNESS / 2, v: slot.v ?? 0, normal: back };
