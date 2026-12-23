@@ -59,7 +59,8 @@ export default function MuseumApp() {
 
   return (
     <MuseumContext.Provider value={controls}>
-      <div className="fixed inset-0 select-none overflow-hidden bg-[#efe9df]">
+      {/* The quality tier is on the page for devtools and performance scripts. */}
+      <div className="fixed inset-0 select-none overflow-hidden bg-[#efe9df]" data-tier={tier}>
         <Canvas
           dpr={[1, TIERS[tier].dpr]}
           // With post-processing the composer resolves MSAA and tone-maps; without it the canvas and renderer do.
@@ -68,6 +69,8 @@ export default function MuseumApp() {
           shadows={TIERS[startTier].post}
           onCreated={({ gl }) => {
             gl.toneMapping = AgXToneMapping;
+            // Reading shader logs stalls the GPU, so only while developing.
+            gl.debug.checkShaderErrors = process.env.NODE_ENV === "development";
           }}
           camera={{ near: NEAR, far: FAR }}
           style={{ touchAction: "none" }}

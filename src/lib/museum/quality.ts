@@ -30,15 +30,16 @@ export interface DeviceHints {
 export const TIERS: Record<Tier, TierSettings> = {
   0: { dpr: 1.5, post: false, mirror: false, ao: false, dof: false, visitors: 4, anisotropy: 4, smallTextures: true },
   1: { dpr: 1.5, post: true, mirror: false, ao: false, dof: false, visitors: 8, anisotropy: 8, smallTextures: false },
-  2: { dpr: 1.75, post: true, mirror: true, ao: true, dof: true, visitors: 12, anisotropy: 8, smallTextures: false },
+  2: { dpr: 1.5, post: true, mirror: true, ao: true, dof: true, visitors: 12, anisotropy: 8, smallTextures: false },
 };
 
 const SMALL_SCREEN = 500;
 const LOW_CORES = 4;
 const LOW_MEMORY = 4;
-/** Frames per second that count as struggling and as comfortable. Phones in low-power mode cap at 30. */
-const PHONE_FPS: [number, number] = [28, 50];
-const DESKTOP_FPS: [number, number] = [45, 60];
+/** Below this frame rate a 120 Hz screen alternates short and long frames, which reads as judder. */
+const STRUGGLING_FPS = 45;
+/** Share of frames that may come in slower than that before a tier counts as too much. */
+const SLOW_SHARE = 0.1;
 const LOWEST: Tier = 0;
 const HIGHEST: Tier = 2;
 
@@ -61,9 +62,10 @@ export function stepTier(tier: Tier, step: -1 | 1, start: Tier): Tier {
   return Math.max(LOWEST, Math.min(ceiling, tier + step)) as Tier;
 }
 
-/** The frame rates below which a device on `start` is struggling, and above which it has room to spare. */
-export function frameRateBounds(start: Tier): [number, number] {
-  return start === LOWEST ? PHONE_FPS : DESKTOP_FPS;
+/** Whether frame times sampled on a tier, in milliseconds, show the device struggling with it. */
+export function struggling(frameTimes: number[]): boolean {
+  const slow = frameTimes.filter((time) => time > 1000 / STRUGGLING_FPS).length;
+  return slow > frameTimes.length * SLOW_SHARE;
 }
 
 /** Device hints from the browser. */

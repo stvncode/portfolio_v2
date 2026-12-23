@@ -8,10 +8,10 @@ import { HalfFloatType, SRGBColorSpace, Uniform } from "three";
 /** MSAA rather than SMAA: the hair's alpha-to-coverage needs real samples. */
 const MULTISAMPLING = 4;
 /**
- * Contact shadows, mostly to ground the people: the bake already holds the room's occlusion. Full resolution, since the
- * half-size pass speckles moulding edges black when it upsamples.
+ * Contact shadows, mostly to ground the people: the bake already holds the room's occlusion. Half resolution with
+ * depth-aware upsampling: at full resolution its scattered depth reads cost more than the rest of a Retina frame.
  */
-const AO = { aoRadius: 0.8, distanceFalloff: 0.4, intensity: 1.5 } as const;
+const AO = { aoRadius: 0.8, distanceFalloff: 0.4, intensity: 1.5, halfRes: true } as const;
 /** Only what is brighter than display white glows: the sky through the glass, sun patches, lamps. */
 const BLOOM = { luminanceThreshold: 2.5, luminanceSmoothing: 0.4, intensity: 0.25, radius: 0.75, levels: 6 } as const;
 const VIGNETTE = { offset: 0.35, darkness: 0.35 } as const;

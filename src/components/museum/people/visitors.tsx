@@ -10,6 +10,7 @@ import { followPath, stepWalker, type Walker } from "@/lib/museum/walker";
 import type { Rect } from "@/lib/town/movement";
 import type { Point } from "@/lib/town/pathfinding";
 import { MANIFEST } from "../render/manifest";
+import { Prepared } from "../render/prepared";
 import { BlobShadow, usePerson } from "./person";
 
 /** Someone in the museum doing one thing: standing on a spot, or walking a loop. */
@@ -46,18 +47,22 @@ interface VisitorsProps {
   count: number;
   small: boolean;
   softHair: boolean;
+  /** Post-processing is on. */
+  post: boolean;
 }
 
 /** Where the visitors who stay put stand or sit, so you walk round them. */
 export const VISITOR_FOOTPRINTS: Rect[] = VISITS.flatMap(({ spot }) => (spot ? [{ x: spot.x, z: spot.z, w: RADIUS * 2, d: RADIUS * 2 }] : []));
 
-/** The visitors, each loading on its own. */
-export function Visitors({ count, small, softHair }: VisitorsProps) {
+/** The visitors, each loading on its own and showing once they can draw without a hitch. */
+export function Visitors({ count, small, softHair, post }: VisitorsProps) {
   return (
     <>
       {VISITS.slice(0, count).map((visit, index) => (
         <Suspense key={visit.avatar} fallback={null}>
-          <Visitor visit={visit} index={index} small={small} softHair={softHair} />
+          <Prepared post={post}>
+            <Visitor visit={visit} index={index} small={small} softHair={softHair} />
+          </Prepared>
         </Suspense>
       ))}
     </>

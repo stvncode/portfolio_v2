@@ -104,6 +104,8 @@ export function toMaps(sets: string[], urls: string[], textures: THREE.Texture[]
     sets.map((set, index) => {
       const [color, normal, orm] = [0, 1, 2].map((offset) => uploadOnce(urls[index * 3 + offset], textures[index * 3 + offset]));
       for (const texture of [color, normal, orm]) {
+        // Another room may have set it up already: marking it again would upload it again.
+        if (texture.wrapS === THREE.RepeatWrapping && texture.anisotropy === anisotropy) continue;
         texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
         texture.flipY = false;
         texture.anisotropy = anisotropy;
@@ -224,6 +226,9 @@ function planMaterial(name: string, maps: Record<string, Maps>): THREE.MeshStand
     roughnessMap: set?.orm ?? null,
     metalness: spec.metallic ?? 0,
     metalnessMap: spec.metallic && set ? set.orm : null,
+    // A glow is as bright as in the renders: the bake's exposure scales it like the lightmaps.
+    emissive: new THREE.Color().setRGB(...(spec.emissive ?? [0, 0, 0]), THREE.LinearSRGBColorSpace),
+    emissiveIntensity: (spec.emissiveStrength ?? 1) * EXPOSURE_SCALE,
   });
   if (set) {
     material.normalMap = set.normal;

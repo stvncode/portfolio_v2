@@ -27,6 +27,9 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sculptures  # noqa: E402
+
 UP = Vector((0, 0, 1))
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
 SIDES = ("S", "E", "N", "W")
@@ -100,10 +103,12 @@ def main():
     t0 = time.time()
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    mats = {name: _material(name, spec, args.assets) for name, spec in plan["materials"].items()}
+    this = sys.modules[__name__]
+    mats = {name: sculptures.make_material(name, spec, args.assets, this) for name, spec in plan["materials"].items()}
     scene = Scene(mats)
     for room in plan["rooms"]:
         _build_room(scene, room, plan)
+        sculptures.build_all(scene, mats, room["sculptures"], this, args.assets)
     sky = _build_lights(plan, args.assets)
     scene.finish()
     stats["timings"]["build"] = _since(t0)
@@ -960,7 +965,7 @@ def _prop(scene, rid, pr, mats, H):
     elif kind == "plinth":
         _plinth(props, pr, mats[pr["material"]])
     elif kind == "stanchions":
-        _stanchions(scene.part(rid, "fittings"), pr["posts"], mats)
+        _stanchions(scene.part(rid, "fittings"), pr["posts"], pr["open"], mats)
     elif kind == "model":
         objs = _import_model(pr, rid)
         if pr["lamp"]:
@@ -1030,13 +1035,13 @@ def _plinth(b, pr, mat):
         _sweep(b, ring, True, profile, UP, mat, hint=(ring[0] + ring[1]) / 2 - Vector((cx, cy, z)))
 
 
-def _stanchions(b, posts, mats):
-    """Brass posts with a sagging velvet rope from each to the next, round the loop."""
+def _stanchions(b, posts, open_line, mats):
+    """Brass posts with a sagging velvet rope from each to the next, round the loop unless `open_line`."""
     hook = 0.88
     for x, y in posts:
         _lathe(b, Vector((x, y, 0)), [(0.16, 0.0), (0.16, 0.02), (0.11, 0.05), (0.024, 0.07), (0.024, 0.9),
                                       (0.04, 0.92), (0.045, 0.95), (0.035, 0.985), (0.0, 1.0)], mats["brass"])
-    for (x0, y0), (x1, y1) in zip(posts, posts[1:] + posts[:1]):
+    for (x0, y0), (x1, y1) in zip(posts, posts[1:] + ([] if open_line else posts[:1])):
         p, q = Vector((x0, y0, hook)), Vector((x1, y1, hook))
         span = (q - p).length
         dirn = (q - p).normalized()
@@ -1059,8 +1064,7 @@ def _entrance_panel(b, panel, accent_m, trim_m):
 
 def _floor_plinth(b, fittings, piece, mats):
     """A low stone dais for a centrepiece, with a brass band."""
-    (cx, cy), (w, d) = piece["center"], piece["size"]
-    h = 0.3
+    (cx, cy), (w, d), h = piece["center"], piece["size"], piece["height"]
     _bevel_box(b, Vector, (cx - w / 2, cy - d / 2, 0.0), (cx + w / 2, cy + d / 2, h), mats["marble"], 0.02, 3)
     ring = [Vector((cx - w / 2, cy - d / 2, h - 0.07)), Vector((cx + w / 2, cy - d / 2, h - 0.07)),
             Vector((cx + w / 2, cy + d / 2, h - 0.07)), Vector((cx - w / 2, cy + d / 2, h - 0.07))]
@@ -1070,7 +1074,7 @@ def _floor_plinth(b, fittings, piece, mats):
 
 def _floor_grilles(b, room, frames, style, mats):
     """Heating grilles let into the floor along the walls: one per hall bay, in the stone border; every few metres in a
-    wing. None in front of an opening."""
+    wing. None in front of an opening or a plinth."""
     for side in SIDES:
         fr = frames[side]
         L = fr[3]
@@ -1084,9 +1088,26 @@ def _floor_grilles(b, room, frames, style, mats):
         ops = [(o["offset"] - o["width"] / 2 - clear, o["offset"] + o["width"] / 2 + clear)
                for o in room["openings"] if o["wall"] == side]
         off = style["border"] / 2 if style["border"] else GRILLE["off_wall"]
+        ops += _plinths_along(room, fr, off + GRILLE["width"] / 2, clear)
         for s in spots:
             if not any(a < s < b_ for a, b_ in ops):
                 _grille(b, lambda p, s=s, fr=fr, off=off: _wp(fr, s + p[0], p[2], off + p[1]), mats)
+
+
+def _plinths_along(room, fr, reach, clear):
+    """The (from, to) stretches along a wall taken by the room's plinths that stand within `reach` of it, `clear` wider
+    each side."""
+    c, t, n, _ = fr
+    out = []
+    for pr in room["props"]:
+        if pr["type"] != "plinth":
+            continue
+        (x, y), (w, d, _) = pr["pos"], pr["size"]
+        p = Vector((x, y, 0)) - c
+        if p.dot(n) - (abs(n.x) * w + abs(n.y) * d) / 2 < reach:
+            half = (abs(t.x) * w + abs(t.y) * d) / 2
+            out.append((p.dot(t) - half - clear, p.dot(t) + half + clear))
+    return out
 
 
 def _grille(b, place, mats):

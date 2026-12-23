@@ -1,6 +1,7 @@
 // Runs the museum asset pipeline: plan, fetch, rooms, people, pack, credits.
 // `npm run museum:build` runs every step; name steps to run only those, e.g. `node scripts/museum/build.mjs rooms pack`.
-// `--rooms hall,2.8` bakes only those rooms. Blender is $BLENDER, or the default macOS install.
+// `--rooms hall,2.8` bakes only those rooms, `--views hall-entrance` renders only those reference views.
+// Blender is $BLENDER, or the default macOS install.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -22,7 +23,7 @@ const STEPS = {
   credits: () => run("node", ["scripts/museum/third-party.mjs"]),
 };
 
-const { values, positionals } = parseArgs({ allowPositionals: true, options: { rooms: { type: "string" } } });
+const { values, positionals } = parseArgs({ allowPositionals: true, options: { rooms: { type: "string" }, views: { type: "string" } } });
 const unknown = positionals.filter((step) => !(step in STEPS));
 if (unknown.length) throw new Error(`Unknown step ${unknown.join(", ")}; the steps are ${Object.keys(STEPS).join(", ")}.`);
 for (const step of positionals.length ? positionals : Object.keys(STEPS)) {
@@ -34,7 +35,8 @@ for (const step of positionals.length ? positionals : Object.keys(STEPS)) {
 function buildRooms() {
   const plan = join(CACHE, "plan.json");
   const rooms = values.rooms ?? JSON.parse(readFileSync(plan, "utf8")).rooms.map((room) => room.id).join(",");
-  blender("build_rooms.py", ["--plan", plan, "--assets", join(CACHE, "assets"), "--out", join(CACHE, "build/rooms"), "--rooms", rooms]);
+  const views = values.views ? ["--views", values.views] : [];
+  blender("build_rooms.py", ["--plan", plan, "--assets", join(CACHE, "assets"), "--out", join(CACHE, "build/rooms"), "--rooms", rooms, ...views]);
 }
 
 /** Converts each avatar to GLB; each gender's rig avatar also exports that gender's clips. */

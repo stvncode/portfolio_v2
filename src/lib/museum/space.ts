@@ -40,7 +40,10 @@ export interface Slot {
   u?: number;
   /** Metres right of the centre line: for the end wall, the panel and the floor. Defaults to 0. */
   v?: number;
-  /** Frame width and height on a wall; footprint across and along the room on the floor. */
+  /**
+   * Frame width and height on a wall, or for a sculpture its plinth's length along the wall and depth out from it;
+   * footprint across and along the room on the floor.
+   */
   size: [number, number];
   /** Height of the frame's centre above the floor. */
   hang?: number;

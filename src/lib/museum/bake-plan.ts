@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { EXHIBITS, type Release } from "@/data/museum";
+import { EXHIBITS, MONA_LISA_ID, type Release } from "@/data/museum";
 import type { Point } from "@/lib/town/pathfinding";
 import { layoutFrame, MOULDING } from "./frame-layout";
 import {
@@ -9,6 +9,7 @@ import {
   BENCHES,
   canvasName,
   CLOSED_WINGS,
+  DAIS,
   DESK_HEIGHT,
   ENTRANCE,
   EXPOSURE,
@@ -19,8 +20,10 @@ import {
   labelName,
   MATERIALS,
   MODELS,
+  MONA_LISA_LIGHT,
   OPEN_WINGS,
   PICTURE_LIGHT,
+  PIECES,
   PLINTHS,
   PYRAMID,
   ROOMS,
@@ -29,9 +32,11 @@ import {
   SKYLIGHTS,
   SLOTS,
   STANCHIONS,
+  standOf,
   SUN,
   TO_SUN,
   VIEWS,
+  WALL_PLINTH,
   WALL_TEXT,
   wallTextName,
   WELL_DEPTH,
@@ -64,7 +69,9 @@ const NOTE =
   "Metres, in Blender's axes: x east, y north, z up, which are (x, -z, y) of the three.js frame. " +
   "Room x and y ranges are the walls' inner faces. An opening's offset runs along its wall from the wall's middle, " +
   "positive to the right when facing the wall from inside. rot is degrees counter-clockwise about z; at 0 a prop faces -y. " +
-  "Exhibit part rects are [x, y, w, h] from the frame's middle, x along `right` and y up.";
+  "Exhibit part rects are [x, y, w, h] from the frame's middle, x along `right` and y up. " +
+  "A sculpture stands on the free top of its dais or plinth: `size` is [w, d] before turning and `base` the top's z; " +
+  "`heading` turns it like rot, so its -y faces the visitors, and it rises at most `maxHeight` above `base`.";
 
 /** The whole bake input: rooms with their openings, art, props and lights, plus sky, sun, materials and views. */
 export function bakePlan() {
@@ -109,13 +116,14 @@ function bakeRoom(id: RoomId) {
     openings: openingsOf(room, inner),
     panel: panel && { center: vec2(panel), size: [round(panel.w), round(panel.d)] as Vec2, height: panel.height },
     wallText: id === "hall" ? null : wallTextOf(room),
-    exhibits: slots.filter(([, slot]) => slot.wall !== "floor").map(([exhibitId]) => bakeExhibit(exhibitId)),
+    exhibits: slots.filter(([exhibitId]) => !PIECES.includes(exhibitId)).map(([exhibitId]) => bakeExhibit(exhibitId)),
     floorPieces: slots
       .filter(([, slot]) => slot.wall === "floor")
       .map(([exhibitId, slot]) => {
         const rect = footprint(room, slot);
-        return { id: exhibitId, center: vec2(rect), size: [round(rect.w), round(rect.d)] as Vec2 };
+        return { id: exhibitId, center: vec2(rect), size: [round(rect.w), round(rect.d)] as Vec2, height: DAIS.height };
       }),
+    sculptures: slots.filter(([exhibitId]) => PIECES.includes(exhibitId)).map(([exhibitId]) => bakeSculpture(exhibitId)),
     props: propsOf(id),
   };
 }
@@ -171,9 +179,24 @@ function bakeExhibit(id: string) {
         round(center[2] + lift),
       ] as Vec3,
       target: center,
-      power: Math.round(PICTURE_LIGHT.wattsPerM2 * width * height),
+      power: Math.round(PICTURE_LIGHT.wattsPerM2 * width * height * (id === MONA_LISA_ID ? MONA_LISA_LIGHT : 1)),
       color: PICTURE_LIGHT.color,
     },
+  };
+}
+
+/** Where a 3D piece goes, for the sculpture builders: the top of the stone it stands on, its heading and height limit. */
+function bakeSculpture(id: string) {
+  const slot = SLOTS[id];
+  const stand = standOf(id);
+  return {
+    id,
+    room: slot.room,
+    center: vec2(stand),
+    size: slot.size,
+    heading: degrees(slotPose(ROOMS[slot.room], slot).rotationY),
+    base: stand.height,
+    maxHeight: slot.wall === "floor" ? DAIS.maxHeight : WALL_PLINTH.maxHeight,
   };
 }
 
@@ -213,7 +236,11 @@ function propsOf(id: RoomId) {
       size: [plinth.w, plinth.d, plinth.height],
       material: "marble",
     })),
-    ...STANCHIONS.filter((line) => line.room === id).map((line) => ({ type: "stanchions", posts: line.posts.map(vec2) })),
+    ...STANCHIONS.filter((line) => line.room === id).map((line) => ({
+      type: "stanchions",
+      posts: line.posts.map(vec2),
+      open: line.open ?? false,
+    })),
     ...MODELS.filter((model) => model.room === id).map((model) => ({
       type: "model",
       asset: model.asset,

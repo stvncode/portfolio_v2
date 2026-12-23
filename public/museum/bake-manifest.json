@@ -1,6 +1,52 @@
 {
- "planHash": "72a6748c17065b41",
+ "planHash": "ed2a39f0ff9e0551",
  "rooms": {
+  "2.10": {
+   "glb": "/museum/rooms/2.10.glb",
+   "props": null,
+   "lightmaps": [
+    {
+     "src": "/museum/lightmaps/2.10_lm0.webp",
+     "srcSmall": "/museum/lightmaps/2.10_lm0@1k.webp",
+     "scale": 4.9414
+    }
+   ],
+   "probe": {
+    "min": [
+     1.3,
+     0,
+     -34.7
+    ],
+    "max": [
+     12.7,
+     7,
+     -11.3
+    ]
+   }
+  },
+  "2.11": {
+   "glb": "/museum/rooms/2.11.glb",
+   "props": null,
+   "lightmaps": [
+    {
+     "src": "/museum/lightmaps/2.11_lm0.webp",
+     "srcSmall": "/museum/lightmaps/2.11_lm0@1k.webp",
+     "scale": 5.6445
+    }
+   ],
+   "probe": {
+    "min": [
+     15.3,
+     0,
+     -6.7
+    ],
+    "max": [
+     38.7,
+     7,
+     6.7
+    ]
+   }
+  },
   "2.8": {
    "glb": "/museum/rooms/2.8.glb",
    "props": null,
@@ -8,7 +54,7 @@
     {
      "src": "/museum/lightmaps/2.8_lm0.webp",
      "srcSmall": "/museum/lightmaps/2.8_lm0@1k.webp",
-     "scale": 4.6914
+     "scale": 4.7148
     }
    ],
    "probe": {
@@ -24,6 +70,29 @@
     ]
    }
   },
+  "2.9": {
+   "glb": "/museum/rooms/2.9.glb",
+   "props": null,
+   "lightmaps": [
+    {
+     "src": "/museum/lightmaps/2.9_lm0.webp",
+     "srcSmall": "/museum/lightmaps/2.9_lm0@1k.webp",
+     "scale": 5.7188
+    }
+   ],
+   "probe": {
+    "min": [
+     -12.7,
+     0,
+     -34.7
+    ],
+    "max": [
+     -1.3,
+     7,
+     -11.3
+    ]
+   }
+  },
   "hall": {
    "glb": "/museum/rooms/hall.glb",
    "props": "/museum/rooms/hall-props.glb",
@@ -31,12 +100,12 @@
     {
      "src": "/museum/lightmaps/hall_lm0.webp",
      "srcSmall": "/museum/lightmaps/hall_lm0@1k.webp",
-     "scale": 1.623
+     "scale": 1.6133
     },
     {
      "src": "/museum/lightmaps/hall_lm1.webp",
      "srcSmall": "/museum/lightmaps/hall_lm1@1k.webp",
-     "scale": 1.3047
+     "scale": 1.3066
     }
    ],
    "probe": {

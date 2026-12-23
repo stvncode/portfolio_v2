@@ -25,8 +25,8 @@ const MIN_DISTANCE = 1.8;
 const MAX_DISTANCE = 7.5;
 const WHEEL_STEP = 0.1;
 const FOLLOW = 12;
-/** Closest the camera comes when a wall is in the way. */
-const NEAREST = 0.6;
+/** Closest the camera comes when a wall is in the way: just enough to keep a direction to look along. */
+const NEAREST = 0.1;
 /** How far the camera keeps off walls and the floor. */
 const CLEARANCE = 0.25;
 /** How quickly the camera eases back out once a wall is out of the way. */

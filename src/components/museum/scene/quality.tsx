@@ -1,57 +1,45 @@
 "use client";
 
-import { PerformanceMonitor } from "@react-three/drei";
-import { type Dispatch, type SetStateAction, useEffect, useRef, useState } from "react";
-import { frameRateBounds, stepTier, type Tier } from "@/lib/museum/quality";
+import { useFrame } from "@react-three/fiber";
+import { type Dispatch, type SetStateAction, useRef } from "react";
+import { stepTier, struggling, type Tier } from "@/lib/museum/quality";
 
 interface QualityProps {
   /** The tier the device started on. */
   start: Tier;
   tier: Tier;
   setTier: Dispatch<SetStateAction<Tier>>;
+  /** Called once the tier holds. It doesn't change after that. */
+  onSettled: () => void;
 }
 
-/** The first frames are full of shader and texture work, so the watching starts a little later. */
-const SETTLE_MS = 2000;
-/** After this many swings between tiers, it settles on the lowest for good. */
-const FLIPFLOPS = 3;
-const LOWEST: Tier = 0;
+/** Frames left out after the start and after each step down: uploads, new buffers and shaders make them slow. */
+const WARM_UP = 10;
+/** Frames timed on a tier before it is kept or dropped. */
+const SAMPLE = 40;
 
 /**
- * Watches the frame rate and moves the quality tier down when the device
- * struggles, or one step up when it has room. Mount it once the museum is ready.
+ * Settles the quality tier while the cover is still up: times a few frames on the current tier and steps down while
+ * the device struggles with it. Once a tier holds, or the lowest is reached, it calls `onSettled` and stops watching,
+ * so the tier, the pixel ratio and the shaders never change during the visit.
  */
-export function Quality({ start, tier, setTier }: QualityProps) {
-  const [settled, setSettled] = useState(false);
-  const [visible, setVisible] = useState(() => !document.hidden);
-  const [lockedLow, setLockedLow] = useState(false);
-  // Counted here rather than by the monitor, which also counts the steps that hit the top or bottom tier.
-  const swings = useRef(0);
+export function Quality({ start, tier, setTier, onSettled }: QualityProps) {
+  const frames = useRef<number[]>([]);
+  const settled = useRef(false);
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => setSettled(true), SETTLE_MS);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  // A hidden tab stops drawing; remounting the monitor when it comes back starts a fresh sample.
-  useEffect(() => {
-    const handleVisibility = () => setVisible(!document.hidden);
-    document.addEventListener("visibilitychange", handleVisibility);
-    return () => document.removeEventListener("visibilitychange", handleVisibility);
-  }, []);
-
-  function step(direction: -1 | 1) {
-    const next = stepTier(tier, direction, start);
-    if (next === tier) return;
-    swings.current += 1;
-    if (swings.current <= FLIPFLOPS) {
+  useFrame((_, delta) => {
+    if (settled.current) return;
+    frames.current.push(delta * 1000);
+    if (frames.current.length < WARM_UP + SAMPLE) return;
+    const next = struggling(frames.current.slice(WARM_UP)) ? stepTier(tier, -1, start) : tier;
+    frames.current = [];
+    if (next !== tier) {
       setTier(next);
       return;
     }
-    setLockedLow(true);
-    setTier(LOWEST);
-  }
+    settled.current = true;
+    onSettled();
+  });
 
-  if (!settled || !visible || lockedLow) return null;
-  return <PerformanceMonitor bounds={() => frameRateBounds(start)} onDecline={() => step(-1)} onIncline={() => step(1)} />;
+  return null;
 }

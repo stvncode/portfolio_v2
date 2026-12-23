@@ -2,11 +2,12 @@
 
 import { useGLTF } from "@react-three/drei";
 import { useFrame, useLoader } from "@react-three/fiber";
-import { Suspense, useLayoutEffect, useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { SHOTS } from "@/data/museum-shots";
 import { LAMP_COLOR } from "@/lib/museum/plan";
 import type { RoomId } from "@/lib/museum/space";
+import { DecodedTextureLoader } from "../render/decoded-texture-loader";
 import { MANIFEST } from "../render/manifest";
 import { MIRROR_STRENGTH, patchMaterial, prepareLightmap, roomMaterial, textureSetsOf, textureUrls, toMaps } from "../render/materials";
 import { TEXT_PREFIX, textCardTexture } from "../render/text-cards";
@@ -22,17 +23,23 @@ interface RoomProps {
   anisotropy: number;
 }
 
-/** One baked room: its geometry with the shared materials, its lightmaps, its probe and its prints. */
+/**
+ * One baked room: its geometry with the shared materials, its lightmaps, its probe, its prints and its scanned models.
+ * It suspends until all of them have loaded, so it never shows up half dressed.
+ */
 export function Room({ id, small, anisotropy }: RoomProps) {
   const baked = MANIFEST.rooms[id]!;
   const { scene } = useGLTF(baked.glb, false, true);
   const lightmaps = useLoader(
-    THREE.TextureLoader,
+    DecodedTextureLoader,
     baked.lightmaps.map((lightmap) => (small ? lightmap.srcSmall : lightmap.src)),
   );
   const sets = useMemo(() => textureSetsOf(planMaterials(scene)), [scene]);
   const urls = useMemo(() => textureUrls(sets, small), [sets, small]);
   const textures = useLoader(THREE.TextureLoader, urls);
+  const prints = useMemo(() => printsOf(scene, small), [scene, small]);
+  const shots = useLoader(DecodedTextureLoader, prints.map((print) => print.src));
+  const models = useGLTF(baked.props ? [baked.props] : [], false, true);
   const { lighting, mirror } = useWorld();
 
   // Built during render, so the prints below can dress their canvas before the effect puts the materials on.
@@ -57,7 +64,6 @@ export function Room({ id, small, anisotropy }: RoomProps) {
     });
     return byMesh;
   }, [scene, lightmaps, sets, urls, textures, anisotropy, baked, id, lighting, mirror]);
-  const prints = useMemo(() => printsOf(scene, small), [scene, small]);
 
   useLayoutEffect(() => {
     const floors: THREE.Mesh[] = [];
@@ -66,39 +72,30 @@ export function Room({ id, small, anisotropy }: RoomProps) {
       if (MIRROR_STRENGTH[material.name]) floors.push(mesh);
     });
     for (const floor of floors) mirror.floors.add(floor);
-    lighting.invalidate();
     return () => {
       for (const floor of floors) mirror.floors.delete(floor);
       new Set(materials.values()).forEach((material) => {
         if (material.name.startsWith(TEXT_PREFIX)) material.map?.dispose();
         material.dispose();
       });
-      lighting.invalidate();
     };
-  }, [materials, lighting, mirror]);
+  }, [materials, mirror]);
 
   return (
     <>
       <primitive object={scene} />
-      {prints.map(({ mesh, src }) => (
-        <Suspense key={mesh.uuid} fallback={null}>
-          <Print material={materials.get(mesh)!} src={src} anisotropy={anisotropy} />
-        </Suspense>
+      {prints.map(({ mesh }, index) => (
+        <Print key={mesh.uuid} material={materials.get(mesh)!} texture={shots[index]} anisotropy={anisotropy} />
       ))}
-      {baked.props && (
-        <Suspense fallback={null}>
-          <Props id={id} src={baked.props} />
-        </Suspense>
-      )}
+      {models.map(({ scene: props }) => (
+        <Props key={props.uuid} id={id} scene={props} />
+      ))}
     </>
   );
 }
 
-/** A screenshot on its baked canvas. Until it loads the canvas stays a blank card. */
-function Print({ material, src, anisotropy }: { material: THREE.MeshStandardMaterial; src: string; anisotropy: number }) {
-  const texture = useLoader(THREE.TextureLoader, src);
-  const { lighting } = useWorld();
-
+/** A screenshot on its baked canvas. */
+function Print({ material, texture, anisotropy }: { material: THREE.MeshStandardMaterial; texture: THREE.Texture; anisotropy: number }) {
   useLayoutEffect(() => {
     texture.flipY = false;
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -108,20 +105,18 @@ function Print({ material, src, anisotropy }: { material: THREE.MeshStandardMate
     material.map = texture;
     material.color.setScalar(1);
     material.needsUpdate = true;
-    lighting.invalidate();
     return () => {
       material.map = null;
       material.color.copy(blank);
       material.needsUpdate = true;
     };
-  }, [material, texture, anisotropy, lighting]);
+  }, [material, texture, anisotropy]);
 
   return null;
 }
 
 /** The scanned models of a room, lit by the irradiance grid where they stand and by the room's probe. */
-function Props({ id, src }: { id: RoomId; src: string }) {
-  const { scene } = useGLTF(src, false, true);
+function Props({ id, scene }: { id: RoomId; scene: THREE.Object3D }) {
   const { lighting } = useWorld();
   const receivers = useRef<{ at: THREE.Vector3; sh: THREE.Vector3[] }[]>([]);
   const version = useRef(-1);
@@ -144,8 +139,6 @@ function Props({ id, src }: { id: RoomId; src: string }) {
     });
     receivers.current = list;
     version.current = -1;
-    lighting.invalidate();
-    return () => lighting.invalidate();
   }, [scene, id, lighting]);
 
   useFrame(() => {

@@ -1,13 +1,16 @@
 import * as THREE from "three";
 import { LightProbeGenerator } from "three/examples/jsm/lights/LightProbeGenerator.js";
+import { DAIS, PIECES, standOf } from "@/lib/museum/plan";
 import type { RoomId } from "@/lib/museum/space";
 import { BAKED_ROOMS, MANIFEST } from "./manifest";
 import type { ProbeBox } from "./materials";
 
 /** Reflection probe resolution, per cube face. */
 const PROBE_SIZE = 256;
-/** Probes sit at eye height in the middle of their room. */
-const PROBE_HEIGHT = 1.8;
+/** Probes sit in the middle of their room, just over the tallest piece that may stand there. */
+const PROBE_HEIGHT = DAIS.height + DAIS.maxHeight + 0.3;
+/** The 3D pieces' stands. */
+const STANDS = PIECES.map(standOf);
 /** The irradiance grid that lights the people: its face size, height above the floor and spacing in metres. */
 const SH_SIZE = 32;
 const SH_HEIGHT = 1.2;
@@ -82,14 +85,11 @@ export class Lighting {
     this.dirty = true;
   }
 
-  /** Captures when something changed. Call once per frame, before the scene renders. */
+  /** Starts a capture when something changed. Call once per frame. */
   update(scene: THREE.Scene) {
     if (!this.dirty) return;
     this.dirty = false;
-    const generation = ++this.generation;
-    // Twice the first time: the second pass sees the metals and glass lit by the first.
-    for (let pass = 0; pass < (this.settled ? 1 : 2); pass += 1) this.captureProbes(scene);
-    void this.captureGrids(scene, generation);
+    void this.capture(scene, ++this.generation);
   }
 
   /** The diffuse light at floor point (x, z) of `room`, blended from the nearest irradiance probes into `out`. */
@@ -123,13 +123,25 @@ export class Lighting {
     this.pmrem.dispose();
   }
 
-  /** Renders every room's reflection probe and prefilters it into the same texture. */
-  private captureProbes(scene: THREE.Scene) {
+  /** Recaptures every room's light over the coming frames. Stops when a newer capture starts. */
+  private async capture(scene: THREE.Scene, generation: number) {
+    // Twice the first time: the second pass sees the metals and glass lit by the first.
+    for (let pass = 0; pass < (this.settled ? 1 : 2); pass += 1) {
+      for (const id of BAKED_ROOMS) {
+        await nextFrame();
+        if (generation !== this.generation) return;
+        this.captureProbe(scene, id);
+      }
+    }
+    await this.captureGrids(scene, generation);
+  }
+
+  /** Renders a room's reflection probe and prefilters it into the same texture. */
+  private captureProbe(scene: THREE.Scene, id: RoomId) {
+    const { camera, prefiltered } = this.cubes.get(id)!;
     this.withHidden(() => {
-      this.cubes.forEach(({ camera, prefiltered }) => {
-        camera.update(this.gl, scene);
-        this.pmrem.fromCubemap(camera.renderTarget.texture, prefiltered);
-      });
+      camera.update(this.gl, scene);
+      this.pmrem.fromCubemap(camera.renderTarget.texture, prefiltered);
     });
   }
 
@@ -138,13 +150,19 @@ export class Lighting {
     for (const id of BAKED_ROOMS) {
       const room = this.rooms[id]!;
       const next = emptyGrid(room.box);
+      const at = (index: number) => [next.xs[index % next.xs.length], next.zs[Math.floor(index / next.xs.length)]] as const;
+      // A probe on a piece's stand would see the inside of the piece: it takes its neighbours' light instead.
+      const onStand = next.probes.map((_, index) => Boolean(standAt(id, ...at(index))));
       for (let index = 0; index < next.probes.length; index += 1) {
+        if (onStand[index]) continue;
         if (index % SH_PER_FRAME === 0) await nextFrame();
         if (generation !== this.generation) return;
-        this.shCamera.position.set(next.xs[index % next.xs.length], SH_HEIGHT, next.zs[Math.floor(index / next.xs.length)]);
+        const [x, z] = at(index);
+        this.shCamera.position.set(x, SH_HEIGHT, z);
         this.withHidden(() => this.shCamera.update(this.gl, scene));
         next.probes[index].copy((await LightProbeGenerator.fromCubeRenderTarget(this.gl, this.shCamera.renderTarget)).sh);
       }
+      fillFromNeighbours(next, onStand);
       room.grid = next;
       this.version += 1;
     }
@@ -161,6 +179,25 @@ export class Lighting {
     this.mirrorOn.value = mirrorOn;
     for (const object of shown) object.visible = true;
   }
+}
+
+/** The stand of a 3D piece in `room` that point (x, z) lies on, if any. */
+function standAt(room: RoomId, x: number, z: number) {
+  return STANDS.find((stand) => stand.room === room && Math.abs(x - stand.x) < stand.w / 2 && Math.abs(z - stand.z) < stand.d / 2);
+}
+
+/** Gives each `skipped` probe the mean of its captured neighbours along x and z. */
+function fillFromNeighbours(grid: ShGrid, skipped: boolean[]) {
+  const columns = grid.xs.length;
+  grid.probes.forEach((probe, index) => {
+    if (!skipped[index]) return;
+    const [i, j] = [index % columns, Math.floor(index / columns)];
+    const neighbours = [[i - 1, j], [i + 1, j], [i, j - 1], [i, j + 1]]
+      .filter(([a, b]) => a >= 0 && a < columns && b >= 0 && b < grid.zs.length && !skipped[b * columns + a])
+      .map(([a, b]) => grid.probes[b * columns + a]);
+    for (const neighbour of neighbours) probe.add(neighbour);
+    if (neighbours.length) probe.scale(1 / neighbours.length);
+  });
 }
 
 /** A grid over the room's floor at SH_SPACING, every probe dark until captured. */

@@ -192,7 +192,7 @@ export const SHOTS: Record<string, Artwork> = {
         "src": "/museum/shots/2.9/discover-page.webp",
         "srcSmall": "/museum/shots/2.9/discover-page.webp",
         "width": 2048,
-        "height": 1280
+        "height": 1664
       }
     ]
   },
@@ -211,7 +211,19 @@ export const SHOTS: Record<string, Artwork> = {
         "src": "/museum/shots/2.9/shortcuts--sidebar.webp",
         "srcSmall": "/museum/shots/2.9/shortcuts--sidebar.webp",
         "width": 2048,
-        "height": 1600
+        "height": 1280
+      }
+    ]
+  },
+  "sonic-similarity-search": {
+    "layout": "single",
+    "parts": [
+      {
+        "name": null,
+        "src": "/museum/shots/2.9/sonic-similarity-search.webp",
+        "srcSmall": "/museum/shots/2.9/sonic-similarity-search.webp",
+        "width": 2048,
+        "height": 1280
       }
     ]
   },
@@ -224,6 +236,177 @@ export const SHOTS: Record<string, Artwork> = {
         "srcSmall": "/museum/shots/2.9/smart-playlists.webp",
         "width": 2048,
         "height": 1280
+      }
+    ]
+  },
+  "player-bar": {
+    "layout": "row",
+    "parts": [
+      {
+        "name": null,
+        "src": "/museum/shots/2.10/player-bar.webp",
+        "srcSmall": "/museum/shots/2.10/player-bar.webp",
+        "width": 2048,
+        "height": 1280
+      },
+      {
+        "name": "group-popover",
+        "src": "/museum/shots/2.10/player-bar--group-popover.webp",
+        "srcSmall": "/museum/shots/2.10/player-bar--group-popover.webp",
+        "width": 2048,
+        "height": 1280
+      },
+      {
+        "name": "mobile",
+        "src": "/museum/shots/2.10/player-bar--mobile.webp",
+        "srcSmall": "/museum/shots/2.10/player-bar--mobile.webp",
+        "width": 942,
+        "height": 2048
+      }
+    ]
+  },
+  "autoplay": {
+    "layout": "row",
+    "parts": [
+      {
+        "name": "queue",
+        "src": "/museum/shots/2.10/autoplay--queue.webp",
+        "srcSmall": "/museum/shots/2.10/autoplay--queue.webp",
+        "width": 2048,
+        "height": 1280
+      },
+      {
+        "name": "settings",
+        "src": "/museum/shots/2.10/autoplay--settings.webp",
+        "srcSmall": "/museum/shots/2.10/autoplay--settings.webp",
+        "width": 2048,
+        "height": 1280
+      }
+    ]
+  },
+  "milkdrop-visualizer": {
+    "layout": "single",
+    "parts": [
+      {
+        "name": null,
+        "src": "/museum/shots/2.10/milkdrop-visualizer.webp",
+        "srcSmall": "/museum/shots/2.10/milkdrop-visualizer.webp",
+        "width": 2048,
+        "height": 1280
+      }
+    ]
+  },
+  "music-quiz": {
+    "layout": "single",
+    "parts": [
+      {
+        "name": null,
+        "src": "/museum/shots/2.10/music-quiz.webp",
+        "srcSmall": "/museum/shots/2.10/music-quiz.webp",
+        "width": 2048,
+        "height": 1280
+      }
+    ]
+  },
+  "setup-wizard": {
+    "layout": "row",
+    "parts": [
+      {
+        "name": null,
+        "src": "/museum/shots/2.11/setup-wizard.webp",
+        "srcSmall": "/museum/shots/2.11/setup-wizard.webp",
+        "width": 1344,
+        "height": 1408
+      },
+      {
+        "name": "finish",
+        "src": "/museum/shots/2.11/setup-wizard--finish.webp",
+        "srcSmall": "/museum/shots/2.11/setup-wizard--finish.webp",
+        "width": 1344,
+        "height": 1408
+      },
+      {
+        "name": "sources",
+        "src": "/museum/shots/2.11/setup-wizard--sources.webp",
+        "srcSmall": "/museum/shots/2.11/setup-wizard--sources.webp",
+        "width": 1344,
+        "height": 1408
+      }
+    ]
+  },
+  "artist-album-pages": {
+    "layout": "row",
+    "parts": [
+      {
+        "name": null,
+        "src": "/museum/shots/2.11/artist-album-pages.webp",
+        "srcSmall": "/museum/shots/2.11/artist-album-pages.webp",
+        "width": 2048,
+        "height": 1280
+      },
+      {
+        "name": "album",
+        "src": "/museum/shots/2.11/artist-album-pages--album.webp",
+        "srcSmall": "/museum/shots/2.11/artist-album-pages--album.webp",
+        "width": 2048,
+        "height": 1280
+      },
+      {
+        "name": "edit-rows",
+        "src": "/museum/shots/2.11/artist-album-pages--edit-rows.webp",
+        "srcSmall": "/museum/shots/2.11/artist-album-pages--edit-rows.webp",
+        "width": 2048,
+        "height": 1280
+      }
+    ]
+  },
+  "marketplace": {
+    "layout": "row",
+    "parts": [
+      {
+        "name": null,
+        "src": "/museum/shots/2.11/marketplace.webp",
+        "srcSmall": "/museum/shots/2.11/marketplace.webp",
+        "width": 2048,
+        "height": 1280
+      },
+      {
+        "name": "sources",
+        "src": "/museum/shots/2.11/marketplace--sources.webp",
+        "srcSmall": "/museum/shots/2.11/marketplace--sources.webp",
+        "width": 2048,
+        "height": 1280
+      }
+    ]
+  },
+  "statistics": {
+    "layout": "row",
+    "parts": [
+      {
+        "name": null,
+        "src": "/museum/shots/2.11/statistics.webp",
+        "srcSmall": "/museum/shots/2.11/statistics.webp",
+        "width": 2048,
+        "height": 1280
+      },
+      {
+        "name": "heatmap",
+        "src": "/museum/shots/2.11/statistics--heatmap.webp",
+        "srcSmall": "/museum/shots/2.11/statistics--heatmap.webp",
+        "width": 2048,
+        "height": 1280
+      }
+    ]
+  },
+  "household-sharing": {
+    "layout": "single",
+    "parts": [
+      {
+        "name": null,
+        "src": "/museum/shots/2.11/household-sharing.webp",
+        "srcSmall": "/museum/shots/2.11/household-sharing.webp",
+        "width": 2040,
+        "height": 835
       }
     ]
   }
