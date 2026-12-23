@@ -18,6 +18,8 @@ const HAIR_CUTOFF = 0.6;
 const HAIR_SHEEN = 0.25;
 const FADE = 0.25;
 const BLOB_SIZE = 64;
+/** The light on people in a dark spot is raised this share of the way to this level, on a log scale, to keep faces readable. */
+const FILL = { level: 1, share: 0.75 };
 /** Where in every gait's cycle one foot lands. The other lands half a cycle later. */
 const TOUCHDOWN = 0.21;
 
@@ -100,7 +102,8 @@ export function usePerson(id: string, { sets, small, softHair }: PersonOptions):
     if (probes) {
       person.light(probes.envMap);
       lighting.sample(room.current, x, z, person.sh);
-      for (const coefficient of person.sh) coefficient.multiplyScalar(person.lift.value);
+      const times = person.lift.value * fillFor(person.sh[0]);
+      for (const coefficient of person.sh) coefficient.multiplyScalar(times);
     }
     person.animate();
   });
@@ -124,6 +127,12 @@ export function BlobShadow({ radius = 0.45, opacity = 0.5 }: { radius?: number; 
       <meshBasicMaterial color="#000000" map={map} transparent opacity={opacity} depthWrite={false} />
     </mesh>
   );
+}
+
+/** How many times the light is raised on someone where it is `mean` on average, as a first spherical harmonic. */
+function fillFor(mean: THREE.Vector3): number {
+  const level = 0.886 * (0.2126 * mean.x + 0.7152 * mean.y + 0.0722 * mean.z);
+  return level > 0 ? Math.max(1, (FILL.level / level) ** FILL.share) : 1;
 }
 
 /** The avatar cloned with its own materials, hair set up, and a mixer with every clip ready. */

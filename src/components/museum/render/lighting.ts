@@ -92,7 +92,11 @@ export class Lighting {
   update(scene: THREE.Scene) {
     if (!this.dirty) return;
     this.dirty = false;
-    void this.capture(scene, ++this.generation);
+    const generation = ++this.generation;
+    this.capture(scene, generation).catch((error) => {
+      // Leaving the museum takes away what is being read back.
+      if (generation === this.generation) throw error;
+    });
   }
 
   /** The diffuse light at floor point (x, z) of `room`, blended from the nearest irradiance probes into `out`. */
@@ -182,9 +186,13 @@ export class Lighting {
   private withHidden(capture: () => void) {
     const shown = Array.from(this.hidden).filter((object) => object.visible);
     const mirrorOn = this.mirrorOn.value;
+    const { autoClear } = this.gl;
     for (const object of shown) object.visible = false;
     this.mirrorOn.value = 0;
+    // The effects turn this off for good, and a probe would be drawn over the last one.
+    this.gl.autoClear = true;
     capture();
+    this.gl.autoClear = autoClear;
     this.mirrorOn.value = mirrorOn;
     for (const object of shown) object.visible = true;
   }
