@@ -225,7 +225,7 @@ export function CameraRig({ view }: { view?: View }) {
 
 /** The camera for what the focus is on. */
 function shotOf(
-  { player, people }: MuseumControls,
+  { player, crowd }: MuseumControls,
   focus: Focus,
   orbit: { current: number },
   lens: Omit<Lens, "covered">,
@@ -235,7 +235,7 @@ function shotOf(
     case "welcome":
       return WELCOME;
     case "talk": {
-      const other = people.current.get(focus.id)!;
+      const other = crowd.actor(focus.id);
       return talkShot(player.current, other, other.seated);
     }
     case "tour": {

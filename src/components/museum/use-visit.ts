@@ -17,6 +17,8 @@ import { createSoundscape } from "./sound/soundscape";
 const DOOR_STANDOFF = 1.2;
 /** Near enough to where you should stand to talk to someone who sits, in metres. */
 const IN_FRONT = 0.9;
+/** How far past its doorway a visit to a room begins. */
+const INSIDE = 2.4;
 
 /** Everything about your visit but where the camera is: where you walk, what is within reach and what you have open. */
 export interface Visit extends Omit<MuseumControls, "focus"> {
@@ -26,10 +28,14 @@ export interface Visit extends Omit<MuseumControls, "focus"> {
   nearby: Interest | null;
   /** Stops looking or talking. */
   close: () => void;
+  /** Walks to a room, just past its doorway. */
+  visitRoom: (room: RoomId) => void;
 }
 
 /** Your visit, from the spawn. `onOpen` is called as something opens. */
 export function useVisit(onOpen: (interest: Interest) => void): Visit {
+  const opened = useRef(onOpen);
+  opened.current = onOpen;
   const player = useRef<PlayerState>({ x: SPAWN.x, z: SPAWN.z, heading: SPAWN.heading, vx: 0, vz: 0 });
   const walk = useRef<Walk | null>(null);
   const keys = useRef(new Set<string>());
@@ -77,11 +83,20 @@ export function useVisit(onOpen: (interest: Interest) => void): Visit {
     [close, go],
   );
 
+  const visitRoom = useCallback(
+    (room: RoomId) => {
+      close();
+      const to = room === "hall" ? SPAWN : toWorld(ROOMS[room], INSIDE, 0);
+      go({ path: route(player.current, to) });
+    },
+    [close, go],
+  );
+
   const use = useCallback(
     (interest: Interest) => {
       close();
       const you = player.current;
-      const actor = interest.kind === "person" ? people.current.get(interest.id) : undefined;
+      const actor = interest.kind === "person" ? crowd.actor(interest.id) : undefined;
       const sight = findSight(interest);
       if (actor) holdOn(actor.id);
       const within = () => {
@@ -93,18 +108,18 @@ export function useVisit(onOpen: (interest: Interest) => void): Visit {
         const at = actor ?? sight!.centre;
         yaw.current = Math.atan2(at.x - you.x, at.z - you.z);
         setOpen(interest);
-        onOpen(interest);
+        opened.current(interest);
       };
       if (within()) return show();
       const to = actor ? talkingSpot(you, actor) : freeSpot(sight!, you, people.current.values());
       go({ path: [...route(you, to), to], then: show, dropped: () => holdOn(null) });
     },
-    [close, go, holdOn, onOpen],
+    [close, crowd, go, holdOn],
   );
 
   return useMemo(
-    () => ({ player, walk, keys, clickMark, yaw, roomNow, crowd, people, sound, sightline, open, nearby, onNearby, go, walkTo, use, close }),
-    [crowd, sound, open, nearby, go, walkTo, use, close],
+    () => ({ player, walk, keys, clickMark, yaw, roomNow, crowd, people, sound, sightline, open, nearby, onNearby, go, walkTo, visitRoom, use, close }),
+    [crowd, sound, open, nearby, go, walkTo, visitRoom, use, close],
   );
 }
 

@@ -28,6 +28,8 @@ export interface Actor extends Presence {
 /** Everyone in the museum but you, going about their visit. */
 export interface Crowd {
   actors: Actor[];
+  /** The one with that id. Throws for someone who isn't in the museum. */
+  actor(id: string): Actor;
   /** Moves everyone on by `delta` seconds. They keep clear of you and of each other. */
   step(delta: number, you: Point): void;
   /** Stops someone where they are, turned to you, until `release`. */
@@ -326,6 +328,7 @@ export function createCrowd(people: { member: CastMember; clips: Record<string, 
 
   return {
     actors: minds.map((mind) => mind.actor),
+    actor: (id) => find(id).actor,
     step(delta, you) {
       now += delta;
       const bodies = minds.map(({ actor }) => ({ x: actor.x, z: actor.z, radius: BODY_RADIUS }));

@@ -2,20 +2,30 @@
 
 import { useProgress } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AgXToneMapping } from "three";
+import { castMember } from "@/data/museum-cast";
 import type { Interest } from "@/lib/museum/interest";
 import { VIEWS } from "@/lib/museum/plan";
 import { initialTier, TIERS } from "@/lib/museum/quality";
-import { Hud } from "./hud";
+import type { RoomId } from "@/lib/museum/space";
+import { type Conversation, converse, type TalkAction } from "@/lib/museum/talk";
 import { type Focus, MuseumContext, type MuseumControls } from "./museum-context";
 import { Scene } from "./scene/scene";
-import { Panel } from "./ui/panel";
+import { ExhibitPanel } from "./ui/exhibit-panel";
+import { Hud } from "./ui/hud";
+import { DisplayPanel, PortraitPanel } from "./ui/people-panels";
+import { Prompt } from "./ui/prompt";
+import { TalkPanel } from "./ui/talk-panel";
+import { WelcomeCard } from "./ui/welcome-card";
 import { useMuseumKeys } from "./use-museum-keys";
+import { useMuted } from "./use-muted";
 import { useVisit } from "./use-visit";
 
 const NEAR = 0.1;
 const FAR = 140;
+const GUIDE: Interest = { kind: "person", id: "jules" };
+const ROOM_POLL_MS = 250;
 
 export default function MuseumApp() {
   const [startTier] = useState(initialTier);
@@ -27,9 +37,26 @@ export default function MuseumApp() {
 
   const [entered, setEntered] = useState(false);
   const [part, setPart] = useState<number | null>(null);
-  const handleOpen = useCallback((_interest: Interest) => setPart(null), []);
+  const [talk, setTalk] = useState<{ conversation: Conversation; number: number } | null>(null);
+  const seen = useRef(new Set<string>());
+  const met = useRef(new Map<string, number>());
+
   const visit = useVisit(handleOpen);
-  const { open, nearby, close, use, sound } = visit;
+  const { open, nearby, close, use, visitRoom, crowd, sound } = visit;
+  const room = useRoom(visit.roomNow);
+  const [muted, toggleMuted] = useMuted(sound);
+
+  /** Remembers what you have seen and whom you have met, and what they have to say this time. */
+  function handleOpen(interest: Interest) {
+    setPart(null);
+    if (interest.kind === "exhibit") seen.current.add(interest.id);
+    if (interest.kind !== "person") return;
+    const before = met.current.get(interest.id) ?? 0;
+    const { at, room } = crowd.actor(interest.id);
+    const conversation = converse(castMember(interest.id), { at, room, seen: new Set(seen.current), met: before });
+    setTalk((last) => ({ conversation, number: (last?.number ?? 0) + 1 }));
+    met.current.set(interest.id, before + 1);
+  }
 
   const focus = useMemo<Focus | null>(() => {
     if (!entered) return { kind: "welcome" };
@@ -43,15 +70,23 @@ export default function MuseumApp() {
     sound.start();
   }
 
+  function act(action: TalkAction) {
+    close();
+    if (action.type === "look") use(action.at);
+    else if (action.type === "go") visitRoom(action.room);
+  }
+
   useMuseumKeys(visit.keys, {
     onUse() {
-      if (!entered) return;
+      if (!entered || open?.kind === "person") return;
       if (open) close();
       else if (nearby) use(nearby);
     },
     onEscape: close,
     onWalk: close,
   });
+
+  useEffect(() => sound.hush(open?.kind === "person"), [sound, open]);
 
   return (
     <MuseumContext.Provider value={controls}>
@@ -75,27 +110,48 @@ export default function MuseumApp() {
             <Scene tier={tier} startTier={startTier} setTier={setTier} ready={ready} onReady={markReady} view={view} />
           </MuseumContext.Provider>
         </Canvas>
-        {ready && !view && <Hud />}
         {ready && !view && !entered && (
-          <button type="button" onClick={enter} className="absolute inset-x-0 bottom-20 z-30 mx-auto w-40 rounded-full bg-black p-3 text-white">
-            Look around
-          </button>
+          <WelcomeCard
+            onLookAround={enter}
+            onTour={() => {
+              enter();
+              use(GUIDE);
+            }}
+          />
         )}
-        {entered && !open && nearby && (
-          <button type="button" onClick={() => use(nearby)} className="absolute inset-x-0 bottom-20 z-30 mx-auto w-80 rounded-full bg-black p-3 text-white">
-            E · {nearby.kind} {nearby.id}
-          </button>
+        {entered && (
+          <>
+            <Hud room={room} muted={muted} onMute={toggleMuted} onVisit={(to) => (typeof to === "string" ? visitRoom(to as RoomId) : use(to))} />
+            <Prompt interest={open ? null : nearby} name={nearby?.kind === "person" ? castMember(nearby.id).name : undefined} onUse={() => nearby && use(nearby)} />
+          </>
         )}
-        {open && (
-          <Panel label={open.id} onClose={close}>
-            {open.kind} {open.id}
-            <button type="button" onClick={() => setPart((part ?? -1) + 1)}>part</button>
-          </Panel>
+        {open?.kind === "exhibit" && <ExhibitPanel id={open.id} part={part} onPart={setPart} onOpen={use} onClose={close} />}
+        {open?.kind === "portrait" && <PortraitPanel login={open.id} onOpen={use} onClose={close} />}
+        {open?.kind === "display" && <DisplayPanel id={open.id} onClose={close} />}
+        {open?.kind === "person" && talk && (
+          <TalkPanel
+            key={talk.number}
+            who={castMember(open.id)}
+            conversation={talk.conversation}
+            onSay={(clip) => crowd.act(open.id, clip)}
+            onAction={act}
+            onClose={close}
+          />
         )}
         <Cover ready={ready} />
       </div>
     </MuseumContext.Provider>
   );
+}
+
+/** The room you are in, for the page to show. */
+function useRoom(roomNow: MuseumControls["roomNow"]): RoomId {
+  const [room, setRoom] = useState(roomNow.current);
+  useEffect(() => {
+    const timer = window.setInterval(() => setRoom(roomNow.current), ROOM_POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [roomNow]);
+  return room;
 }
 
 /** A plain cover with a progress line, until the hall and its light are ready. */

@@ -162,8 +162,8 @@ function animate(person: ReturnType<typeof usePerson>, pace: number) {
 }
 
 /** The heading toward what the museum's focus is on, or null when there is nothing to turn to. */
-function facingOf({ focus, people, player }: MuseumControls): number | null {
-  const at = focus?.kind === "talk" ? people.current.get(focus.id) : findSight(focus?.kind === "look" ? focus.at : focus?.kind === "tour" ? focus.stop.at : null)?.centre;
+function facingOf({ focus, crowd, player }: MuseumControls): number | null {
+  const at = focus?.kind === "talk" ? crowd.actor(focus.id) : findSight(focus?.kind === "look" ? focus.at : focus?.kind === "tour" ? focus.stop.at : null)?.centre;
   return at ? Math.atan2(at.x - player.current.x, at.z - player.current.z) : null;
 }
 

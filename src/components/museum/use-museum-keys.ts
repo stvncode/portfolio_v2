@@ -3,7 +3,7 @@
 import { type MutableRefObject, useEffect, useRef } from "react";
 
 export interface MuseumKeyActions {
-  /** E, or Enter when no button has the focus. */
+  /** E went down. */
   onUse: () => void;
   onEscape: () => void;
   /** A walking key went down, other than the left and right arrows: panels step with those. */
@@ -26,8 +26,7 @@ export function useMuseumKeys(keys: MutableRefObject<Set<string>>, actions: Muse
       if (key.startsWith("arrow")) event.preventDefault();
       keys.current.add(key);
       if (event.repeat) return;
-      const onButton = event.target instanceof HTMLElement && event.target.closest("button, a") !== null;
-      if (key === "e" || (key === "enter" && !onButton)) latest.current.onUse();
+      if (key === "e") latest.current.onUse();
       else if (WALK_KEYS.includes(key)) latest.current.onWalk();
     }
     function handleKeyUp(event: KeyboardEvent) {
