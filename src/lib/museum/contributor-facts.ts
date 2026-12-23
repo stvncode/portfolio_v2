@@ -56,7 +56,7 @@ export function findPortrait(login: string): Portrait | undefined {
   return PORTRAITS.find((portrait) => portrait.login === login);
 }
 
-/** The exhibits someone helped make, in tour order. */
+/** The exhibits someone helped make, in the curation's order. */
 export function exhibitsBy(login: string): Exhibit[] {
   return EXHIBITS.filter((exhibit) => historyOf(exhibit.id).makers.includes(login));
 }

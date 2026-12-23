@@ -116,8 +116,7 @@ def _mixer(kit):
 
 
 def _ribbon(kit, name, mat, x0, x1, y, zc, halves):
-    """A thin waveform from x0 to x1, mirrored about height zc with the given half-heights, swaying gently in
-    depth round y. Returns a lookup from a share of the span to (x, y, top height) there."""
+    """A thin waveform mirrored about height zc. Returns a lookup from a share of its span to (x, y, top height)."""
     n = len(halves) - 1
     xs = [x0 + (x1 - x0) * i / n for i in range(n + 1)]
     ys = [y + SWAY * math.sin(2.5 * math.pi * i / n) for i in range(n + 1)]

@@ -26,7 +26,7 @@ writeFileSync(OUTPUT, render(shots));
 reportMissing(shots, paintings);
 console.log(`Wrote ${OUTPUT.slice(ROOT.length)}: ${Object.keys(shots).length} artworks from ${files.length} files.`);
 
-/** Paintings in the curation, in tour order, as a map of id to release. */
+/** Paintings in the curation, in its order, as a map of id to release. */
 function readPaintings() {
   const curation = JSON.parse(readFileSync(CURATION, "utf8"));
   const result = new Map();
@@ -71,7 +71,7 @@ async function addSmallVariants(files) {
   }
 }
 
-/** Groups files into artworks keyed by exhibit id, in tour order. */
+/** Groups files into artworks keyed by exhibit id, in the curation's order. */
 function buildShots(files, paintings) {
   const groups = new Map();
   for (const file of files) {

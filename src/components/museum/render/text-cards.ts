@@ -68,9 +68,8 @@ interface Block {
 }
 
 /**
- * What is printed on a baked card in `room`, by the card material's name: an exhibit's label, a wall text or the
- * contributors' lettering, the last two clear around their letters. Null for any other material. `small` halves the
- * largest card for phones. The texture redraws once the page's font has loaded.
+ * What is printed on a baked card in `room`, by the card material's name, or null for any other material. `small` halves
+ * the largest card for phones. The texture redraws once the page's font has loaded.
  */
 export function textCardTexture(materialName: string, room: RoomId, anisotropy: number, small: boolean): THREE.CanvasTexture | null {
   const card = cardOf(materialName.slice(TEXT_PREFIX.length), room, small);

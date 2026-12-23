@@ -35,7 +35,7 @@ interface SceneProps {
   /** The tier the device started on. Texture sizes and hair stay as it chose them. */
   startTier: Tier;
   setTier: Dispatch<SetStateAction<Tier>>;
-  /** True once the quality tier has settled and the cover has lifted: the other wings and the people stream in. */
+  /** True once the quality tier has settled and the cover has lifted: the other rooms and the people stream in. */
   ready: boolean;
   /** Everything behind the cover has loaded, and its light is next. */
   onLoaded: () => void;
@@ -46,7 +46,7 @@ interface SceneProps {
 
 /**
  * The museum's 3D world. The hall, the wings you see from the spawn, you and the light are loaded behind the cover;
- * the other wings and the people stream in once it lifts.
+ * the other rooms and the people stream in once it lifts.
  */
 export const Scene = memo(function Scene({ tier, startTier, setTier, ready, onLoaded, onReady, view }: SceneProps) {
   const quality = TIERS[tier];

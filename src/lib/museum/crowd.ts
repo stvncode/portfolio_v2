@@ -36,7 +36,7 @@ export interface Crowd {
   /** Stops someone where they are, turned to you, until there has been a `release` for every `hold`. */
   hold(id: string): void;
   release(id: string): void;
-  /** Plays a clip once for someone who is held or sent somewhere. Seated people stay as they are. */
+  /** Plays a clip once for someone who stands still. People who walk or sit carry on as they were. */
   act(id: string, clip: string): void;
   /** Sends someone to a spot, to stay there; null gives them back their own time. */
   send(id: string, spot: ViewSpot | null): void;
@@ -111,7 +111,7 @@ const TURN_RATE = 4;
 const PACE_EASE = 8;
 /** After you leave them they stay at least this long. */
 const LINGER = 3;
-/** People keep to the sides of a piece, so the middle stays free for you, and this far from it. */
+/** The middle of wall art stays free for you: people take its outer viewing spots, up to this many times as far apart. */
 const WALL_SPREAD = 1.35;
 /**
  * Two seats a bench, `aside` its middle and `back` from it. People walk up to `front`. The clips sit down from `reach`
@@ -214,7 +214,6 @@ export function createCrowd(people: { member: CastMember; clips: Record<string, 
     if (!other.held) pose(other, "idle");
   }
 
-  /** Sets off for `place`. */
   function goTo(mind: Mind, place: Place) {
     endChat(mind);
     mind.place = place;
@@ -459,7 +458,7 @@ function visitorSpots({ interest, normal, size, spots }: Sight): ViewSpot[] {
   return normal ? besideSpots(spots, size.w) : spots;
 }
 
-/** The outer viewing spots of wall art, moved apart for wide pieces, still turned to its middle. */
+/** The outer viewing spots of wall art, moved apart for wide pieces, still turned inward. */
 function besideSpots(spots: ViewSpot[], width: number): ViewSpot[] {
   const [left, middle, right] = spots;
   const spread = Math.max(1, Math.min(WALL_SPREAD, width / 2 / Math.hypot(left.x - middle.x, left.z - middle.z)));

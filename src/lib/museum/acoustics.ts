@@ -15,7 +15,7 @@ export interface MusicPiece {
   area: Rect;
 }
 
-/** You hear a sculpture's music this many metres from its stand, and at full level within the first few. */
+/** You hear a sculpture's music this many metres from its stand, and at full level within the first. */
 export const MUSIC_REACH = 7;
 const MUSIC_FULL = 1;
 /** What is left of a sound from another room. */
@@ -35,7 +35,6 @@ const MURMUR_ELSEWHERE = 0.25;
 /** How far to one side a sound can go, 1 being one ear only. */
 const WIDEST = 0.8;
 
-/** The sculptures that play music. */
 export const MUSIC: MusicPiece[] = [
   "smart-fades-beat-matching",
   "smart-shuffle",

@@ -2,7 +2,7 @@
 // Run with `npm run museum:contributors`. It reads GitHub through the `gh` CLI and writes nothing there.
 //
 // It writes src/data/museum-contributors.json, and public/museum/portraits/<login>.webp for the people whose
-// portrait hangs in the room, plus a small <login>@96.webp for everyone credited on an artwork.
+// portrait hangs in the room, plus a small <login>@96.webp for them and everyone credited on an artwork.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -101,7 +101,7 @@ function countBy(items, key) {
   return Array.from(counts).sort((a, b) => b[1] - a[1]);
 }
 
-/** Saves the framed people's avatars, and a small one of everybody credited in the artworks' histories. */
+/** Saves the framed people's avatars, and a small one of them and everybody credited in the artworks' histories. */
 async function savePortraits(framed) {
   const makers = existsSync(HISTORY) ? Object.values(JSON.parse(readFileSync(HISTORY, "utf8"))).flatMap((history) => history.makers) : [];
   // All of them are here before anything is replaced, so a run that fails leaves the last one whole.

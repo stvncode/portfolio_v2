@@ -77,10 +77,7 @@ function InTurn({ index, className, style, children }: { index: number; classNam
   );
 }
 
-/**
- * One season's print as it hangs in the museum: a gilt frame under a brass lamp, with its label below. Beside the title
- * it is as wide as leaves room for all of that on the screen.
- */
+/** One season's print as it hangs in the museum. Its width leaves room on the screen for the lamp and the label. */
 function Print({ wing, first }: { wing: Wing; first: boolean }) {
   const { exhibit: id, lit } = WALLS[wing.release];
   const { title, plaque, artwork } = findExhibit(id)!;

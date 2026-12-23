@@ -4,7 +4,7 @@ import { SIGHTS } from "@/lib/museum/interest";
 import { useMuseum } from "../museum-context";
 import { useTaps } from "../use-taps";
 
-/** How far wall art's tap target stands out from the wall, in metres. */
+/** How deep wall art's tap target is, in metres: half of it is inside the wall. */
 const DEPTH = 0.15;
 
 /** An invisible box around everything you can look at up close: tapping it takes you there. */

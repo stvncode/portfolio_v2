@@ -78,7 +78,7 @@ GLASS_REFLECTANCE = 0.3
 HIP_BAR = (0.08, 0.16)
 # Gilt lettering over the hall's archways: capital height and how far the letters stand off the wall.
 LETTERING = {"height": 0.4, "depth": 0.02, "spacing": 1.25, "bold": 0.02}
-# A sign keeps this much wider than its archway at most, inside the frieze panel over it.
+# A sign is at most this much wider than its archway, to stay inside the frieze panel over it.
 SIGN_OVERHANG = 0.2
 # Heating grilles let into the floor along the walls.
 GRILLE = {"length": 1.2, "width": 0.3, "frame": 0.025, "slat": 0.012, "pitch": 0.04, "rise": 0.006, "spacing": 6.0,
@@ -878,10 +878,10 @@ def _portrait(scene, rid, portrait, mats):
 
 
 def _slab(scene, rid, slab, mats):
-    """A slab on a wall, lettered all over. The marble set has joints that would run through the names, so the slab is
-    plain polished white and the browser draws its veins with the letters."""
+    """A slab on a wall, lettered all over."""
     c, n, r = Vector(slab["center"]), Vector(slab["normal"]), Vector(slab["right"])
     w, h = slab["size"]
+    # Plain white, as the marble set's joints would run through the names; the browser draws the veins with the letters.
     # -r, n and up are right-handed, so the box's faces turn outwards.
     _bevel_box(scene.part(rid, "props"), lambda p: c - r * p[0] + n * p[1] + UP * p[2], (-w / 2, 0, -h / 2),
                (w / 2, SLAB_DEPTH, h / 2), mats["lacquer_white"], 0.008, 2)
@@ -889,8 +889,7 @@ def _slab(scene, rid, slab, mats):
 
 
 def _framed(scene, rid, ex, name, mats, **tag):
-    """Pictures behind glass: gilt moulding, passe-partout with bevelled windows, canvases and a brass picture light, in
-    parts called `name`. Returns the passe-partout's builder."""
+    """Pictures in a frame behind glass, in parts called `name`. Returns the passe-partout's builder."""
     c, n, r = Vector(ex["center"]), Vector(ex["normal"]), Vector(ex["right"])
     w, h = ex["size"]
     m = ex["moulding"]
@@ -935,8 +934,7 @@ def _framed(scene, rid, ex, name, mats, **tag):
 
 
 def _canvas(scene, rid, part, place, d, blank=False, **tag):
-    """The picture's own mesh, named for the browser to find, with 0..1 UVs. A `blank` one is a card the browser prints
-    on."""
+    """The picture's own mesh, named for the browser to find, with 0..1 UVs; the browser prints on a `blank` one."""
     x, y, pw, ph = part["rect"]
     b = scene.part(rid, part["mesh"], **tag)
     b.face([place(x - pw / 2, y - ph / 2, d), place(x + pw / 2, y - ph / 2, d), place(x + pw / 2, y + ph / 2, d),
@@ -946,8 +944,7 @@ def _canvas(scene, rid, part, place, d, blank=False, **tag):
 
 
 def _text_card(scene, rid, card, depth, color, edge=None, clear=False):
-    """A card standing `depth` off its wall for text the browser prints: the front is its own mesh, named for the
-    browser to find, with 0..1 UVs. `edge` is the (builder, material) for its sides; a `clear` one is only its letters."""
+    """A card for text the browser prints, its front a mesh of its own with 0..1 UVs; a `clear` one is only letters."""
     c, n, r = Vector(card["center"]), Vector(card["normal"]), Vector(card["right"])
     w, h = card["size"]
     corners = [(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)]
@@ -1455,9 +1452,7 @@ def _dedupe(pts):
 # ---------------------------------------------------------------- lights
 
 def _build_lights(plan, assets):
-    """The sky without its sun, a sun lamp in its place, a portal over every clear opening to the sky, and the lights on
-    the pictures.
-    Returns the sky's float pixels for sky.png."""
+    """The sky with a lamp for its sun, portals to it, and the picture lights. Returns the sky's float pixels."""
     sky = _sky_pixels(plan, assets)
     h, w, _ = sky.shape
     img = bpy.data.images.new("sky", w, h, float_buffer=True, alpha=False)
@@ -1516,8 +1511,7 @@ def _picture_lamps(ex):
 
 
 def _wash(ex):
-    """A spot that lights a rectangle on a wall evenly and spills a little light around it, like a museum's framing
-    projector: its light nodes weigh each ray by where it meets the wall."""
+    """A spot that lights a rectangle on a wall evenly, with a little spill around it, like a framing projector."""
     wash = ex["wash"]
     c, n, r = Vector(ex["center"]), Vector(ex["normal"]), Vector(ex["right"])
     at = Vector(wash["from"])

@@ -25,7 +25,7 @@ export interface Wing {
   season: string;
   name: string;
   introPlaque: string;
-  /** In tour order. */
+  /** In the curation's order, which is not the tour's. */
   exhibits: Exhibit[];
 }
 
@@ -36,7 +36,7 @@ export const MUSEUM_TITLE: string = curation.curated.title;
 
 export const WINGS: Wing[] = curation.curated.wings.map(toWing);
 
-/** Every exhibit, wing by wing, in tour order. */
+/** Every exhibit, wing by wing, in the curation's order. */
 export const EXHIBITS: Exhibit[] = WINGS.flatMap((wing) => wing.exhibits);
 
 export const EXHIBIT_IDS: string[] = EXHIBITS.map((exhibit) => exhibit.id);

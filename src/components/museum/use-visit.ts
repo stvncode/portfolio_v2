@@ -28,12 +28,11 @@ export interface Visit extends Omit<MuseumControls, "focus"> {
   nearby: Interest | null;
   /** Stops looking, talking or walking up to something. */
   close: () => void;
-  /** Walks to a room, just past its doorway. */
+  /** Walks to a room: just past its doorway, or to the spawn for the hall. */
   visitRoom: (room: RoomId) => void;
 }
 
 interface VisitEvents {
-  /** Something opens. */
   onOpen: (interest: Interest) => void;
   /** You set off for something you picked, instead of with the walking keys. */
   onSetOff: () => void;

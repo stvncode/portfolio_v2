@@ -59,7 +59,7 @@ export function releasePost(exhibitId: string): string | undefined {
   return source?.evidence.find((url) => url.startsWith(BLOG));
 }
 
-/** The exhibits before and after one in its own room, in tour order. */
+/** The exhibits before and after one in its own room, in the curation's order. */
 export function exhibitsBeside(exhibit: Exhibit): { previous?: Exhibit; next?: Exhibit } {
   const room = EXHIBITS.filter((candidate) => candidate.release === exhibit.release);
   const index = room.indexOf(exhibit);

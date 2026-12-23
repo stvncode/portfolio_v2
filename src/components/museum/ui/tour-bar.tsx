@@ -23,8 +23,7 @@ const NEXT_KEYS = ["e", "enter", " "];
 
 /**
  * The guided tour at the bottom of the page: where the guide is taking you, what they say and what they ask.
- * While they talk it takes the keys E, Enter and Space, and 1 to 3 for an answer, before anything else on the page
- * gets them. On the way to a stop every key is the page's.
+ * Except on the way to a stop, it takes E, Enter, Space and the answers' numbers before anything else on the page does.
  */
 export function TourBar({ tour, onEvent, onLookCloser, onCatchUp, onLeave }: TourBarProps) {
   const stop = tour.stops[tour.stop];

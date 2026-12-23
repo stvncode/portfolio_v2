@@ -12,7 +12,6 @@ import { keepScrollKeys } from "./keys";
 import { FOCUS, KeyCap, PRESS, PRESS_ROUND } from "./kit";
 
 interface HudProps {
-  /** The room you are in. */
   room: RoomId;
   muted: boolean;
   onMute: () => void;

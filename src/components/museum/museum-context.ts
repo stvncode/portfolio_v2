@@ -20,7 +20,7 @@ export interface Walk {
   unhurried?: boolean;
   /** Called once you are there, or as near as people in the way allow. */
   then?: () => void;
-  /** Called instead when you go somewhere else on the way. */
+  /** Called instead when the walk is ended or replaced on the way. */
   dropped?: () => void;
 }
 

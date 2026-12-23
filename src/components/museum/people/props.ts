@@ -25,7 +25,6 @@ export function holdPhone(person: Person): THREE.Object3D {
   return give(person, PHONE, phone);
 }
 
-/** Puts headphones on someone's head. */
 export function wearHeadphones(person: Person): THREE.Object3D {
   const { cup, band } = HEADPHONES;
   const shell = new THREE.MeshStandardMaterial({ color: 0x17181a, roughness: 0.45, metalness: 0.2 });

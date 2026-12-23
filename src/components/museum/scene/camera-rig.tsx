@@ -61,7 +61,7 @@ const ORBIT_START = 0.5;
 const ORBIT_LIMIT = 0.9;
 /** How quickly the camera comes closer when, as a piece turns, something gets in its way, and goes back out. */
 const SETTLE = 3;
-/** The first look into the hall, from over the main doors. */
+/** The first look into the hall, from overhead, a few steps inside the main doors. */
 const WELCOME: Shot = { position: { x: 4.2, y: 3.1, z: 5 }, target: { x: -1.2, y: 2.7, z: -9 } };
 /** What the card of a tour covers at the bottom: this share of a wide screen, or this many CSS pixels of an upright one. */
 const TOUR_CARD = { wide: 0.28, upright: 252 };

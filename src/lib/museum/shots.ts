@@ -65,8 +65,7 @@ const CENTREPIECES: Solid[] = [
 
 /**
  * The camera for looking at a sight up close, so that it fills the part of the screen no panel covers. Flat art, or a
- * `detail` of it, is seen square on, with a wider lens where the camera can't stand far enough back for all of it; a 3D
- * piece is seen from `angle`, a heading from its middle.
+ * `detail` of it, is seen square on; a 3D piece is seen from `angle`, a heading from its middle.
  */
 export function closeUp(sight: Sight, lens: Lens, angle: number, detail?: Detail): Shot {
   const { normal, centre, size } = sight;
@@ -94,7 +93,7 @@ export function closeUp(sight: Sight, lens: Lens, angle: number, detail?: Detail
   };
 }
 
-/** The camera for a stop of the tour: the sight with the guide beside it, seen from the side you stand on. */
+/** The camera for a stop of the tour: the sight with the guide beside it. A 3D piece is seen from the side you stand on. */
 export function tourShot(sight: Sight, guide: Point, you: Point, lens: Lens): Shot {
   const { normal, centre, size } = sight;
   if (!normal || size.d > 0) {
@@ -128,10 +127,7 @@ export function talkShot(you: Point, other: Point, seated = false): Shot {
   return { position, target: { x: other.x, y: seated ? TALK.seated : TALK.lookAt, z: other.z } };
 }
 
-/**
- * A piece seen from `angle` and a little above, with a wider lens where the camera can't stand far enough back. For a
- * piece that `turns` in the middle of a room, the camera is as far away on every side, so it never jumps.
- */
+/** A piece seen from `angle` and a little above. One that `turns` mid-room is as far away on every side, so nothing jumps. */
 function aroundShot({ centre, size, normal }: Sight, lens: Lens, angle: number, turns: boolean): Shot {
   const across = Math.max(size.w, size.d);
   const roomy = fit(across, size.h, lens);

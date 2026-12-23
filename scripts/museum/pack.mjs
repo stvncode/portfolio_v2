@@ -37,9 +37,8 @@ const LINEAR = ["--assign-tf", "linear", "--assign-primaries", "none"];
 const AVATAR = { head: 1024, clothes: 1024, hair: 1024, normal: 512, rough: 256 };
 const AVATAR_PHONE = { head: 512, clothes: 512, hair: 512, normal: 256, rough: 128 };
 /**
- * How `ktx` encodes each kind of avatar map. Colour and roughness as ETC1S, which downloads small; clothes stand its
- * loss best. Normals as UASTC, since ETC1S leaves blotches in the shading. Its RDO runs on one thread, so the output
- * is the same from run to run.
+ * Colour and roughness as ETC1S, which downloads small; clothes stand its loss best. Normals as UASTC, since ETC1S
+ * leaves blotches in the shading; `--uastc-rdo-m` keeps its RDO on one thread, so every run gives the same file.
  */
 const KTX_ARGS = {
   head: ["--assign-tf", "srgb", ...etc1s(224)],
@@ -231,9 +230,8 @@ async function packClips() {
 }
 
 /**
- * Keeps only what carries over between Rocketbox avatars: bone rotations and the Bip01 root's translation.
- * Other translation and scale tracks would force the clip skeleton's proportions onto every avatar. Bones that never
- * leave their rest pose, mostly in the face, have no track either: the mixer holds them there.
+ * Keeps only the Bip01 root's translation and the rotations of bones that leave their rest pose: the mixer holds the
+ * others in it. Other translation and scale tracks would force the clip skeleton's proportions onto every avatar.
  */
 function keepSharedTracks(animation) {
   for (const channel of animation.listChannels()) {

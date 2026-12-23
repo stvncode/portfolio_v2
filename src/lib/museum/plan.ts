@@ -373,9 +373,8 @@ export const FINISHES: Record<RoomId, Finish> = {
 export const PICTURE_LIGHT = { above: 0.15, out: 0.45, wattsPerM2: 0.8, color: [1, 0.84, 0.66] as Rgb };
 
 /**
- * The spot near the ceiling that lights each framed print evenly, `angle` degrees from straight down. Its beam is cut to
- * the frame, and the share `spill` of it runs out softly over `fade` metres of wall around it. `light` is what it adds,
- * in the lightmaps' unit.
+ * The spot near the ceiling that lights each framed print evenly, `angle` degrees from straight down. The share `spill`
+ * of its beam runs out over `fade` metres of wall around the frame. `light` is what it adds, in the lightmaps' unit.
  */
 export const WASH = { below: 0.8, angle: 30, spill: 0.25, fade: 1.2, light: 0.95, color: [1, 0.9, 0.78] as Rgb };
 
@@ -556,7 +555,7 @@ for (const exhibit of EXHIBITS) {
   if (!SLOTS[exhibit.id]) throw new Error(`Museum exhibit "${exhibit.id}" has no slot in the floor plan`);
 }
 
-/** A room's walls: the hall's have a gap at every archway, and a wing has none on its door side. */
+/** A room's walls: the hall's have a gap at every archway, and the other rooms have none on their door side. */
 export function wallsOf(room: Room): Solid[] {
   return room.id === "hall" ? wallRects(room, ARCH_GAPS) : wallRects(room, [], WING_SIDES);
 }

@@ -83,7 +83,7 @@ const GUIDE_FAR = 1.6;
 const GUIDE_ASIDE = 0.4;
 /** Closer than this in front of another piece, the guide would be in its way. */
 const IN_THE_WAY = 2;
-/** You stand at least this far from the front of a piece, and from the guide. */
+/** How far you may stand from the front of a piece, and at least how far from the guide, in metres. */
 const YOU_NEAR = 2;
 const YOU_FAR = 3.8;
 const TALKING_DISTANCE = 1.5;
@@ -212,10 +212,7 @@ function stopAt(sight: Sight, title: string, says: string[]): Stop {
   return { room: sight.room, title, sight, says, ...placesAt(sight, others) };
 }
 
-/**
- * Where to stand at a piece: of all free spots beside it for the guide and before its middle for you, the pair close
- * together with the smallest turn of your head from the guide to the piece's far edge. The guide keeps out of the way of `others`.
- */
+/** Free spots for the guide and you, close together and with the least turn of your head from the guide to the far edge. */
 function placesAt(sight: Sight, others: Sight[]): Places {
   const front = frontOf(sight);
   const neighbours = others.filter((other) => other.room === sight.room).map(frontOf);

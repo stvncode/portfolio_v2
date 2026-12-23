@@ -6,7 +6,6 @@ import { BUTTON, KeyCap, MAIN_BUTTON, NO_TOUCH, TOUCH_ONLY } from "./kit";
 
 interface WelcomeCardProps {
   onLookAround: () => void;
-  /** Sets off with the guide. */
   onTour: () => void;
 }
 
