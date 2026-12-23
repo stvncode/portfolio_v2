@@ -29,6 +29,12 @@ const lines = [
   `- Avatars: ${rocketbox.avatars.map((avatar) => avatar.id).join(", ")}`,
   `- Clips: ${Array.from(new Set(rocketbox.clips.map((clip) => clip.file))).join(", ")}`,
   "",
+  "## Code",
+  "",
+  ...ASSETS.code.map(
+    (code) => `- [${code.name}](${code.page}), by ${credits(code.authors)}, under the [${licenses[code.license].name}](${code.licenseFile}). ${code.use}.`,
+  ),
+  "",
   "## Licences",
   "",
   `CC0-licensed assets are dedicated to the public domain under [${licenses["CC0-1.0"].name}](${licenses["CC0-1.0"].url}). They need no attribution; the credits above are a courtesy.`,

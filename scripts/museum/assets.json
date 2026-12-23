@@ -1,6 +1,10 @@
 {
   "$comment": "Every third-party asset the museum uses. fetch-assets.mjs downloads the ones for the bake into .museum-cache/ and sounds.mjs the recordings; THIRD-PARTY.md is generated from this file. `res` is the downloaded resolution, `pack` the size pack.mjs ships (phones get 1024 at most).",
   "licenses": {
+    "Apache-2.0": {
+      "name": "Apache License 2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0"
+    },
     "CC0-1.0": {
       "name": "CC0 1.0 Universal (public domain)",
       "url": "https://creativecommons.org/publicdomain/zero/1.0/"
@@ -215,6 +219,18 @@
       "page": "https://archive.org/details/OpenGoldbergVariations",
       "file": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20%28Piano%29%20-%2001%20Aria.mp3",
       "use": "Music at the stereo pair"
+    }
+  ],
+  "code": [
+    {
+      "name": "Basis Universal transcoder",
+      "license": "Apache-2.0",
+      "authors": {
+        "Binomial LLC": "All"
+      },
+      "page": "https://github.com/BinomialLLC/basis_universal",
+      "licenseFile": "basis/LICENSE",
+      "use": "Unpacks the people's textures in the browser"
     }
   ],
   "rocketbox": {
