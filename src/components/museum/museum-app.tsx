@@ -2,38 +2,22 @@
 
 import { useProgress } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { AgXToneMapping } from "three";
-import type { ClickMark, PlayerState, WalkTarget } from "@/components/town/town-context";
-import { useTownKeys } from "@/components/town/use-town-keys";
-import { BOUNDS, CLOSED_WINGS, OBSTACLES, PLAYER_RADIUS, ROOMS, SPAWN, VIEWS } from "@/lib/museum/plan";
+import type { Interest } from "@/lib/museum/interest";
+import { VIEWS } from "@/lib/museum/plan";
 import { initialTier, TIERS } from "@/lib/museum/quality";
-import { type RoomId, roomAt, toWorld } from "@/lib/museum/space";
-import { buildWalkGrid, findPath, type Point, type WalkGrid } from "@/lib/town/pathfinding";
 import { Hud } from "./hud";
-import { MuseumContext, type MuseumControls } from "./museum-context";
-import { VISITOR_FOOTPRINTS } from "./people/visitors";
+import { type Focus, MuseumContext, type MuseumControls } from "./museum-context";
 import { Scene } from "./scene/scene";
+import { Panel } from "./ui/panel";
+import { useMuseumKeys } from "./use-museum-keys";
+import { useVisit } from "./use-visit";
 
-/** Path grid resolution, in metres. */
-const GRID_CELL = 0.5;
-/** A little extra room so paths don't scrape walls. */
-const GRID_CLEARANCE = 0.1;
-/** A tap inside a closed wing walks you this far short of its doors. */
-const DOOR_STANDOFF = 1.2;
 const NEAR = 0.1;
 const FAR = 140;
-const NO_KEY_ACTIONS = { onEscape() {}, onEnter() {}, onMove() {} };
 
 export default function MuseumApp() {
-  const player = useRef<PlayerState>({ x: SPAWN.x, z: SPAWN.z, heading: SPAWN.heading, vx: 0, vz: 0 });
-  const target = useRef<WalkTarget | null>(null);
-  const keys = useRef(new Set<string>());
-  const clickMark = useRef<ClickMark | null>(null);
-  const yaw = useRef(SPAWN.heading);
-  const roomNow = useRef<RoomId>("hall");
-  const grid = useRef<WalkGrid | null>(null);
-
   const [startTier] = useState(initialTier);
   const [tier, setTier] = useState(startTier);
   const [ready, setReady] = useState(false);
@@ -41,21 +25,33 @@ export default function MuseumApp() {
   // `?view=<id>` shows one of the plan's reference views, to set beside the bake's render of it.
   const [view] = useState(() => VIEWS.find((candidate) => candidate.id === new URLSearchParams(window.location.search).get("view")));
 
-  const walkTo = useCallback((x: number, z: number) => {
-    grid.current ??= buildWalkGrid(BOUNDS, [...OBSTACLES, ...VISITOR_FOOTPRINTS], PLAYER_RADIUS + GRID_CLEARANCE, GRID_CELL);
-    const path = findPath(grid.current, player.current, reachable(x, z));
-    const end = path[path.length - 1];
-    if (!end) return;
-    target.current = { path, placeId: null };
-    clickMark.current = { x: end.x, z: end.z, at: performance.now() };
-  }, []);
+  const [entered, setEntered] = useState(false);
+  const [part, setPart] = useState<number | null>(null);
+  const handleOpen = useCallback((_interest: Interest) => setPart(null), []);
+  const visit = useVisit(handleOpen);
+  const { open, nearby, close, use, sound } = visit;
 
-  useTownKeys(keys, NO_KEY_ACTIONS);
+  const focus = useMemo<Focus | null>(() => {
+    if (!entered) return { kind: "welcome" };
+    if (!open) return null;
+    return open.kind === "person" ? { kind: "talk", id: open.id } : { kind: "look", at: open, part };
+  }, [entered, open, part]);
+  const controls = useMemo<MuseumControls>(() => ({ ...visit, focus }), [visit, focus]);
 
-  const controls = useMemo<MuseumControls>(
-    () => ({ player, target, keys, clickMark, yaw, roomNow, walkTo }),
-    [walkTo],
-  );
+  function enter() {
+    setEntered(true);
+    sound.start();
+  }
+
+  useMuseumKeys(visit.keys, {
+    onUse() {
+      if (!entered) return;
+      if (open) close();
+      else if (nearby) use(nearby);
+    },
+    onEscape: close,
+    onWalk: close,
+  });
 
   return (
     <MuseumContext.Provider value={controls}>
@@ -80,6 +76,22 @@ export default function MuseumApp() {
           </MuseumContext.Provider>
         </Canvas>
         {ready && !view && <Hud />}
+        {ready && !view && !entered && (
+          <button type="button" onClick={enter} className="absolute inset-x-0 bottom-20 z-30 mx-auto w-40 rounded-full bg-black p-3 text-white">
+            Look around
+          </button>
+        )}
+        {entered && !open && nearby && (
+          <button type="button" onClick={() => use(nearby)} className="absolute inset-x-0 bottom-20 z-30 mx-auto w-80 rounded-full bg-black p-3 text-white">
+            E · {nearby.kind} {nearby.id}
+          </button>
+        )}
+        {open && (
+          <Panel label={open.id} onClose={close}>
+            {open.kind} {open.id}
+            <button type="button" onClick={() => setPart((part ?? -1) + 1)}>part</button>
+          </Panel>
+        )}
         <Cover ready={ready} />
       </div>
     </MuseumContext.Provider>
@@ -102,11 +114,4 @@ function Cover({ ready }: { ready: boolean }) {
       </div>
     </div>
   );
-}
-
-/** Where a walk to (x, z) ends: in front of the doors when (x, z) is inside a closed wing. */
-function reachable(x: number, z: number): Point {
-  const room = roomAt(ROOMS, x, z, "hall");
-  if (room === "hall" || !CLOSED_WINGS.includes(room)) return { x, z };
-  return toWorld(ROOMS[room], -DOOR_STANDOFF, 0);
 }

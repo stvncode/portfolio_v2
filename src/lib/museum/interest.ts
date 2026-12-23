@@ -21,8 +21,10 @@ export interface Sight {
   centre: Vec3Like;
   /** Across its front, up, and front to back. */
   size: { w: number; h: number; d: number };
-  /** The way its front faces; null for what you can walk around. */
+  /** Out from the wall it is on or against; null for what you can walk around. */
   normal: Point | null;
+  /** The heading its front faces. */
+  front: number;
   /** The floor it takes up, or for wall art its stretch of wall. */
   rect: Rect;
   spots: ViewSpot[];
@@ -38,6 +40,8 @@ export interface Presence {
   room: RoomId;
   /** The exhibit they are looking at, if any. */
   at: string | null;
+  /** On a bench: they can't turn to you, so you talk to them from the front. */
+  seated: boolean;
 }
 
 /** How near you must be to use something, in metres from its edge. */
@@ -45,6 +49,8 @@ const REACH = 2.6;
 /** Wide art is looked at from further away: this much more reach per metre of width. */
 const REACH_PER_WIDTH = 0.15;
 const REACH_PERSON = 2.4;
+/** How far apart you stand to talk. */
+const TALKING_DISTANCE = 1.45;
 /** Once offered, something stays on offer this much further out, so the prompt doesn't flicker. */
 const KEEP = 0.4;
 /** Half the angle you can use things in, from where the camera looks. */
@@ -71,8 +77,8 @@ export function sameInterest(a: Interest | null, b: Interest | null): boolean {
 }
 
 /** The sight an interest stands for; undefined for people. */
-export function findSight(interest: Interest | null): Sight | undefined {
-  return SIGHTS.find((sight) => sameInterest(sight.interest, interest));
+export function findSight(interest: Interest | null | undefined): Sight | undefined {
+  return SIGHTS.find((sight) => sight.interest.kind === interest?.kind && sight.interest.id === interest.id);
 }
 
 /** Whether you can use the sight from floor point `at`, `extra` metres of reach included. */
@@ -82,9 +88,15 @@ export function reachesSight(at: Point, sight: Sight, extra = 0): boolean {
   return distanceTo(sight.rect, at) <= REACH + (sight.normal ? sight.size.w * REACH_PER_WIDTH : 0) + extra;
 }
 
-/** Whether you can talk to someone from floor point `at`, `extra` metres of reach included. */
+/** Whether you are near enough to someone to talk, `extra` metres of reach included. */
 export function reachesPerson(at: Point, person: Presence, extra = 0): boolean {
   return Math.hypot(person.x - at.x, person.z - at.z) <= REACH_PERSON + extra;
+}
+
+/** Where to stand to talk to someone: on your side of them, or in front of them when they sit. */
+export function talkingSpot(you: Point, person: Presence): Point {
+  const way = person.seated ? person.heading : Math.atan2(you.x - person.x, you.z - person.z);
+  return { x: person.x + Math.sin(way) * TALKING_DISTANCE, z: person.z + Math.cos(way) * TALKING_DISTANCE };
 }
 
 /**
@@ -119,7 +131,7 @@ function exhibitSight(id: string): Sight {
   const slot = SLOTS[id];
   const room = ROOMS[slot.room];
   const pose = slotPose(room, slot);
-  const base = { interest: { kind: "exhibit", id } as const, room: slot.room, spots: viewingSpots(room, slot) };
+  const base = { interest: { kind: "exhibit", id } as const, room: slot.room, front: pose.rotationY, spots: viewingSpots(room, slot) };
   if (!PIECES.includes(id)) {
     const [w, h] = slot.size;
     return { ...base, centre: { x: pose.x, y: pose.y, z: pose.z }, size: { w, h, d: 0 }, normal: pose.normal, rect: alongWall(pose, w) };

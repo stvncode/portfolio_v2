@@ -3,10 +3,15 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { CAMERA_WALLS, type View } from "@/lib/museum/plan";
+import { findExhibit } from "@/data/museum";
+import { layoutFrame } from "@/lib/museum/frame-layout";
+import { findSight, type Sight } from "@/lib/museum/interest";
+import { CAMERA_WALLS, SLOTS, type View } from "@/lib/museum/plan";
+import { closeUp, type Detail, type Lens, type Shot, talkShot, tourShot } from "@/lib/museum/shots";
 import { rayBoxes } from "@/lib/museum/space";
 import { angleDelta } from "@/lib/town/movement";
-import { TAP_SLOP, useMuseum } from "../museum-context";
+import { type Focus, type MuseumControls, TAP_SLOP, useMuseum } from "../museum-context";
+import { panelCover } from "../ui/panel";
 
 /** A normal lens, for a photographic look. */
 const FOV = 45;
@@ -39,8 +44,22 @@ const RECENTRE_AFTER_MS = 1500;
 /** Radians per second. */
 const RECENTRE_SPEED = 0.8;
 const MAX_FRAME = 0.1;
+/** Seconds the camera takes to glide from one thing to the next, and longer by this much per metre, up to a limit. */
+const GLIDE = { base: 0.7, perMetre: 0.09, longest: 1.8 };
+/**
+ * Radians per second a 3D piece turns under your eyes, how far off its front it is first seen, and how far you can
+ * turn one that stands against a wall.
+ */
+const ORBIT_SPEED = 0.06;
+const ORBIT_START = 0.5;
+const ORBIT_LIMIT = 0.9;
+/** The first look into the hall, from over the main doors. */
+const WELCOME: Shot = { position: { x: 4.2, y: 3.1, z: 5 }, target: { x: -1.2, y: 2.7, z: -9 } };
+/** The share of the screen the card at the bottom covers on a tour. */
+const TOUR_CARD = 0.28;
 
-// Scratch vectors, so the per-frame work allocates nothing.
+// Scratch objects, so the per-frame work allocates nothing.
+const pose = new THREE.PerspectiveCamera();
 const head = new THREE.Vector3();
 const aside = new THREE.Vector3();
 const goal = new THREE.Vector3();
@@ -49,6 +68,7 @@ const back = new THREE.Vector3();
 /**
  * Third-person camera over your shoulder. Drag to look around, use the wheel to
  * come closer or step back; it pulls in rather than look through a wall.
+ * It glides over to what the museum's focus is on, and back behind you after. There, dragging turns a 3D piece.
  * With a `view`, it holds that fixed camera instead, to compare with the bake's reference render.
  */
 export function CameraRig({ view }: { view?: View }) {
@@ -63,7 +83,10 @@ export function CameraRig({ view }: { view?: View }) {
   const placed = useRef(false);
   const dragging = useRef(false);
   const lastDrag = useRef(-Infinity);
-  const [recentres] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [calm] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const glide = useRef({ focus: null as Focus | null, from: new THREE.PerspectiveCamera(), time: 0, length: 0 });
+  // The heading a 3D piece is seen from, from its middle.
+  const orbit = useRef(0);
 
   useLayoutEffect(() => {
     const perspective = camera as THREE.PerspectiveCamera;
@@ -92,8 +115,10 @@ export function CameraRig({ view }: { view?: View }) {
       if (event.pointerId !== pointer) return;
       if (!dragging.current && Math.hypot(event.clientX - startX, event.clientY - startY) <= TAP_SLOP) return;
       dragging.current = true;
-      yaw.current -= (event.clientX - lastX) * (touch ? TOUCH_YAW_PER_PIXEL : YAW_PER_PIXEL);
-      pitch.current = THREE.MathUtils.clamp(pitch.current + (event.clientY - lastY) * PITCH_PER_PIXEL, MIN_PITCH, MAX_PITCH);
+      const turn = (event.clientX - lastX) * (touch ? TOUCH_YAW_PER_PIXEL : YAW_PER_PIXEL);
+      if (glide.current.focus) orbit.current -= turn;
+      else yaw.current -= turn;
+      if (!glide.current.focus) pitch.current = THREE.MathUtils.clamp(pitch.current + (event.clientY - lastY) * PITCH_PER_PIXEL, MIN_PITCH, MAX_PITCH);
       lastX = event.clientX;
       lastY = event.clientY;
       lastDrag.current = performance.now();
@@ -139,7 +164,7 @@ export function CameraRig({ view }: { view?: View }) {
 
     // Only on tapped walks: keyboard walks already go where the camera looks.
     const idle = !dragging.current && performance.now() - lastDrag.current > RECENTRE_AFTER_MS;
-    if (recentres && museum.target.current && idle) {
+    if (!calm && museum.walk.current && idle) {
       const turn = RECENTRE_SPEED * delta;
       yaw.current += THREE.MathUtils.clamp(angleDelta(yaw.current, player.heading), -turn, turn);
     }
@@ -151,12 +176,9 @@ export function CameraRig({ view }: { view?: View }) {
     aside.set(-forwardZ, 0, forwardX);
     const shoulder = Math.min(SHOULDER, rayBoxes(head, aside, CAMERA_WALLS, SHOULDER + CLEARANCE) - CLEARANCE);
     goal.copy(head).addScaledVector(aside, shoulder);
-    if (placed.current) {
-      pivot.current.lerp(goal, 1 - Math.exp(-FOLLOW * delta));
-    } else {
-      pivot.current.copy(goal);
-      placed.current = true;
-    }
+    const first = !placed.current;
+    placed.current = true;
+    pivot.current.lerp(goal, first ? 1 : 1 - Math.exp(-FOLLOW * delta));
 
     const level = Math.cos(pitch.current);
     back.set(-forwardX * level, Math.sin(pitch.current), -forwardZ * level);
@@ -167,9 +189,80 @@ export function CameraRig({ view }: { view?: View }) {
     reach.current =
       allowed < reach.current ? allowed : reach.current + (allowed - reach.current) * (1 - Math.exp(-EASE_OUT * delta));
 
-    camera.position.copy(pivot.current).addScaledVector(back, reach.current);
-    camera.lookAt(pivot.current);
+    pose.position.copy(pivot.current).addScaledVector(back, reach.current);
+    pose.lookAt(pivot.current);
+
+    const { focus } = museum;
+    const state = glide.current;
+    if (focus !== state.focus) {
+      if (focus?.kind === "look") orbit.current = startAngle(museum, focus);
+      state.focus = focus;
+      state.from.position.copy(camera.position);
+      state.from.quaternion.copy(camera.quaternion);
+      state.time = 0;
+      state.length = calm || first ? 0 : Infinity;
+    }
+    museum.sightline.current = null;
+    if (focus) {
+      if (focus.kind === "look" && !calm && !dragging.current) orbit.current += ORBIT_SPEED * delta;
+      const lens = { fov: (camera as THREE.PerspectiveCamera).fov, aspect: size.width / size.height };
+      const shot = shotOf(museum, focus, orbit, lens, size);
+      pose.position.copy(shot.position);
+      pose.lookAt(shot.target.x, shot.target.y, shot.target.z);
+      if (focus.kind !== "welcome") museum.sightline.current = { from: shot.position, to: shot.target };
+    }
+    if (state.length === Infinity) {
+      state.length = Math.min(GLIDE.longest, GLIDE.base + GLIDE.perMetre * camera.position.distanceTo(pose.position));
+    }
+    state.time += delta;
+    const share = state.time < state.length ? THREE.MathUtils.smootherstep(state.time / state.length, 0, 1) : 1;
+    camera.position.lerpVectors(state.from.position, pose.position, share);
+    camera.quaternion.slerpQuaternions(state.from.quaternion, pose.quaternion, share);
   });
 
   return null;
+}
+
+/** The camera for what the focus is on. */
+function shotOf(
+  { player, people }: MuseumControls,
+  focus: Focus,
+  orbit: { current: number },
+  lens: Omit<Lens, "covered">,
+  { width, height }: { width: number; height: number },
+): Shot {
+  switch (focus.kind) {
+    case "welcome":
+      return WELCOME;
+    case "talk": {
+      const other = people.current.get(focus.id)!;
+      return talkShot(player.current, other, other.seated);
+    }
+    case "tour": {
+      const { at, guide, you } = focus.stop;
+      return tourShot(findSight(at)!, guide, you, { ...lens, covered: { right: 0, bottom: TOUR_CARD } });
+    }
+    case "look": {
+      const sight = findSight(focus.at)!;
+      if (sight.normal) orbit.current = nearFront(sight, orbit.current, ORBIT_LIMIT);
+      return closeUp(sight, { ...lens, covered: panelCover(width, height) }, orbit.current, detailOf(focus));
+    }
+  }
+}
+
+/** The heading a piece is first seen from: its front, a little from the side you stand on. */
+function startAngle({ player }: MuseumControls, { at }: Extract<Focus, { kind: "look" }>): number {
+  const sight = findSight(at)!;
+  return nearFront(sight, Math.atan2(player.current.x - sight.centre.x, player.current.z - sight.centre.z), ORBIT_START);
+}
+
+/** `angle` brought within `limit` radians of the piece's front. */
+function nearFront({ front }: Sight, angle: number, limit: number): number {
+  return front + THREE.MathUtils.clamp(angleDelta(front, angle), -limit, limit);
+}
+
+/** The screenshot of an exhibit the camera is on, or undefined for the whole frame. */
+function detailOf({ at, part }: Extract<Focus, { kind: "look" }>): Detail | undefined {
+  if (at.kind !== "exhibit" || part === null) return undefined;
+  return layoutFrame(findExhibit(at.id)!.artwork, SLOTS[at.id].size).parts[part];
 }

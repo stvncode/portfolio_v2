@@ -3,14 +3,17 @@
 import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import type { FigureMotion } from "@/components/town/kit/figure";
-import type { WalkTarget } from "@/components/town/town-context";
+import { BODY_RADIUS } from "@/lib/museum/crowd";
+import { findSight, type Interest, sameInterest, withinReach } from "@/lib/museum/interest";
 import { BOUNDS, OBSTACLES, PLAYER_RADIUS, ROOMS } from "@/lib/museum/plan";
 import { moveDirection, roomAt } from "@/lib/museum/space";
+import { type Body, push, steer } from "@/lib/museum/steer";
 import { followPath, type Move, stepWalker } from "@/lib/museum/walker";
+import { angleDelta, slide } from "@/lib/town/movement";
 import type { Point } from "@/lib/town/pathfinding";
-import { useMuseum } from "../museum-context";
-import { BlobShadow, usePerson } from "../people/person";
-import { VISITOR_FOOTPRINTS } from "../people/visitors";
+import { type MuseumControls, useMuseum, type Walk } from "../museum-context";
+import { inTheWay } from "../people/in-the-way";
+import { BlobShadow, footDown, usePerson } from "../people/person";
 import { MANIFEST } from "../render/manifest";
 
 const AVATAR = "Male_Adult_07";
@@ -33,7 +36,16 @@ const HEAD_HEIGHT = 1.45;
 /** With the camera this close to your head, you would only see the inside of it. */
 const HIDE_WITHIN = 1;
 const STILL: Move = { x: 0, z: 0, step: 0 };
-const SOLIDS = [...OBSTACLES, ...VISITOR_FOOTPRINTS];
+/** How quickly you turn to what you use, and fade out of the camera's way. */
+const TURN_RATE = 6;
+const FADE_RATE = 8;
+/** How often what is within reach is looked up, in seconds. */
+const REACH_EVERY = 0.1;
+/** A walk that doesn't get this far, in metres, in this many seconds ends where you are: someone stands in the way. */
+const GETTING_ON = 0.4;
+const GIVE_UP = 1.2;
+/** How loud your footsteps are. */
+const FOOTSTEPS: Record<string, number> = { walk_fast: 0.6, jog: 1 };
 
 const KEY_FORWARD = ["arrowup", "w", "z"];
 const KEY_BACK = ["arrowdown", "s"];
@@ -49,49 +61,85 @@ interface PlayerProps {
 
 /**
  * You: walk with the arrow keys, WASD or ZQSD relative to the camera, or tap the floor. Shift, or a tap far away,
- * breaks into a light jog.
+ * breaks into a light jog. You stand still while you look at something up close or talk, and never walk through people.
  */
 export function Player({ small, softHair }: PlayerProps) {
   const museum = useMuseum();
   const person = usePerson(AVATAR, { sets: ["core"], small, softHair });
   const motion = useRef<FigureMotion>({ phase: 0, speed: 0 });
   const speed = useRef(0);
-  // The tapped walk being followed, and whether it is long enough to jog.
-  const tapped = useRef<{ target: WalkTarget | null; jog: boolean }>({ target: null, jog: false });
+  // The walk being followed, whether it is long enough to jog, and where you were when it last got on.
+  const followed = useRef({ walk: null as Walk | null, jog: false, from: { x: 0, z: 0 }, for: 0 });
+  const sinceReach = useRef(0);
+  const offered = useRef<Interest | null>(null);
+  const foot = useRef(0);
 
   useFrame(({ camera }, rawDelta) => {
     const delta = Math.min(rawDelta, MAX_FRAME);
     const player = museum.player.current;
     const keys = museum.keys.current;
-    const forward = held(keys, KEY_FORWARD) - held(keys, KEY_BACK);
-    const right = held(keys, KEY_RIGHT) - held(keys, KEY_LEFT);
-    if (forward || right) museum.target.current = null;
-    const target = museum.target.current;
-    if (target !== tapped.current.target) tapped.current = { target, jog: target !== null && pathLength(player, target.path) > JOG_FROM };
+    const frozen = museum.focus !== null;
+    const forward = frozen ? 0 : held(keys, KEY_FORWARD) - held(keys, KEY_BACK);
+    const right = frozen ? 0 : held(keys, KEY_RIGHT) - held(keys, KEY_LEFT);
+    if (forward || right) museum.go(null);
+    const going = museum.walk.current;
+    const follow = followed.current;
+    if (going !== follow.walk) {
+      Object.assign(follow, { walk: going, jog: going !== null && pathLength(player, going.path) > JOG_FROM, from: { x: player.x, z: player.z }, for: 0 });
+    }
 
-    const jog = held(keys, KEY_JOG) === 1 || (tapped.current.jog && target !== null && pathLength(player, target.path) > JOG_UNTIL);
-    const moving = Boolean(forward || right || target);
+    const jog = held(keys, KEY_JOG) === 1 || (follow.jog && going !== null && pathLength(player, going.path) > JOG_UNTIL);
+    const moving = Boolean(forward || right || going);
     const pace = moving ? (jog ? JOG_SPEED : WALK_SPEED) : 0;
     speed.current = pace === 0 ? 0 : approach(speed.current, pace, ACCELERATION * delta);
     const maxStep = speed.current * delta;
 
+    const you = { x: player.x, z: player.z, radius: BODY_RADIUS };
+    const others = bodies(museum);
     let move = STILL;
     if (forward || right) move = { ...moveDirection(museum.yaw.current, forward, right), step: maxStep };
-    else if (target) move = followPath(player, target.path, maxStep);
+    else if (going) move = steer(you, followPath(player, going.path, maxStep), others);
 
     const { x, z } = player;
-    const walk = stepWalker(player, motion.current, move, PLAYER_RADIUS, SOLIDS, BOUNDS, delta);
-    if (target && (target.path.length === 0 || walk.blocked)) museum.target.current = null;
+    const step = stepWalker(player, motion.current, move, PLAYER_RADIUS, OBSTACLES, BOUNDS, delta);
+    const aside = push({ ...you, x: player.x, z: player.z }, others);
+    Object.assign(player, slide(player.x, player.z, aside.x, aside.z, PLAYER_RADIUS, OBSTACLES, BOUNDS));
+    if (going) {
+      follow.for += delta;
+      if (Math.hypot(player.x - follow.from.x, player.z - follow.from.z) > GETTING_ON) Object.assign(follow, { from: { x: player.x, z: player.z }, for: 0 });
+      if (going.path.length === 0 || step.blocked || follow.for > GIVE_UP) {
+        museum.walk.current = null;
+        going.then?.();
+      }
+    }
     player.vx = (player.x - x) / delta;
     player.vz = (player.z - z) / delta;
     museum.roomNow.current = roomAt(ROOMS, player.x, player.z, museum.roomNow.current);
-    animate(person, walk.travelled / delta);
+    const facing = facingOf(museum);
+    if (facing !== null) player.heading += angleDelta(player.heading, facing) * Math.min(1, TURN_RATE * delta);
+    const gait = animate(person, step.travelled / delta);
+    if (gait) {
+      const down = footDown(gait);
+      if (down !== foot.current) museum.sound.footstep(player, FOOTSTEPS[gait.getClip().name]);
+      foot.current = down;
+    }
 
     const { root } = person;
     root.position.set(player.x, 0, player.z);
     root.rotation.y = player.heading;
     const { position } = camera;
-    root.visible = Math.hypot(position.x - player.x, position.y - HEAD_HEIGHT, position.z - player.z) >= HIDE_WITHIN;
+    const inside = Math.hypot(position.x - player.x, position.y - HEAD_HEIGHT, position.z - player.z) < HIDE_WITHIN;
+    const shown = museum.focus?.kind !== "talk" && inTheWay(museum.sightline.current, player) ? 0 : 1;
+    person.fade.value = inside ? 0 : approach(person.fade.value, shown, FADE_RATE * delta);
+    root.visible = person.fade.value > 0;
+
+    sinceReach.current += delta;
+    if (sinceReach.current < REACH_EVERY) return;
+    sinceReach.current = 0;
+    const nearby = frozen ? null : withinReach(player, museum.yaw.current, museum.roomNow.current, museum.people.current.values(), offered.current);
+    if (nearby === offered.current || sameInterest(nearby, offered.current)) return;
+    offered.current = nearby;
+    museum.onNearby(nearby);
   });
 
   return (
@@ -101,15 +149,27 @@ export function Player({ small, softHair }: PlayerProps) {
   );
 }
 
-/** Plays the clip that fits how fast you actually covered ground, sped up or slowed to match it. */
+/** Plays the clip that fits how fast you actually covered ground, sped up or slowed to match it. Returns the gait, if you walk. */
 function animate(person: ReturnType<typeof usePerson>, pace: number) {
   if (pace < STANDING) {
     person.play("idle");
-    return;
+    return null;
   }
   const gait = pace > (WALK_SPEED + JOG_SPEED) / 2 ? GAITS.jog : GAITS.walk;
   const action = person.play(gait, { sync: true });
   action.timeScale = Math.min(TIME_SCALE[1], Math.max(TIME_SCALE[0], pace / CLIPS[gait].speedMps!));
+  return action;
+}
+
+/** The heading toward what the museum's focus is on, or null when there is nothing to turn to. */
+function facingOf({ focus, people, player }: MuseumControls): number | null {
+  const at = focus?.kind === "talk" ? people.current.get(focus.id) : findSight(focus?.kind === "look" ? focus.at : focus?.kind === "tour" ? focus.stop.at : null)?.centre;
+  return at ? Math.atan2(at.x - player.current.x, at.z - player.current.z) : null;
+}
+
+/** Everyone else, as circles to keep clear of. */
+function bodies({ people }: MuseumControls): Body[] {
+  return Array.from(people.current.values(), ({ x, z }) => ({ x, z, radius: BODY_RADIUS }));
 }
 
 /** Metres from `from` along every waypoint of `path`. */

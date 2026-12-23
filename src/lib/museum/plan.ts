@@ -362,7 +362,7 @@ export const WALL_TEXT = { width: 4.4, height: 2.2, centre: 1.75 };
 export const LAMP_COLOR: Rgb = [1, 0.78, 0.56];
 const CHANDELIER_WATTS = 120;
 
-const BUST_PLINTH: Plinth = { room: "hall", x: 0, z: 0, w: 0.7, d: 0.7, height: 1.2 };
+export const BUST_PLINTH: Plinth = { room: "hall", x: 0, z: 0, w: 0.7, d: 0.7, height: 1.2 };
 /** Half the side of the rope square around the bust. */
 const BUST_ROPE = 1.3;
 

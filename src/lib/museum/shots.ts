@@ -34,8 +34,10 @@ const NEAREST = 0.8;
 const ELEVATION = 0.2;
 /** Its near side is closer than its middle: this share of its depth is added to the distance. */
 const DEPTH_SHARE = 0.3;
-/** The camera of a conversation: behind your shoulder, looking a little past it at the other's face. */
-const TALK = { back: 1.15, aside: 0.7, height: 1.6, lookAt: 1.28 };
+/** The camera of a conversation: behind your shoulder, looking past it at the other, with their face over the card. */
+const TALK = { back: 0.85, aside: 1.05, height: 1.6, lookAt: 1.3, seated: 0.8 };
+/** Room for the guide in the picture: this much wall past their middle, from the floor to over their head. */
+const GUIDE = { aside: 0.5, from: 0.5, to: 2 };
 
 /** What can stand between the camera and a wall: the walls and the centrepieces. */
 const BLOCKERS: Solid[] = [
@@ -47,20 +49,19 @@ const BLOCKERS: Solid[] = [
 
 /**
  * The camera for looking at a sight up close, centred in the part of the screen no panel covers. Flat art, or a
- * `detail` of it, is seen square on; a piece you can walk around is seen from `angle`, a heading from its middle.
+ * `detail` of it, is seen square on; a 3D piece is seen from `angle`, a heading from its middle.
  */
 export function closeUp(sight: Sight, lens: Lens, angle: number, detail?: Detail): Shot {
   const { normal, centre, size } = sight;
-  if (!normal) return aroundShot(centre, size, lens, angle);
+  if (!normal || size.d > 0) return aroundShot(sight, lens, angle);
   const right = { x: normal.z, z: -normal.x };
   const { x, y, w, h } = detail ?? { x: 0, y: 0, w: size.w, h: size.h };
   const middle = { x: centre.x + right.x * x, y: centre.y + y, z: centre.z + right.z * x };
-  const front = size.d / 2;
-  const wanted = fit(w, h, lens) + front;
-  const start = { x: middle.x + normal.x * (front + 0.01), y: middle.y, z: middle.z + normal.z * (front + 0.01) };
-  const clear = rayBoxes(start, { x: normal.x, y: 0, z: normal.z }, BLOCKERS, wanted + CLEARANCE) + front - CLEARANCE;
+  const wanted = fit(w, h, lens);
+  const start = { x: middle.x + normal.x * 0.01, y: middle.y, z: middle.z + normal.z * 0.01 };
+  const clear = rayBoxes(start, { x: normal.x, y: 0, z: normal.z }, BLOCKERS, wanted + CLEARANCE) - CLEARANCE;
   const distance = Math.max(NEAREST, Math.min(wanted, clear));
-  const { aside, down } = shift(distance - front, lens);
+  const { aside, down } = shift(distance, lens);
   const position = {
     x: middle.x + normal.x * distance + right.x * aside,
     y: middle.y - down,
@@ -69,8 +70,24 @@ export function closeUp(sight: Sight, lens: Lens, angle: number, detail?: Detail
   return { position, target: { x: position.x - normal.x, y: position.y, z: position.z - normal.z } };
 }
 
+/** The camera for a stop of the tour: the sight with the guide beside it, seen from the side you stand on. */
+export function tourShot(sight: Sight, guide: Point, you: Point, lens: Lens): Shot {
+  const { normal, centre, size } = sight;
+  if (!normal || size.d > 0) {
+    const across = 2 * (Math.hypot(guide.x - centre.x, guide.z - centre.z) + GUIDE.aside);
+    const both = { ...sight, size: { w: across, h: Math.max(size.h, GUIDE.to), d: 0 } };
+    return aroundShot(both, lens, Math.atan2(you.x - centre.x, you.z - centre.z));
+  }
+  const beside = (guide.x - centre.x) * normal.z - (guide.z - centre.z) * normal.x;
+  const left = Math.min(-size.w / 2, beside - GUIDE.aside);
+  const right = Math.max(size.w / 2, beside + GUIDE.aside);
+  const bottom = Math.min(centre.y - size.h / 2, GUIDE.from);
+  const top = Math.max(centre.y + size.h / 2, GUIDE.to);
+  return closeUp(sight, lens, 0, { x: (left + right) / 2, y: (bottom + top) / 2 - centre.y, w: right - left, h: top - bottom });
+}
+
 /** The camera for talking to someone: over your shoulder on the side with more room. */
-export function talkShot(you: Point, other: Point): Shot {
+export function talkShot(you: Point, other: Point, seated = false): Shot {
   const length = Math.hypot(other.x - you.x, other.z - you.z) || 1;
   const forward = { x: (other.x - you.x) / length, z: (other.z - you.z) / length };
   const right = { x: -forward.z, z: forward.x };
@@ -83,16 +100,17 @@ export function talkShot(you: Point, other: Point): Shot {
   };
   const [first, second] = [place(1), place(-1)];
   const { position } = second.clear > first.clear + 0.1 ? second : first;
-  return { position, target: { x: other.x, y: TALK.lookAt, z: other.z } };
+  return { position, target: { x: other.x, y: seated ? TALK.seated : TALK.lookAt, z: other.z } };
 }
 
 /** A piece seen from `angle` and a little above. */
-function aroundShot(centre: Vec3Like, size: Sight["size"], lens: Lens, angle: number): Shot {
+function aroundShot({ centre, size, normal }: Sight, lens: Lens, angle: number): Shot {
   const across = Math.max(size.w, size.d);
   const wanted = fit(across, size.h, lens) + across * DEPTH_SHARE;
   const direction = { x: Math.sin(angle), y: 0, z: Math.cos(angle) };
-  const clear = rayBoxes(centre, direction, CAMERA_WALLS, wanted + CLEARANCE) - CLEARANCE;
-  const distance = Math.max(across / 2 + CLEARANCE, Math.min(wanted, clear));
+  // A piece in the middle of the room is a blocker itself; for one against a wall, those in the middle are.
+  const clear = rayBoxes(centre, direction, normal ? BLOCKERS : CAMERA_WALLS, wanted + CLEARANCE) - CLEARANCE;
+  const distance = Math.max((normal ? size.d : across) / 2 + CLEARANCE, Math.min(wanted, clear));
   const { aside, down } = shift(distance, lens);
   const right = { x: Math.cos(angle), z: -Math.sin(angle) };
   const move = (x: number, y: number, z: number): Vec3Like => ({ x: x + right.x * aside, y: y - down, z: z + right.z * aside });

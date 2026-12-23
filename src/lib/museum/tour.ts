@@ -1,4 +1,5 @@
 import type { Release } from "@/data/museum";
+import type { Interest } from "./interest";
 import type { RoomId, ViewSpot } from "./space";
 
 /** The best pieces of every room, everything there is, or one room. */
@@ -14,6 +15,8 @@ export interface Stop {
   room: RoomId;
   /** The exhibit it is about; null for a room's introduction and the goodbye. */
   exhibit: string | null;
+  /** What the camera frames together with the guide; left out for introductions. */
+  at?: Interest;
   title: string;
   /** What the guide says there, one line at a time. */
   says: string[];

@@ -27,7 +27,7 @@ export function WalkMarker() {
       }
     }
     if (dot.current) {
-      dot.current.visible = Boolean(mark) && museum.target.current !== null;
+      dot.current.visible = Boolean(mark) && museum.walk.current !== null;
       if (mark) dot.current.position.set(mark.x, LIFT, mark.z);
     }
   });

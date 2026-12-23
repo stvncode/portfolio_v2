@@ -15,6 +15,8 @@ import { useWorld } from "../render/world";
 const HAIR_CUTOFF = 0.6;
 const FADE = 0.25;
 const BLOB_SIZE = 64;
+/** Where in every gait's cycle one foot lands. The other lands half a cycle later. */
+const TOUCHDOWN = 0.21;
 
 export type ClipSet = "core" | "life";
 
@@ -27,13 +29,35 @@ export interface PersonOptions {
   softHair: boolean;
 }
 
+export interface PlayOptions {
+  /** Seconds of cross-fade from the last clip. */
+  fade?: number;
+  /** Start at the same point of its cycle as the last clip. */
+  sync?: boolean;
+  /** Hold the last frame at the end instead of starting over. */
+  once?: boolean;
+}
+
 export interface Person {
-  /** Put it straight in the scene and move it in world coordinates. The avatar stands on its origin, facing +z. */
+  /**
+   * Put it straight in the scene and move it in world coordinates. The avatar stands on its origin, facing +z. While
+   * it isn't visible, it costs nothing.
+   */
   root: THREE.Group;
-  /** Cross-fades to a clip and returns its action. With `sync`, it starts at the same point of its cycle as the last. */
-  play(name: string, options?: { fade?: number; sync?: boolean }): THREE.AnimationAction;
+  /** How much of them shows, 0 to 1. */
+  fade: { value: number };
+  /** How many times the light where they stand falls on them. */
+  lift: { value: number };
+  /** Cross-fades to a clip and returns its action. */
+  play(name: string, options?: PlayOptions): THREE.AnimationAction;
   /** Puts `object` in the frame of the named bone, lit and shadowed like the person. Its materials become the person's. */
   hold(bone: string, object: THREE.Object3D): void;
+}
+
+/** What a person's materials share: the light where they stand, and how much of them shows. */
+interface Look {
+  sh: THREE.Vector3[];
+  fade: { value: number };
 }
 
 /**
@@ -64,17 +88,25 @@ export function usePerson(id: string, { sets, small, softHair }: PersonOptions):
   }, [lighting, person]);
 
   useFrame((_, delta) => {
+    if (!person.root.visible) return;
     const { x, z } = person.root.position;
     room.current = roomAt(ROOMS, x, z, room.current);
     const probes = lighting.rooms[room.current];
     if (probes) {
       person.light(probes.envMap);
       lighting.sample(room.current, x, z, person.sh);
+      for (const coefficient of person.sh) coefficient.multiplyScalar(person.lift.value);
     }
     person.mixer.update(delta);
   });
 
   return person;
+}
+
+/** Which foot carries someone at this point of a gait's cycle, 0 or 1. It changes as the other foot lands. */
+export function footDown(gait: THREE.AnimationAction): number {
+  const phase = gait.time / gait.getClip().duration;
+  return (phase + 1 - TOUCHDOWN) % 1 < 0.5 ? 0 : 1;
 }
 
 /** A soft round shadow on the floor under a person. */
@@ -92,19 +124,19 @@ export function BlobShadow({ radius = 0.45, opacity = 0.5 }: { radius?: number; 
 /** The avatar cloned with its own materials, hair set up, and a mixer with every clip ready. */
 function build(scene: THREE.Object3D, clips: THREE.AnimationClip[], softHair: boolean) {
   const root = clone(scene) as THREE.Group;
-  const sh = Array.from({ length: 9 }, () => new THREE.Vector3());
+  const look: Look = { sh: Array.from({ length: 9 }, () => new THREE.Vector3()), fade: { value: 1 } };
   const materials: THREE.MeshStandardMaterial[] = [];
   const hair: THREE.SkinnedMesh[] = [];
   root.traverse((object) => {
     if (!(object instanceof THREE.SkinnedMesh)) return;
     object.frustumCulled = false;
     object.castShadow = object.receiveShadow = true;
-    object.material = dress(object.material, sh);
+    object.material = dress(object.material, look);
     materials.push(object.material);
     if (object.material.transparent) hair.push(object);
   });
   for (const mesh of hair) {
-    const fringe = setUpHair(mesh, softHair, sh);
+    const fringe = setUpHair(mesh, softHair, look);
     if (fringe) materials.push(fringe);
   }
 
@@ -115,12 +147,15 @@ function build(scene: THREE.Object3D, clips: THREE.AnimationClip[], softHair: bo
 
   return {
     root,
-    sh,
+    ...look,
+    lift: { value: 1 },
     mixer,
-    play(name: string, { fade = FADE, sync = false } = {}) {
+    play(name: string, { fade = FADE, sync = false, once = false }: PlayOptions = {}) {
       const next = actions.get(name);
       if (!next) throw new Error(`Museum person has no clip "${name}"`);
       if (next === current) return next;
+      next.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity);
+      next.clampWhenFinished = once;
       next.reset().play();
       if (current) {
         if (sync) next.time = (current.time / current.getClip().duration) * next.getClip().duration;
@@ -132,7 +167,7 @@ function build(scene: THREE.Object3D, clips: THREE.AnimationClip[], softHair: bo
     hold(bone: string, object: THREE.Object3D) {
       object.traverse((part) => {
         if (!(part instanceof THREE.Mesh)) return;
-        const dressed = [part.material].flat().map((material) => dress(material, sh));
+        const dressed = [part.material].flat().map((material) => dress(material, look));
         part.material = dressed.length === 1 ? dressed[0] : dressed;
         part.castShadow = part.receiveShadow = true;
         materials.push(...dressed);
@@ -152,15 +187,15 @@ function build(scene: THREE.Object3D, clips: THREE.AnimationClip[], softHair: bo
   };
 }
 
-/** The avatar's own copy of a material, lit by the person's spherical harmonics. */
-function dress(source: THREE.Material | THREE.Material[], sh: THREE.Vector3[]): THREE.MeshStandardMaterial {
+/** The avatar's own copy of a material, lit and faded like the person. */
+function dress(source: THREE.Material | THREE.Material[], look: Look): THREE.MeshStandardMaterial {
   const material = (source as THREE.MeshStandardMaterial).clone();
-  patchMaterial(material, { sh });
+  patchMaterial(material, look);
   return material;
 }
 
 /** Hair cards: an alpha-to-coverage core that writes depth, plus, with `soft`, a blended fringe drawn after it. */
-function setUpHair(mesh: THREE.SkinnedMesh, soft: boolean, sh: THREE.Vector3[]) {
+function setUpHair(mesh: THREE.SkinnedMesh, soft: boolean, look: Look) {
   const core = mesh.material as THREE.MeshStandardMaterial;
   const fringe = core.clone();
   core.transparent = false;
@@ -169,7 +204,7 @@ function setUpHair(mesh: THREE.SkinnedMesh, soft: boolean, sh: THREE.Vector3[]) 
   core.alphaToCoverage = true;
   if (!soft) return null;
   fringe.depthWrite = false;
-  patchMaterial(fringe, { sh });
+  patchMaterial(fringe, look);
   const edge = new THREE.SkinnedMesh(mesh.geometry, fringe);
   edge.bind(mesh.skeleton, mesh.bindMatrix);
   edge.frustumCulled = false;
