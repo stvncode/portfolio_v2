@@ -10,13 +10,13 @@ interface WelcomeCardProps {
   onTour: () => void;
 }
 
-/** The hello over the entrance hall, before you start walking. */
+/** The hello over the entrance hall, before you start walking. It waits for the loading page to fade. */
 export function WelcomeCard({ onLookAround, onTour }: WelcomeCardProps) {
   return (
-    <div className="pointer-events-auto absolute inset-0 z-50 grid place-items-center overflow-y-auto bg-[#241c12]/20 p-4 animate-in fade-in duration-500 motion-reduce:animate-none">
+    <div className="pointer-events-auto absolute inset-0 z-50 grid place-items-center overflow-y-auto bg-[#241c12]/20 p-4 animate-in fade-in delay-500 duration-500 fill-mode-backwards motion-reduce:animate-none">
       <section
         aria-labelledby="museum-welcome-title"
-        className="w-full max-w-md rounded-3xl bg-[#fffdf8] p-6 text-neutral-900 shadow-[0_24px_70px_rgba(30,25,15,0.3)] ring-1 ring-black/5 animate-in fade-in zoom-in-95 motion-reduce:animate-none sm:p-8 [@media(max-height:500px)]:max-w-2xl [@media(max-height:500px)]:p-5"
+        className="w-full max-w-md rounded-3xl bg-[#fffdf8] p-6 text-neutral-900 shadow-[0_24px_70px_rgba(30,25,15,0.3)] ring-1 ring-black/5 animate-in zoom-in-95 delay-500 duration-500 fill-mode-backwards motion-reduce:animate-none sm:p-8 [@media(max-height:500px)]:max-w-2xl [@media(max-height:500px)]:p-5"
       >
         <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-amber-800">Now showing: 2026</p>
         <h2 id="museum-welcome-title" className="mt-2 text-3xl font-bold leading-tight tracking-tight">
