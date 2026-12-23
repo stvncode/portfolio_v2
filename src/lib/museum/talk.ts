@@ -1,4 +1,5 @@
 import type { CastMember } from "@/data/museum-cast";
+import type { Interest } from "./interest";
 import type { RoomId } from "./space";
 import type { RouteId } from "./tour";
 
@@ -31,8 +32,8 @@ export interface Moment {
 
 /** What someone does for you, or you do, when you pick a reply. It ends the conversation. */
 export type TalkAction =
-  /** You walk over to an exhibit and look at it up close. */
-  | { type: "look"; exhibit: string }
+  /** You walk over to something and look at it up close. */
+  | { type: "look"; at: Interest }
   /** You walk to a room. */
   | { type: "go"; room: RoomId }
   /** The guide takes you round. */
