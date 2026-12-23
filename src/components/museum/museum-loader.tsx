@@ -2,15 +2,15 @@
 
 import dynamic from "next/dynamic";
 import { type ReactNode, useEffect, useState } from "react";
-import WebGL from "three/examples/jsm/capabilities/WebGL.js";
 
-/** What is going on behind the cover, until the museum is open. */
+/** What is going on behind the cover. The last line stays while the cover fades. */
 const WAITS = {
   doors: "Unlocking the doors…",
   paintings: "Hanging the paintings…",
   lights: "Turning on the lights…",
+  open: "Turning on the lights…",
 };
-export type Stage = keyof typeof WAITS | "open";
+export type Stage = keyof typeof WAITS;
 
 /** Three.js only runs in the browser, so the museum skips server rendering. */
 const MuseumApp = dynamic(() => import("./museum-app"), { ssr: false });
@@ -22,7 +22,7 @@ export function MuseumLoader({ children }: { children: ReactNode }) {
   const [able, setAble] = useState<boolean | null>(null);
   const [lifted, setLifted] = useState(false);
 
-  useEffect(() => setAble(WebGL.isWebGL2Available()), []);
+  useEffect(() => setAble(canDraw()), []);
 
   return (
     <>
@@ -30,11 +30,11 @@ export function MuseumLoader({ children }: { children: ReactNode }) {
       {!lifted && (
         <div
           onTransitionEnd={(event) => event.target === event.currentTarget && setLifted(true)}
-          className={`fixed inset-0 z-40 text-white transition-[opacity,visibility] duration-700 ${stage === "open" ? "invisible opacity-0" : ""}`}
+          className={`fixed inset-0 z-40 flex flex-col text-white transition-[opacity,visibility] duration-700 ${stage === "open" ? "invisible opacity-0" : ""}`}
         >
-          {children}
-          <div role="status" className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 px-6 pb-8 text-center text-sm">
-            {able === false ? <CannotOpen /> : stage !== "open" && <Waiting text={WAITS[stage]} />}
+          <div className="relative min-h-0 flex-1">{children}</div>
+          <div role="status" className="relative flex flex-col items-center gap-3 px-6 pb-8 text-center text-sm">
+            {able === false ? <CannotOpen /> : <Waiting text={WAITS[stage]} />}
           </div>
         </div>
       )}
@@ -65,4 +65,10 @@ function CannotOpen() {
       </p>
     </div>
   );
+}
+
+/** Whether there is WebGL 2, with colours brighter than the screen can show: the museum's light needs them. */
+function canDraw(): boolean {
+  const gl = document.createElement("canvas").getContext("webgl2");
+  return Boolean(gl?.getExtension("EXT_color_buffer_float") ?? gl?.getExtension("EXT_color_buffer_half_float"));
 }

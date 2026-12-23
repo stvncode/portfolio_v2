@@ -21,11 +21,11 @@ const FADE = 0.8;
 export function TitleWall() {
   const [title, collection] = MUSEUM_TITLE.split(": ");
   return (
-    <div className="absolute inset-0 overflow-y-auto">
+    <div className="absolute inset-0 overflow-y-auto overflow-x-hidden">
       {WINGS.map(({ release }, index) => (
         <InTurn key={release} index={index} className="fixed inset-0" style={{ background: WALLS[release].shade }} />
       ))}
-      <div className="relative mx-auto grid min-h-full max-w-6xl content-center gap-6 px-6 pb-24 pt-14 md:grid-cols-[2fr_3fr] md:items-center md:gap-12 lg:gap-20 lg:px-10 2xl:max-w-[88rem]">
+      <div className="relative mx-auto grid min-h-full max-w-6xl content-center gap-6 px-6 pb-8 pt-14 md:grid-cols-[2fr_3fr] md:items-center md:gap-12 lg:gap-20 lg:px-10 2xl:max-w-[88rem]">
         <Link
           href="/"
           className="absolute left-6 top-5 inline-flex items-center gap-2 rounded-sm text-sm text-white/85 transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white lg:left-10"
@@ -35,7 +35,7 @@ export function TitleWall() {
         </Link>
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/85">Now showing: 2026</p>
-          <p className="mt-3 text-balance text-4xl font-bold leading-[1.05] tracking-tight lg:text-6xl">{title}</p>
+          <p className="mt-3 text-balance text-4xl/[1.05] font-bold tracking-tight lg:text-6xl/[1.05]">{title}</p>
           <p className="mt-3 text-lg text-white/90 lg:text-xl">{collection}</p>
           <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-white/85 [@media(max-height:700px)]:hidden">
             {EXHIBITS.length} pieces in four wings, and a room for the {PEOPLE} people behind them.
@@ -86,7 +86,7 @@ function Print({ wing, first }: { wing: Wing; first: boolean }) {
   const { title, plaque, artwork } = findExhibit(id)!;
   return (
     <figure className="mx-auto md:max-w-[calc((100dvh-20.5rem)*1.5)] [@media(max-height:500px)]:max-w-[calc((100dvh-12.5rem)*1.5)]">
-      <div aria-hidden className="absolute -inset-x-[18%] -bottom-[12%] -top-[22%]" style={{ background: `radial-gradient(closest-side, ${lit} 25%, transparent)` }} />
+      <div aria-hidden className="absolute -inset-x-[18%] -bottom-8 -top-[22%]" style={{ background: `radial-gradient(closest-side, ${lit} 25%, transparent)` }} />
       <div aria-hidden className="relative mx-auto h-2 w-1/4 rounded-full bg-gradient-to-b from-[#ecca80] to-[#8f6826] shadow-[0_6px_10px_rgba(0,0,0,0.35)]" />
       <div aria-hidden className="relative mx-auto mb-2 h-3 w-1.5 bg-[#8f6826]" />
       <div className="relative bg-[linear-gradient(145deg,#e3bd6b,#9b6f2b_45%,#7d5820_60%,#c99d4c)] p-2 shadow-[0_24px_40px_-12px_rgba(0,0,0,0.55)] sm:p-2.5">
@@ -102,7 +102,7 @@ function Print({ wing, first }: { wing: Wing; first: boolean }) {
           />
         </div>
       </div>
-      <figcaption className="relative mt-5 bg-[#ece7dc] px-4 py-3 text-[13px] leading-snug text-[#26231f] shadow-[0_4px_10px_rgba(0,0,0,0.3)] sm:min-h-[6.75rem] sm:w-80 [@media(max-height:500px)]:hidden">
+      <figcaption className="relative mt-5 bg-[#ece7dc] px-4 py-3 text-[13px] leading-snug text-[#26231f] shadow-[0_4px_10px_rgba(0,0,0,0.3)] sm:min-h-[6.75rem] sm:w-80 max-md:[@media(max-height:700px)]:hidden [@media(max-height:500px)]:hidden">
         <span className="block text-[15px] font-semibold">{title}</span>
         <span className="block text-[11px] text-[#6b655c]">
           Music Assistant {wing.release} · {wing.season}
