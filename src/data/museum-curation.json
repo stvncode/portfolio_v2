@@ -1,0 +1,1885 @@
+{
+ "curated": {
+  "title": "Four Seasons of Sound: The Music Assistant 2026 Collection",
+  "monaLisa": {
+   "id": "household-sharing",
+   "release": "2.11",
+   "why": "Music for the Household has the widest reach of anything shipped in 2026. The 2.11 blog says it plainly: until now Music Assistant was 'built around one person running the show', so one connected account meant one shared library, one history and one set of recommendations for the whole home. In 2.11 every music source has an owner and a sharing setting, each person can connect their own accounts, and playback runs through the account of whoever pressed play. Favorites became personal and disliked music stays out of radio and Autoplay. The same per-person idea runs through the new statistics page and the release theme, 'Make yourself at home'. The other contenders are opt-in plugins for special occasions (Party Mode, Music Quiz), a tidy-up you notice by its absence (Player Merging), or a big unlock for homes with mixed speaker brands (Sendspin Bridges). This one changes how every home with more than one listener uses Music Assistant, every day. It is also a portrait of the people in a household, which makes it a fitting Mona Lisa and a natural finale at the end of the winter wing."
+  },
+  "wings": [
+   {
+    "release": "2.8",
+    "season": "Spring (March 2026)",
+    "name": "The Spring Hall: Let's Get This Party Started",
+    "mood": "Fresh spring morning light through tall windows. Pale mint and blossom-pink walls, light ash floor, slim brass frames. Toward the end wall the light warms into jukebox neon, with a little confetti scattered on the floor.",
+    "introPlaque": "March 2026. Version 2.8 brought the house together: one player per speaker, mixed brands playing in sync, and a jukebox your guests can use.",
+    "exhibits": [
+     {
+      "id": "player-merging",
+      "title": "One Speaker, One Player",
+      "area": "server",
+      "form": "painting",
+      "placement": "wing entrance",
+      "plaque": "A speaker that speaks AirPlay, Chromecast and DLNA now shows up as one player.",
+      "story": "A soundbar reachable over AirPlay, Chromecast and DLNA used to appear as three separate players. Since 2.8, Music Assistant recognises it as one physical speaker, shows a single player and handles the protocols behind the scenes. It was a breaking change: players were reset and Home Assistant entity ids could change.",
+      "tourLine": "We start with a tidy-up. One soundbar used to turn up three times in your list, and now it's just the one while Music Assistant quietly picks the right protocol.",
+      "evidence": [
+       "https://github.com/music-assistant/server/pull/3150",
+       "https://www.music-assistant.io/blog/2026/03/25/music-assistant-2-8"
+      ],
+      "capture": {
+       "kind": "screenshot",
+       "how": "Settings > Players grid (/settings/players), where each speaker is a single card with several protocol chips (AIRPLAY, CHROMECAST, SENDSPIN, DLNA), matching the 2.8 blog image. Optional before/after diptych: the same soundbar listed three times on 2.7 and once on 2.8.",
+       "needs": "Speakers that expose two or more protocols, admin login"
+      }
+     },
+     {
+      "id": "genres-explorer",
+      "title": "Explore by Genre",
+      "area": "both",
+      "form": "painting",
+      "placement": "left wall",
+      "plaque": "Genres became part of the library. Pick a vibe, press play.",
+      "story": "Genres became first-class library items with their own library page, detail pages, favorites and play buttons. Aliases fold variants such as indie rock into Rock, and genres can be merged, linked and managed in settings.",
+      "tourLine": "Sometimes you don't want an artist, you want a mood. Fancy a jazz lounge? That's one click now.",
+      "evidence": [
+       "https://github.com/music-assistant/server/pull/3164",
+       "https://github.com/music-assistant/frontend/pull/1459",
+       "https://github.com/music-assistant/server/pull/3236",
+       "https://github.com/music-assistant/server/pull/3453",
+       "https://www.music-assistant.io/blog/2026/03/25/music-assistant-2-8"
+      ],
+      "capture": {
+       "kind": "screenshot",
+       "how": "Open Genres (/genres, LibraryGenres.vue, from the library menu) on a library with plenty of tagged tracks and capture the genre grid at desktop width. Second shot: a genre detail page (/genres/:provider/:itemId, GenreDetails.vue) with its play button and overview rows. Optional: Settings > Music > Genres (/settings/music/genres).",
+       "needs": "Library with genre-tagged tracks (local or streaming)"
+      }
+     },
+     {
+      "id": "new-sources-speakers",
+      "title": "Wall of Sources: Spring Arrivals",
+      "area": "server",
+      "form": "painting",
+      "placement": "right wall (large mosaic)",
+      "plaque": "Spring arrivals: ten new music sources, two new player types and a new plugin.",
+      "story": "2.8 added Pandora, Bandcamp, SomaFM, ORF Radiothek, Yandex Music, YouSee Musik, Zvuk, KION, Emby and NFS shares as music sources, HEOS and Dashie Kiosk as players, and the AriaCast receiver plugin. Fans of smaller services could finally plug them in.",
+      "tourLine": "A bit of everything on this wall, from Bandcamp to Austrian public radio. Have a look for your favourite tile.",
+      "evidence": [
+       "https://github.com/music-assistant/server/pull/2503",
+       "https://github.com/music-assistant/server/pull/2871",
+       "https://github.com/music-assistant/server/pull/2981",
+       "https://github.com/music-assistant/server/pull/2986",
+       "https://github.com/music-assistant/server/pull/3180",
+       "https://github.com/music-assistant/server/pull/3276",
+       "https://www.music-assistant.io/blog/2026/03/25/music-assistant-2-8"
+      ],
+      "capture": {
+       "kind": "screenshot",
+       "how": "Mosaic of provider tiles built from each provider's icon in the server repo at tag 2.8.0 (music_assistant/providers/<domain>/icon.svg), or the Add provider dialog (AddProviderDialog.vue) on a 2.8.x server. Some of these providers were later removed or moved to the community catalog, so don't use the current Marketplace.",
+       "needs": "Server repo at tag 2.8.0; no accounts needed"
+      }
+     },
+     {
+      "id": "karaoke-lyrics",
+      "title": "Karaoke Mode",
+      "area": "both",
+      "form": "painting",
+      "placement": "end wall, right of the Party Mode painting (diptych)",
+      "plaque": "Full-screen lyrics on the party dashboard, each line lighting up as it plays.",
+      "story": "With Karaoke switched on in the Party plugin, the dashboard shows full-screen lyrics that highlight line by line as the song plays, with the QR code still in the corner. The lyrics viewer gained a karaoke option for parties too.",
+      "tourLine": "Go on, nobody's watching. Well, everybody is, but that's rather the point of karaoke.",
+      "evidence": [
+       "https://github.com/music-assistant/server/pull/3363",
+       "https://github.com/music-assistant/server/pull/3404",
+       "https://www.music-assistant.io/blog/2026/03/25/music-assistant-2-8"
+      ],
+      "capture": {
+       "kind": "screenshot",
+       "how": "In the Party plugin settings, turn on Karaoke. Play a track with synced lyrics (e.g. via the LRCLib lyrics source) and open /party (PartyDashboardView). Capture the karaoke layout: QR code top-left, large centred lyrics with the current line highlighted, track stack along the bottom.",
+       "needs": "Party plugin with karaoke enabled, a player, a track with synced lyrics"
+      }
+     },
+     {
+      "id": "party-mode-dashboard",
+      "title": "Party Mode Jukebox",
+      "area": "both",
+      "form": "painting",
+      "placement": "end wall",
+      "plaque": "Any screen becomes a jukebox. Guests scan a QR code and add songs, no app or login.",
+      "story": "A jukebox-style dashboard shows what played, what is playing and what is next, beside a QR code. Guests scan it into a guest-only interface with no login or app install, where they can search, queue songs and spend credits to boost a track. The host keeps control through throttling settings.",
+      "tourLine": "2.8 was called 'Let's get this party started', and this is why. Guests scan the code and add songs, and if they really love one they can spend a credit to bump it up.",
+      "evidence": [
+       "https://github.com/music-assistant/server/pull/2911",
+       "https://github.com/music-assistant/server/pull/3350",
+       "https://github.com/music-assistant/server/pull/3471",
+       "https://www.music-assistant.io/blog/2026/03/25/music-assistant-2-8"
+      ],
+      "capture": {
+       "kind": "screenshot",
+       "how": "Add the Party plugin (Settings > Marketplace on current builds, Add provider on 2.8) and assign it a player. Play a few tracks, leave one playing and queue several more, then open the fullscreen dashboard at /party (route 'party', PartyDashboardView; it redirects to Discover if the plugin is off). Capture at desktop or tablet width with the jukebox carousel and the QR code in view. Add a phone-sized inset of the guest view (/guest/party, PartyGuestView.vue) showing search and the boost or credits control. The guest view is the actual feature.",
+       "needs": "Party plugin enabled with a player; a few played, one playing and several queued tracks"
+      }
+     },
+     {
+      "id": "sendspin-bridges",
+      "title": "Sendspin Bridges",
+      "area": "server",
+      "form": "centerpiece",
+      "placement": "room centre",
+      "plaque": "Sonos, Chromecast and AirPlay speakers in one group, finally playing in sync.",
+      "story": "Sendspin Bridges wrap Sendspin around existing Chromecast and AirPlay devices, Sonos included, turning them into Sendspin players. Mixed brands can now join one group and stay in sync, such as a Sonos in the lounge with a Google Nest in the kitchen. The team called it the one everyone had been waiting for.",
+      "tourLine": "For years people asked whether their Sonos and their Nest could ever play together. Stand under the arch and watch every speaker in the ring hit the beat at the same moment.",
+      "evidence": [
+       "https://github.com/music-assistant/server/pull/3255",
+       "https://github.com/music-assistant/server/pull/3188",
+       "https://github.com/music-assistant/server/pull/3158",
+       "https://github.com/music-assistant/server/pull/2840",
+       "https://www.music-assistant.io/blog/2026/03/25/music-assistant-2-8"
+      ],
+      "capture": {
+       "kind": "none",
+       "how": "No screenshot. Built as a sculpture in the centre of the room.",
+       "needs": "none",
+       "sculptureIdea": "A ring of four differently shaped speakers on low plinths, each in its own brand colour: a tall cylinder, a soundbar, a small puck and a fabric-covered dome. Glowing sound-wave arcs leave each one, pass through a central bridge arch and pulse in exact unison. When a visitor steps under the arch, all four light rings flash on the same beat."
+      }
+     }
+    ]
+   },
+   {
+    "release": "2.9",
+    "season": "Summer (June 2026)",
+    "name": "The Summer Gallery: Into the Music",
+    "mood": "Golden late-afternoon sun, warm sand and sea-blue walls, whitewashed wood and linen. The centre alcove is shaded and dim so its light show glows, and the end wall sits in a pool of warm sunlight.",
+    "introPlaque": "June 2026. With the speakers sorted, 2.9 turned to the music itself: a personal Discover page, playlists that build themselves and Audio Analysis that listens to your tracks.",
+    "exhibits": [
+     {
+      "id": "discover-page",
+      "title": "Your Personal Discover Page",
+      "area": "frontend",
+      "form": "painting",
+      "placement": "wing entrance",
+      "plaque": "The page you land on: top picks, genre hits, new tracks and new albums.",
+      "story": "The Discover page was rebuilt around a Top Picks hero with fanart and a refresh button, editorial tiles and shelves such as genre Hits playlists, new tracks and new albums. The team called it the first step of a gradual redesign.",
+      "tourLine": "Think of it as a record-shop clerk who already knows your taste. Not feeling today's picks? Hit refresh.",
+      "evidence": [
+       "https://www.music-assistant.io/blog/2026/06/10/music-assistant-2-9/",
+       "https://github.com/music-assistant/frontend/pull/1842",
+       "https://github.com/music-assistant/frontend/pull/1854",
+       "https://github.com/music-assistant/frontend/pull/1901"
+      ],
+      "capture": {
+       "kind": "screenshot",
+       "how": "Web UI > Discover (/discover), the default landing page, at desktop width. Scroll so the Top Picks hero (with its refresh button) and the Hits genre playlists, New Tracks and New Albums rows are all visible.",
+       "needs": "Streaming provider(s) with recommendations (e.g. Tidal, Apple Music, Spotify) plus some listening history"
+      }
+     },
+     {
+      "id": "shortcuts",
+      "title": "Pinned Shortcuts",
+      "area": "frontend",
+      "form": "painting",
+      "placement": "left wall",
+      "plaque": "Pin what you play most to the sidebar, one click away.",
+      "story": "The empty space in the navigation menu now holds your shortcuts. Playlists, artists, albums, tracks, radio stations, podcasts, audiobooks and genres can be pinned with 'Add to shortcuts' and moved up or down.",
+      "tourLine": "A small one, but you'll use it every day. Right-click, add to shortcuts, and your favourite playlist lives in the sidebar.",
+      "evidence": [
+       "https://www.music-assistant.io/blog/2026/06/10/music-assistant-2-9/",
+       "https://github.com/music-assistant/frontend/pull/1780",
+       "https://github.com/music-assistant/frontend/pull/1826",
+       "https://github.com/music-assistant/frontend/pull/1892"
+      ],
+      "capture": {
+       "kind": "screenshot",
+       "how": "Pin 4-5 mixed items first (a playlist, an album, an artist, a radio station) via right-click > 'Add to shortcuts'. Capture the Shortcuts section in the left navigation sidebar at desktop width. Second shot: Library > Tracks (/tracks) with a track's context menu open and 'Add to shortcuts' highlighted, as in the blog image.",
+       "needs": "Library with tracks, albums, playlists and a radio station"
+      }
+     },
+     {
+      "id": "sonic-similarity-search",
+      "title": "Search by How Music Sounds",
+      "area": "both",
+      "form": "painting",
+      "placement": "left wall, further in",
+      "plaque": "Radio mode for your own files, and search by how a song sounds.",
+      "story": "Sonic Analysis and the Sonic Similarity plugin analyse your local audio files, so Radio Mode and Don't Stop the Music work without a streaming service. You can also search a local library by describing how the music sounds rather than its name.",
+      "tourLine": "Type something like 'mellow acoustic evening' and see what comes back. No streaming account needed, just your own collection.",
+      "evidence": [
+       "https://www.music-assistant.io/blog/2026/06/10/music-assistant-2-9/",
+       "https://github.com/music-assistant/server/pull/3795",
+       "https://github.com/music-assistant/server/pull/3943",
+       "https://github.com/music-assistant/server/pull/4053",
+       "https://github.com/music-assistant/frontend/pull/1673"
+      ],
+      "capture": {
+       "kind": "screenshot",
+       "how": "Open Search from the sidebar or bottom navigation (since 2.10 it's a command dialog, MediaSearch.vue; /search now redirects to /discover). With Sonic Similarity enabled and a fully analysed local library, type a descriptive phrase such as 'mellow acoustic evening' and capture the track results. Fallback: Settings > Music > Audio analysis showing analysis progress.",
+       "needs": "Local music library; Sonic Analysis and Sonic Similarity plugins enabled and analysis finished"
+      }
+     },
+     {
+      "id": "smart-fades-beat-matching",
+      "title": "Beat-Matched Smart Fades",
+      "area": "server",
+      "form": "sculpture",
+      "placement": "right wall, on a long low plinth",
+      "plaque": "Beat detection times each crossfade, so one song rolls into the next.",
+      "story": "Audio Analysis arrived as a new type of provider, and one of its first jobs was beat detection. Smart Fades now time each crossfade to the beat, with gradual timestretching, so transitions feel like a DJ mix.",
+      "tourLine": "Walk slowly from one turntable to the other and listen to the handover. It lands right on the beat.",
+      "evidence": [
+       "https://www.music-assistant.io/blog/2026/06/10/music-assistant-2-9/",
+       "https://github.com/music-assistant/server/pull/3509",
+       "https://github.com/music-assistant/server/pull/3636",
+       "https://github.com/music-assistant/server/pull/3737"
+      ],
+      "capture": {
+       "kind": "none",
+       "how": "No screenshot. Built as a sculpture along the right wall.",
+       "needs": "none",
+       "sculptureIdea": "Two turntables on a long low plinth, records spinning with glowing grooves that pulse in time. As a visitor walks from one to the other, a beam of light crossfades between them while floating waveform ribbons slide into alignment on matching beats, like a DJ mix you can walk through."
+      }
+     },
+     {
+      "id": "sendspin-visualizer-hue-sync",
+      "title": "Lights That Dance to Your Music",
+      "area": "server",
+      "form": "centerpiece",
+      "placement": "room centre",
+      "plaque": "Sendspin learned to show the music, and your lights learned to dance to it.",
+      "story": "Sendspin gained a visualizer role, so clients can display track art, track info and visuals alongside the audio. A new Philips Hue plugin syncs your lights to the rhythm of a track, using the beat analysis built for Smart Fades.",
+      "tourLine": "Step inside and the room comes alive. Those bulbs are following the beat of the track, so mind your dance moves.",
+      "evidence": [
+       "https://www.music-assistant.io/blog/2026/06/10/music-assistant-2-9/",
+       "https://github.com/music-assistant/server/pull/3627",
+       "https://github.com/music-assistant/server/pull/4042",
+       "https://github.com/music-assistant/server/pull/3917"
+      ],
+      "capture": {
+       "kind": "none",
+       "how": "No screenshot. Built as a walk-in installation in the centre of the room.",
+       "needs": "none",
+       "sculptureIdea": "A dim circular alcove: a floating spectrum-analyser wall on one side and a ring of ceiling bulbs overhead. When a visitor steps in, a looping track starts and the bulbs pulse on its beat, tinted from the palette of the album art shown on a small floating screen next to the analyser."
+      }
+     },
+     {
+      "id": "smart-playlists",
+      "title": "Smart Playlists",
+      "area": "both",
+      "form": "painting",
+      "placement": "end wall",
+      "plaque": "Write the recipe once and the playlist fills and refreshes itself.",
+      "story": "The Smart Playlist plugin builds self-updating playlists from rules on your own library, such as genre, year, rating or when a track was last played. It can also start from seed tracks, artists, albums or playlists and go looking for new music, with optional AI-written descriptions.",
+      "tourLine": "Highly rated 90s indie rock you haven't played in a month? Set that up once and the playlist keeps itself fresh as your library changes.",
+      "evidence": [
+       "https://www.music-assistant.io/blog/2026/06/10/music-assistant-2-9/",
+       "https://github.com/music-assistant/server/pull/3630",
+       "https://github.com/music-assistant/server/pull/4012",
+       "https://github.com/music-assistant/server/pull/4144",
+       "https://github.com/music-assistant/frontend/pull/1818"
+      ],
+      "capture": {
+       "kind": "screenshot",
+       "how": "Enable the Smart Playlists plugin. Go to Library > Playlists (/playlists), use the create button and choose 'Create Smart Playlist'. Capture the dialog with a name filled in, the 'From My Library' source selected and 2-3 rules added (e.g. genre contains Indie Rock, year between 1990 and 1999, last played more than 30 days ago). Alternative shot: the 'Discover' source with a few seeds picked.",
+       "needs": "Smart Playlists plugin enabled; a library with tagged tracks"
+      }
+     }
+    ]
+   },
+   {
+    "release": "2.10",
+    "season": "Autumn (August 2026)",
+    "name": "The Autumn Games Room: Turn Up the Fun",
+    "mood": "Amber and burnt orange, walnut panelling, warm tungsten spotlights and drifting leaf shadows on the floor. A red ON AIR glow from the radio booth in the middle, and game-show lights framing the end wall.",
+    "introPlaque": "August 2026. 2.10 was all about playing: a simpler player bar, smarter queues, a quiz for game night and a radio DJ that never sleeps.",
+    "exhibits": [
+     {
+      "id": "player-bar",
+      "title": "The New Player Bar",
+      "area": "frontend",
+      "form": "painting",
+      "placement": "wing entrance",
+      "plaque": "Three things up front: choose a player, group your speakers, set the volume.",
+      "story": "The player bar was rebuilt around three clear actions: pick a player, group your speakers and change the volume, with floating group and volume controls on desktop and mobile. It started as a Figma design shared with the community for feedback before any code was written.",
+      "tourLine": "This one was designed in the open. The community saw it as a Figma sketch long before a line of code was written.",
+      "evidence": [
+       "https://github.com/music-assistant/frontend/pull/2355",
+       "https://github.com/music-assistant/frontend/pull/2440",
+       "https://github.com/music-assistant/frontend/pull/2499",
+       "https://www.music-assistant.io/blog/2026/08/26/music-assistant-2-10"
+      ],
+      "capture": {
+       "kind": "screenshot",
+       "how": "Open any library page (e.g. /discover) at desktop width with music playing on a player grouped with at least one other speaker. Capture the floating player bar at the bottom showing the player selector, the grouping button next to play and the volume control. Second shot with the floating group popover open; a mobile-width shot is a bonus.",
+       "needs": "At least two players (the demo player provider works) and a playing track"
+      }
+     },
+     {
+      "id": "autoplay",
+      "title": "Endless Autoplay",
+      "area": "both",
+      "form": "painting",
+      "placement": "left wall",
+      "plaque": "When the queue runs dry, keep going with similar songs, your library or a playlist.",
+      "story": "Autoplay, formerly Don't Stop the Music, is set per queue with similar songs, your library or a chosen playlist as its source. Library mode needs no streaming service, and it continues a podcast or audiobook instead of switching to music. Autoplay and Smart Fades can be toggled straight from the queue screen.",
+      "tourLine": "The last song on the playlist doesn't have to mean the end of the evening anymore.",
+      "evidence": [
+       "https://github.com/music-assistant/server/pull/4446",
+       "https://github.com/music-assistant/server/pull/4404",
+       "https://github.com/music-assistant/server/pull/5141",
+       "https://github.com/music-assistant/server/pull/5144",
+       "https://www.music-assistant.io/blog/2026/08/26/music-assistant-2-10"
+      ],
+      "capture": {
+       "kind": "screenshot",
+       "how": "Open the fullscreen player's queue view on a player with a short queue and capture the Up Next list with the Autoplay and Smart Fades toggles, Autoplay on. Second shot: Settings > Players > [player] > Queue settings (/settings/editqueue/:queueId) showing the Autoplay category and its source setting (similar / library / playlist).",
+       "needs": "A player with a short queue, Autoplay enabled"
+      }
+     },
+     {
+      "id": "smart-shuffle",
+      "title": "Smart Shuffle",
+      "area": "both",
+      "form": "sculpture",
+      "placement": "left wall, on a plinth beside Endless Autoplay",
+      "plaque": "Shuffle that remembers what you just heard and mixes several sources as it goes.",
+      "story": "Smart Shuffle uses your listening history to push recently played tracks and artists toward the back. It can draw from several albums and playlists at once, mixing on the fly instead of building one huge queue first, and albums or playlists can be played shuffled straight from the play menu.",
+      "tourLine": "No more 'random' that somehow plays the same five songs. Whatever you just heard goes to the back of the line.",
+      "evidence": [
+       "https://github.com/music-assistant/server/pull/4475",
+       "https://github.com/music-assistant/server/pull/4513",
+       "https://github.com/music-assistant/frontend/pull/1987",
+       "https://github.com/music-assistant/frontend/pull/2537",
+       "https://www.music-assistant.io/blog/2026/08/26/music-assistant-2-10"
+      ],
+      "capture": {
+       "kind": "none",
+       "how": "No screenshot. Built as a sculpture on a plinth.",
+       "needs": "none",
+       "sculptureIdea": "A big jukebox-style shuffler: records from four coloured stacks (two albums, two playlists) drop one at a time into a single glowing funnel, while records that were just played slide onto a conveyor belt and travel round to the back of the line."
+      }
+     },
+     {
+      "id": "milkdrop-visualizer",
+      "title": "Milkdrop Visualizer",
+      "area": "both",
+      "form": "painting",
+      "placement": "right wall",
+      "plaque": "MilkDrop visuals that move with the music, right behind the fullscreen player.",
+      "story": "The Milkdrop visualizer plugin renders MilkDrop (Butterchurn) visuals driven by the audio that is playing, behind the web UI's fullscreen player. Quality and presets are set on a Visualizer settings page and from a menu popout, and it needs a WebGL2-capable browser.",
+      "tourLine": "Yes, it really is dancing to the song. Old Winamp fans, take a moment.",
+      "evidence": [
+       "https://github.com/music-assistant/server/pull/5511",
+       "https://github.com/music-assistant/frontend/pull/2603",
+       "https://www.music-assistant.io/blog/2026/08/26/music-assistant-2-10"
+      ],
+      "capture": {
+       "kind": "screenshot",
+       "how": "Enable the Milkdrop visualizer plugin, play an energetic track with colourful artwork and open the fullscreen player with the visualizer on (settings at /visualizer). Wait a few seconds until the preset is in full motion and capture the full-screen visualisation behind the player controls. Use a WebGL2-capable desktop browser.",
+       "needs": "Milkdrop plugin enabled, a playing track, a WebGL2-capable browser"
+      }
+     },
+     {
+      "id": "ai-radio-dj",
+      "title": "AI Radio DJ",
+      "area": "both",
+      "form": "centerpiece",
+      "placement": "room centre",
+      "plaque": "A radio host on your own server: intros, weather and news between the songs.",
+      "story": "The AI Radio plugin combines LLMs and text-to-speech to turn any playlist into a radio station with its own host. You choose song intros and outros, weather and news segments and how often they come round, and can pre-build a station or let segments be generated as you listen.",
+      "tourLine": "Remember the DJ who kept you company on the drive home? He's back, and this time he lives on your server, so when the ON AIR sign lights up, he's talking.",
+      "evidence": [
+       "https://github.com/music-assistant/server/pull/3407",
+       "https://github.com/music-assistant/server/pull/5538",
+       "https://github.com/music-assistant/server/pull/5301",
+       "https://github.com/music-assistant/server/pull/5261",
+       "https://github.com/music-assistant/server/pull/5262",
+       "https://www.music-assistant.io/blog/2026/08/26/music-assistant-2-10"
+      ],
+      "capture": {
+       "kind": "none",
+       "how": "No screenshot. Built as a walk-around radio booth in the centre of the room.",
+       "needs": "none",
+       "sculptureIdea": "A vintage on-air radio booth with a glowing ON AIR sign, a retro microphone on a boom arm and a pulsing speaker cone. Floating speech-bubble cards labelled Intro, Weather, News and Transition orbit the microphone like a slow carousel, and the ON AIR sign lights up whenever a card passes the mic."
+      }
+     },
+     {
+      "id": "music-quiz",
+      "title": "Music Quiz Game Night",
+      "area": "both",
+      "form": "painting",
+      "placement": "end wall",
+      "plaque": "Game night on your speakers: guess the song, build a timeline, answer trivia.",
+      "story": "The Music Quiz plugin turns your music into a party game with three modes: guess the song, music timeline and music trivia. The host picks playlists, and guests scan a QR code to join from their phones, no app or account needed. Play on one speaker in the room, or in remote mode as a silent disco with everyone listening on their own device.",
+      "tourLine": "Was that hit from '87 or '92? Fair warning, this one has started a few heated family debates.",
+      "evidence": [
+       "https://github.com/music-assistant/server/pull/4572",
+       "https://github.com/music-assistant/server/pull/4722",
+       "https://github.com/music-assistant/frontend/pull/2010",
+       "https://github.com/music-assistant/frontend/pull/2352",
+       "https://www.music-assistant.io/blog/2026/08/26/music-assistant-2-10"
+      ],
+      "capture": {
+       "kind": "screenshot",
+       "how": "Add the Music Quiz plugin (Settings > Marketplace; hosting needs the users.invite permission). Open /music-quiz (route 'music-quiz', MusicQuizDashboardView), create a Music Timeline game with a couple of playlists, and capture the in-round player screen (/guest/quiz, route 'guest-quiz', MusicQuizPlayerView; /music-quiz/play now redirects) showing the timeline of placed songs, the hint 'Choose where the playing song belongs, from older to newer.', the 'Place here' slots and the 'Lock in' button. Alternative: the host lobby with the QR code and player list.",
+       "needs": "Music Quiz plugin enabled, a player, a library with a few playlists and release years"
+      }
+     }
+    ]
+   },
+   {
+    "release": "2.11",
+    "season": "Winter (December 2026)",
+    "name": "The Winter House: Make Yourself at Home",
+    "mood": "Soft blue snow light at the windows, warm and lamp-lit inside: deep navy walls, cream wool rugs, timber beams and a fireplace glow. The end wall is lit by a single warm spotlight above a red velvet rope.",
+    "introPlaque": "December 2026. 2.11 made Music Assistant feel like home for everyone in it, from a proper welcome for new users to music that belongs to each person.",
+    "exhibits": [
+     {
+      "id": "setup-wizard",
+      "title": "The Welcome Wizard",
+      "area": "both",
+      "form": "painting",
+      "placement": "wing entrance",
+      "plaque": "The first thing new users now see: how would you like to use Music Assistant?",
+      "story": "A first-run wizard asks how you want to use Music Assistant, and your answer chooses a clean standard view or an expert view with every option. It then walks you through adding music sources and players one step at a time and ends with a recap, after which a short tour shows you around.",
+      "tourLine": "Fitting that this one hangs by the door. It's the welcome every new user gets now, instead of a maze of settings pages.",
+      "evidence": [
+       "https://www.music-assistant.io/blog/2026/12/16/music-assistant-2-11",
+       "https://github.com/music-assistant/frontend/pull/3157",
+       "https://github.com/music-assistant/frontend/pull/3280",
+       "https://github.com/music-assistant/frontend/pull/2791",
+       "https://github.com/music-assistant/server/pull/6403"
+      ],
+      "capture": {
+       "kind": "screenshot",
+       "how": "Start a fresh 2.11 server with an empty data dir (no providers, no users) and open the web UI root; the OnboardingWizard (components/onboarding) appears. Capture the IntentStep question 'How would you like to use Music Assistant?' as the main shot, plus the 'Add your music sources' step and the 'Finish setup' recap. Use a clean data folder, not the configured one.",
+       "needs": "Clean, fresh server install"
+      }
+     },
+     {
+      "id": "artist-album-pages",
+      "title": "Redesigned Artist and Album Pages",
+      "area": "frontend",
+      "form": "painting",
+      "placement": "left wall",
+      "plaque": "Full-width artwork and rows you arrange yourself, on every artist, album and track.",
+      "story": "Artist, album, track and playlist pages got a full-width artwork header and a redesign throughout. An artist page shows top tracks, albums, singles and EPs, similar artists and a biography, and a track page shows lyrics, other versions, similar songs and audio quality. 'Edit rows' lets you reorder or hide rows, remembered per page type.",
+      "tourLine": "This is where listeners spend most of their time, so it got the full makeover. Not one for biographies? Edit rows and hide it.",
+      "evidence": [
+       "https://www.music-assistant.io/blog/2026/12/16/music-assistant-2-11",
+       "https://github.com/music-assistant/frontend/pull/2758",
+       "https://github.com/music-assistant/frontend/pull/2802",
+       "https://github.com/music-assistant/frontend/pull/3290",
+       "https://github.com/music-assistant/frontend/pull/3016"
+      ],
+      "capture": {
+       "kind": "screenshot",
+       "how": "Open /artists/:provider/:itemId (route 'artist') for a well-known artist such as Queen, with a streaming and metadata provider enabled, and capture the full page including the hero header at desktop width. Second shot: press 'Edit rows' in the hero to show the reorder and hide controls. Optional companions: the album News Of The World (/albums/:provider/:itemId) and the track We Will Rock You (/tracks/:provider/:itemId), matching the blog.",
+       "needs": "Streaming provider with rich artist metadata (Spotify, Apple Music or YT Music)"
+      }
+     },
+     {
+      "id": "multichannel-players",
+      "title": "Pairs and Home Theaters as One",
+      "area": "server",
+      "form": "sculpture",
+      "placement": "left wall, on a plinth near the end wall",
+      "plaque": "Stereo pairs and home theatre sets now appear as one player, with their layout.",
+      "story": "Sonos stereo pairs and home theater sets, an Apple TV with its HomePods, and WiiM pairs now appear as one player with their channel layout instead of several entries. Sendspin speakers can form a stereo pair too, and Squeezebox and squeezelite players can play in sync with them.",
+      "tourLine": "Remember 'one speaker, one player' back in the spring hall? Same idea, one size up: a whole stereo pair becomes one.",
+      "evidence": [
+       "https://www.music-assistant.io/blog/2026/12/16/music-assistant-2-11",
+       "https://github.com/music-assistant/server/pull/7862",
+       "https://github.com/music-assistant/server/pull/7863",
+       "https://github.com/music-assistant/server/pull/7936",
+       "https://github.com/music-assistant/server/pull/7954",
+       "https://github.com/music-assistant/server/pull/7988"
+      ],
+      "capture": {
+       "kind": "none",
+       "how": "No screenshot. Built as a sculpture on a plinth.",
+       "needs": "none",
+       "sculptureIdea": "Two tall speaker towers, left and right, joined by a glowing ring that merges into a single floating player orb between them, with a small subwoofer cube underneath. The base plaque shows the channel layout: L / R / Sub."
+      }
+     },
+     {
+      "id": "marketplace",
+      "title": "The Marketplace",
+      "area": "both",
+      "form": "painting",
+      "placement": "right wall",
+      "plaque": "140+ sources, players and plugins on one page, with suggestions made at home.",
+      "story": "Cards and a single toolbar replace the long provider list. A Discover section suggests speakers already found on your network and plugins that pair with services you use, such as Spotify Connect once Spotify is added, says why each one is suggested and shows what is new in the release. The suggestions are worked out on your own server.",
+      "tourLine": "Add Spotify and it'll gently point you to Spotify Connect, and tell you why. None of that thinking leaves your house.",
+      "evidence": [
+       "https://www.music-assistant.io/blog/2026/12/16/music-assistant-2-11",
+       "https://github.com/music-assistant/server/pull/7706",
+       "https://github.com/music-assistant/server/pull/7718",
+       "https://github.com/music-assistant/server/pull/7728",
+       "https://github.com/music-assistant/frontend/pull/3187",
+       "https://github.com/music-assistant/frontend/pull/3347"
+      ],
+      "capture": {
+       "kind": "screenshot",
+       "how": "Open /settings/marketplace (route 'catalog', Catalog.vue) and capture the top of the page with the Discover suggestions, including the 'Found on your network' row (AirPlay, Chromecast, Sonos and similar). Second shot: scroll to the provider card grid with the toolbar visible.",
+       "needs": "Server on a network with discoverable speakers, a few providers already added (e.g. Spotify, so Spotify Connect is suggested)"
+      }
+     },
+     {
+      "id": "statistics",
+      "title": "Your Year in Music",
+      "area": "both",
+      "form": "painting",
+      "placement": "right wall, near the end wall",
+      "plaque": "Your listening in charts, top lists and a weekly heatmap, with a page per person.",
+      "story": "The Statistics page shows total plays, busiest day, peak hour, genres and release years, top tracks, albums, artists and playlists, and a weekday-by-hour heatmap, filtered by week, month or year. Each person in the home gets their own page, with a snapshot row on Discover.",
+      "tourLine": "No need to wait for an end-of-year recap. Everyone in the house gets their own, any day they like.",
+      "evidence": [
+       "https://www.music-assistant.io/blog/2026/12/16/music-assistant-2-11",
+       "https://github.com/music-assistant/server/pull/5700",
+       "https://github.com/music-assistant/frontend/pull/2526",
+       "https://github.com/music-assistant/frontend/pull/3505"
+      ],
+      "capture": {
+       "kind": "screenshot",
+       "how": "Open /statistics (route 'statistics', also reachable via 'All statistics' on the Discover statistics row) with the period set to 'Last 365 days'. Capture the plays-over-time summary card and the four cards (top artist, listening hours, top genre, release years); scroll for a second shot of the heatmap and top items table.",
+       "needs": "Substantial play history recorded on 2.11 (history only accumulates from 2.11 onward)"
+      }
+     },
+     {
+      "id": "sendspin-line-in",
+      "title": "Record Player Everywhere",
+      "area": "server",
+      "form": "centerpiece",
+      "placement": "room centre",
+      "plaque": "Plug a turntable into a Sendspin device and play it on any speaker in the house.",
+      "story": "Sendspin devices with an audio input, such as an ESPHome build with a line-in, show that input under Live sources. Name it 'Record player' and play it on any speaker or group, AirPlay, Cast and Sonos included, with an optional auto-start speaker on devices that detect a signal. The groundwork landed in 2.10, and 2.11 brought the first devices.",
+      "tourLine": "Put a record on in the living room and hear it in the kitchen, the bedroom, even the garden. Vinyl, meet the whole house.",
+      "evidence": [
+       "https://www.music-assistant.io/blog/2026/12/16/music-assistant-2-11",
+       "https://github.com/music-assistant/server/pull/7909",
+       "https://github.com/music-assistant/server/pull/8031",
+       "https://github.com/music-assistant/frontend/pull/3301"
+      ],
+      "capture": {
+       "kind": "none",
+       "how": "No screenshot. Built as a sculpture in the centre of the room.",
+       "needs": "none",
+       "sculptureIdea": "A turntable on a pedestal at the heart of a miniature house cut open like a dolls' house. As the record spins, glowing sound-wave ribbons travel along cables into speakers in each little room, which light up one by one. A small plaque on the turntable reads 'Live source: Record player'."
+      }
+     },
+     {
+      "id": "household-sharing",
+      "title": "Music for the Household",
+      "area": "both",
+      "form": "mona-lisa",
+      "placement": "end wall, behind a red velvet rope",
+      "plaque": "Every music source has an owner: keep it private, share it, or open it to all.",
+      "story": "Until 2.11, whoever connected a streaming account shared its library, recommendations and history with the whole home. Now every music source has an owner and a sharing setting, each person can connect their own accounts, and playback runs through the account of whoever pressed play. Favorites are personal, playlists are shared unless kept private, and a thumbs-down keeps music you dislike out of your radio, mixes and Autoplay.",
+      "tourLine": "Here she is. Every person in the house now has their own music: their own accounts, favourites and recommendations. So the kids can play their new favourite forty times without your Discover page noticing.",
+      "evidence": [
+       "https://www.music-assistant.io/blog/2026/12/16/music-assistant-2-11",
+       "https://github.com/music-assistant/server/pull/6255",
+       "https://github.com/music-assistant/server/pull/6267",
+       "https://github.com/music-assistant/server/pull/6284",
+       "https://github.com/music-assistant/server/pull/6285",
+       "https://github.com/music-assistant/server/pull/6297",
+       "https://github.com/music-assistant/server/pull/6299",
+       "https://github.com/music-assistant/frontend/pull/2834"
+      ],
+      "capture": {
+       "kind": "screenshot",
+       "how": "Household portrait triptych. Left and centre: the Discover page (or Statistics page) for two household members side by side, each with clearly different top artists. Right, smaller panel: the 'Access to Spotify' dialog (ProviderAccessDialog.vue, via the Access action in Settings > Music) with the Owner field and the Sharing select open. Needs 2-3 users created under Settings > Users, each with their own play history.",
+       "needs": "Admin login, 2-3 user accounts with their own listening, Spotify and/or Tidal from the configured data dir"
+      }
+     }
+    ]
+   }
+  ],
+  "reserve": [
+   {
+    "id": "background-tasks",
+    "title": "Background Tasks",
+    "release": "2.8",
+    "whyNot": "Useful and mentioned in the blog, but a list of running jobs is the least visitor-friendly piece in a packed spring wing."
+   },
+   {
+    "id": "mcp-server",
+    "title": "Talk to Your Music with an LLM",
+    "release": "2.9",
+    "whyNot": "An important first step for AI assistants, but it is abstract to show. The AI Radio DJ centerpiece already carries the AI thread, and 2.11 took MCP further."
+   },
+   {
+    "id": "acoustid-autotag",
+    "title": "Fix Missing Tags with AcoustID",
+    "release": "2.9",
+    "whyNot": "Charming sculpture idea, but a fix for a niche problem next to the bigger Audio Analysis pieces already in the summer wing."
+   },
+   {
+    "id": "per-player-volume-limits",
+    "title": "Player Volume Limits",
+    "release": "2.9",
+    "whyNot": "Practical and in the blog, but only a pair of settings fields. Too small for a wall."
+   },
+   {
+    "id": "cast-dashboards",
+    "title": "Cast Dashboards to Screens",
+    "release": "2.10",
+    "whyNot": "A great wall-of-TVs installation, but only a line in the 2.10 rundown, and the autumn wing already has two sculptures."
+   },
+   {
+    "id": "guided-setup",
+    "title": "Guided Setup Flows",
+    "release": "2.10",
+    "whyNot": "Real progress for setting up providers and players, but the 2.11 Welcome Wizard tells the easier-setup story in a more visible way."
+   },
+   {
+    "id": "sendspin-encrypted",
+    "title": "Sendspin: Encrypted and Two-Way",
+    "release": "2.10",
+    "whyNot": "No device could use the input role at release. That story pays off in the winter centerpiece, Record Player Everywhere."
+   },
+   {
+    "id": "dislike-personal-favorites",
+    "title": "Thumbs Down",
+    "release": "2.11",
+    "whyNot": "Part of the same household story, so it is told in the Mona Lisa's story and not hung on its own."
+   },
+   {
+    "id": "playlist-toolkit",
+    "title": "Playlist Workshop",
+    "release": "2.11",
+    "whyNot": "A useful bundle of smaller playlist tools (drag reorder, migrate, AI covers). The winter wall space went to bigger household pieces."
+   },
+   {
+    "id": "smart-fades-autoplay",
+    "title": "Seamless Blends",
+    "release": "2.11",
+    "whyNot": "Smart Fades already has its sculpture in the summer wing, and Smart Shuffle and Autoplay are on show in autumn. These are refinements of both."
+   },
+   {
+    "id": "ai-dj-mcp",
+    "title": "AI Voices and Assistants",
+    "release": "2.11",
+    "whyNot": "Builds on 2.10's AI Radio DJ, which already holds the autumn centerpiece, and on the earlier MCP plugin."
+   },
+   {
+    "id": "podcasts-audiobooks",
+    "title": "Podcasts and Audiobooks, Polished",
+    "release": "2.11",
+    "whyNot": "Lots of welcome touches (bookmarks, transcripts, episode pages), but they appeal to a narrower audience than the household features."
+   }
+  ]
+ },
+ "critique": {
+  "verdict": "The exhibition is solid and needs fixes, not a rework. I checked all 62 server PRs and 30 frontend PRs cited as evidence. Every one merged inside the right release window, and every server PR appears in the matching x.y.0 release notes. So nothing is in the wrong wing. Each in-scope headline from the four blog posts is either on the walls or in the reserve with a reasonable why-not. The mobile app, the community catalog and the other excluded items are correctly left out. Nearly all plaque and story claims match the blogs and PRs. One that looked doubtful, 'playlists are shared unless kept private', is confirmed by the server's new_playlist_access(), which shares new playlists with all members by default. The Mona Lisa pick is right. Music for the Household is the theme of the largest release (2,500+ changes), it changes the basic model for every home with more than one listener, and the statistics page carries the same per-person idea. Two things should change. Its 'why' wrongly calls Sendspin Bridges 'under-the-hood', and its painting is a settings dialog that looks too plain for the finale. Two other problems need fixing. The 2.8 sources wall leaves out Pandora. Several capture steps no longer work on a current build: Dashie Kiosk, KION and NFS are gone from the Marketplace, /search and /music-quiz/play now redirect elsewhere, and the 2.11 UI leaks into the 2.8 and 2.9 paintings. A design note, not an issue: three of the four room centrepieces are about Sendspin.",
+  "issues": [
+   {
+    "kind": "inaccurate",
+    "exhibitId": "new-sources-speakers",
+    "detail": "The plaque says 'nine new music sources', but the 2.8.0 release notes list ten. The list leaves out Pandora, which merged on 2026-01-04, after 2.7.0. Pandora is arguably the best-known name of the batch. The 2.8 blog skipped it too, so the release notes are the source to follow.",
+    "suggestion": "Add a Pandora tile and change the plaque and story to 'ten new music sources'.",
+    "evidence": "https://github.com/music-assistant/server/releases/tag/2.8.0, under 'New Providers': 'Add Pandora provider (by @OzGav in #2503)'. https://github.com/music-assistant/server/pull/2503 merged 2026-01-04, and 2.7.0 was published 2025-12-17."
+   },
+   {
+    "kind": "inaccurate",
+    "exhibitId": "new-sources-speakers",
+    "detail": "The main capture step will not work. It says to search the current Marketplace for each 2.8 arrival, but three of them are no longer there as default providers. Dashie Kiosk was removed in 2.10. KION Music moved to the opt-in community catalog on release day of 2.11, which is out of scope anyway. NFS was folded into Local files in 2.11. The current server's providers folder has no kion, nfs or dashie entries.",
+    "suggestion": "Make the fallback the main method: capture the Add provider dialog (AddProviderDialog.vue) on a 2.8.x server. Do not pull any tile from the community catalog.",
+    "evidence": "2.10.0 notes: 'Remove Dashie Kiosk player provider (by @jwlerch78 in #4192)'. Server commit f92ba9c (2026-12-16): 'Move KION Music to the community catalog (#9038)'. 2.11.0 notes: 'Turn SMB and NFS music sources into Local files sources'. https://github.com/music-assistant/server/releases/tag/2.11.0"
+   },
+   {
+    "kind": "inaccurate",
+    "exhibitId": "sonic-similarity-search",
+    "detail": "The capture step says to use 'Web UI > Search (/search)'. In the current frontend router, /search just redirects to /discover. Since 2.10, search opens as a command dialog (MediaSearch.vue). The same problem affects two other captures. Music Quiz points to /music-quiz/play, which now redirects to /guest; the in-round player view is at /guest/quiz (route 'guest-quiz'). The player bar step uses /home, which also redirects to /discover (this one is harmless).",
+    "suggestion": "Change the step to: open Search from the sidebar or bottom navigation, then type the descriptive phrase into the search dialog. Change the Music Quiz path to /guest/quiz (MusicQuizPlayerView).",
+    "evidence": "frontend src/plugins/router.ts has { path: \"/search\", redirect: \"/discover\" } and { path: \"/music-quiz/play\", redirect: \"/guest\" }. https://github.com/music-assistant/frontend/pull/2502 'Search command for desktop' merged 2026-08-19."
+   },
+   {
+    "kind": "inaccurate",
+    "exhibitId": "discover-page",
+    "detail": "Shots taken on a current 2.11 build will show 2.11 features in the 2.8 and 2.9 paintings. The Discover page now includes the 2.11 statistics teaser row, which belongs in the winter wing. Genre pages got the 2.11 full-width hero header, so the 2.8 'Explore by Genre' detail shot would show the 2.11 design.",
+    "suggestion": "Take the 2.8 and 2.9 screenshots (Discover, Genres, Shortcuts, Smart Playlists) on 2.8.x and 2.9.x server images. If that isn't possible, at least hide the statistics row and the 'Latest podcast episodes' row on Discover.",
+    "evidence": "frontend src/components/HomeWidgetRows.vue renders <StatisticsTeaserRow v-else-if=\"row.kind === 'statistics'\">. 2.11 blog: '@dmoo500 brought the new look to the radio, genre, and audiobook pages' (https://www.music-assistant.io/blog/2026/12/16/music-assistant-2-11)."
+   },
+   {
+    "kind": "inaccurate",
+    "exhibitId": "household-sharing",
+    "detail": "The pick itself is right, but the 'why' brushes off Sendspin Bridges as 'under-the-hood work that people notice only by its absence'. The 2.8 blog says the opposite: Bridges made mixed-brand sync groups possible for the first time, which is something users actively set up.",
+    "suggestion": "Reword the comparison. Sendspin Bridges unlocked something new for homes with mixed speaker brands, while household sharing changes the model for every home with more than one listener. Keep only Player Merging as the 'tidy-up' example.",
+    "evidence": "2.8 blog: 'This is the one we've all been waiting for. Before this release, if you wanted to group a Sonos speaker with a Google Nest (via Chromecast), you were out of luck.' https://www.music-assistant.io/blog/2026/03/25/music-assistant-2-8"
+   },
+   {
+    "kind": "weak",
+    "exhibitId": "household-sharing",
+    "detail": "The Mona Lisa painting is one modal settings dialog: 'Access to Spotify' with an Owner field and a Sharing dropdown. That is a thin image for the finale behind the velvet rope, and the tour line admits 'It looks modest'. The story is about the people in the house, and the shot shows none of them.",
+    "suggestion": "Make it a composite 'household portrait'. Put the same Discover page or Statistics page side by side for two members, each with different top artists, and frame the sharing dialog as a small panel below. Another option is a triptych: the admin's sources, a member's 'Your sources / Shared with you', and the sharing dialog.",
+    "evidence": "The capture step: 'use the Access action on the Spotify source to open the Access to Spotify dialog (ProviderAccessDialog.vue)'. The tourLine: 'It looks modest, just an owner and a sharing setting'. The 2.11 blog says 'statistics are kept per person: everyone in the home gets their own page'."
+   },
+   {
+    "kind": "weak",
+    "exhibitId": "player-merging",
+    "detail": "The museum's first painting is an info notice on the output-protocols settings page. That is a text box, and it doesn't show the before-and-after the story depends on. The team's own blog image tells the story far better: the Settings > Players card grid, where each speaker is a single card carrying AIRPLAY, CHROMECAST, SENDSPIN and DLNA badges.",
+    "suggestion": "Make the main shot the Settings > Players grid (/settings/players) with speakers carrying several protocol badges, like the blog image. Or make it a before/after diptych: three entries for the same soundbar on 2.7, and one on 2.8.",
+    "evidence": "https://www.music-assistant.io/images/blog/2026/03/25/music-assistant-2-8/image1.webp (alt 'Player Merging') shows the Settings / Players grid with protocol chips on each card."
+   },
+   {
+    "kind": "weak",
+    "exhibitId": "party-mode-dashboard",
+    "detail": "The plaque and story are about guests: they scan the code, search, add songs and spend credits to boost a track. But both diptych panels (Party Mode and Karaoke) show the same host dashboard, with the same QR code and track stack. The guest phone view, which is the actual feature, appears nowhere.",
+    "suggestion": "Add a phone-sized inset of the guest view (PartyGuestView.vue at /guest/party) showing search and the boost or credits control. Or swap one diptych panel for it and show Karaoke as the dashboard's lit-up mode.",
+    "evidence": "2.8 blog: 'Your guests simply scan a QR code ... They can search your library, add tracks to the queue, and even use credits to \"boost\" songs to the top.' frontend src/plugins/router.ts has route 'guest-party' pointing to PartyGuestView.vue."
+   },
+   {
+    "kind": "scope",
+    "exhibitId": "sendspin-line-in",
+    "detail": "The story names the Sendspin Mac app as one of the input devices. That is a separate desktop app from the Sendspin project, not part of the MA server or web UI. It is exactly the kind of companion or ecosystem item the brief excludes. Naming third-party hardware (Apollo CAST PRO-1) also pushes the plaque toward ecosystem promotion.",
+    "suggestion": "Describe the server feature in general terms: 'a Sendspin device with a line-in, such as an ESPHome build'. Drop the Mac app and the product name from the story.",
+    "evidence": "2.11 blog: 'And if the music is already on your Mac, the Sendspin app for Mac (https://github.com/Sendspin/sendspin-mac) can stream it to your speakers too.'"
+   }
+  ]
+ },
+ "verified": [
+  {
+   "release": "2.8",
+   "releaseTheme": "2.8 (\"Let's get this party started\") merges multi-protocol speakers into one player, bridges Sonos/Chromecast/AirPlay via Sendspin, and adds Party mode with karaoke plus a full Genres system.",
+   "blogUrl": "https://www.music-assistant.io/blog/2026/03/25/music-assistant-2-8",
+   "kept": [
+    {
+     "id": "party-mode-dashboard",
+     "title": "Party Mode Jukebox",
+     "area": "both",
+     "summary": "Turn any screen into a party dashboard; guests scan a QR code and queue songs.",
+     "story": "A jukebox-style dashboard shows played, current and upcoming tracks, with a QR code that lets guests into a guest-only interface without logins or app installs. Guests can search, add to the queue and spend credits to boost songs, while the host stays in control via throttling settings.",
+     "evidence": [
+      "https://github.com/music-assistant/server/pull/2911",
+      "https://github.com/music-assistant/server/pull/3350",
+      "https://github.com/music-assistant/server/pull/3471",
+      "https://www.music-assistant.io/blog/2026/03/25/music-assistant-2-8"
+     ],
+     "blogHighlighted": true,
+     "impact": 10,
+     "visual": "screenshot",
+     "screenshotHow": "Enable the Party plugin (Settings > Providers > Add provider > Party) and assign it a player, then open the fullscreen dashboard at the /party route (view PartyDashboardView, route name 'party'; it redirects to Discover if the plugin is off). Have a few tracks played, one playing and several queued so the jukebox carousel and the QR code are visible. Capture at desktop or tablet width.",
+     "needs": "Party plugin enabled, a player, some queued tracks"
+    },
+    {
+     "id": "karaoke-lyrics",
+     "title": "Karaoke Mode",
+     "area": "both",
+     "summary": "Full-screen lyrics highlighted line by line on the party dashboard.",
+     "story": "With Karaoke enabled, the Party dashboard shows full-screen lyrics that highlight each line as it plays, with the QR code in the corner. A karaoke option was added to the lyrics viewer for Party too. Ideal for a living-room singalong.",
+     "evidence": [
+      "https://github.com/music-assistant/server/pull/3363",
+      "https://github.com/music-assistant/server/pull/3404",
+      "https://www.music-assistant.io/blog/2026/03/25/music-assistant-2-8"
+     ],
+     "blogHighlighted": true,
+     "impact": 8,
+     "visual": "screenshot",
+     "screenshotHow": "Open /party (PartyDashboardView) with Karaoke enabled in the Party plugin settings (Settings > Providers > Party). Play a track with synced lyrics (e.g. via the LRCLib lyrics source) and capture the karaoke layout: QR top-left, big lyrics centred with the current line highlighted, track stack at the bottom.",
+     "needs": "Party plugin with karaoke enabled, a track with synced lyrics"
+    },
+    {
+     "id": "player-merging",
+     "title": "One Speaker, One Player",
+     "area": "server",
+     "summary": "AirPlay, Chromecast and DLNA versions of the same speaker merge into a single player.",
+     "story": "Speakers supporting several protocols used to show up as multiple players. 2.8 identifies them as one physical speaker and shows a single player, with protocol handling behind the scenes. It is a breaking change: players are reset and Home Assistant entity ids may change.",
+     "evidence": [
+      "https://github.com/music-assistant/server/pull/3150",
+      "https://www.music-assistant.io/blog/2026/03/25/music-assistant-2-8"
+     ],
+     "blogHighlighted": true,
+     "impact": 10,
+     "visual": "screenshot",
+     "screenshotHow": "With a multi-protocol speaker (e.g. soundbar reachable via AirPlay and Cast/DLNA) on the network, open the player selector from the speaker button in the bottom player bar and show the single entry for that speaker. Alternatively open Settings > Players (EditPlayer view) for the merged player showing its protocols.",
+     "needs": "A speaker exposing 2+ protocols (AirPlay + Chromecast/DLNA)"
+    },
+    {
+     "id": "sendspin-bridges",
+     "title": "Sendspin Bridges",
+     "area": "server",
+     "summary": "Sonos, Chromecast and AirPlay devices join one cross-brand synced group.",
+     "story": "Sendspin bridges wrap Chromecast and AirPlay devices as Sendspin players so mixed brands can be grouped in perfect sync, which was previously impossible (e.g. Sonos plus Google Nest). The blog calls it the one everyone was waiting for. Sendspin also got a major server rewrite (4.0) and a proxy for the web player.",
+     "evidence": [
+      "https://github.com/music-assistant/server/pull/3255",
+      "https://github.com/music-assistant/server/pull/3188",
+      "https://github.com/music-assistant/server/pull/3158",
+      "https://github.com/music-assistant/server/pull/2840",
+      "https://www.music-assistant.io/blog/2026/03/25/music-assistant-2-8"
+     ],
+     "blogHighlighted": true,
+     "impact": 9,
+     "visual": "sculpture",
+     "screenshotHow": "Sculpture: a ring of differently shaped speakers (a cylindrical smart speaker, a bar, a puck) in different brand colours, linked by glowing synchronized sound-wave arcs passing through a central bridge arch that pulses in unison.",
+     "needs": "none"
+    },
+    {
+     "id": "genres-explorer",
+     "title": "Explore by Genre",
+     "area": "both",
+     "summary": "A Genres library page to play music by genre with one click.",
+     "story": "Genres become first-class library items with their own library page, detail pages, aliases (e.g. indie rock maps to Rock), favorites and play buttons. Genres can be merged, linked and managed in settings, so finding a vibe is quick.",
+     "evidence": [
+      "https://github.com/music-assistant/server/pull/3164",
+      "https://github.com/music-assistant/frontend/pull/1459",
+      "https://github.com/music-assistant/server/pull/3236",
+      "https://github.com/music-assistant/server/pull/3453",
+      "https://www.music-assistant.io/blog/2026/03/25/music-assistant-2-8"
+     ],
+     "blogHighlighted": true,
+     "impact": 9,
+     "visual": "screenshot",
+     "screenshotHow": "Open the Genres library view (route /genres, LibraryGenres.vue, from the library menu) on a library with many tagged tracks and capture the genre grid. A second shot: a genre detail page (GenreDetails.vue) with its play button and overview rows; optionally Settings > Music > Genres (genremanagement).",
+     "needs": "Library with tagged tracks (local or streaming)"
+    },
+    {
+     "id": "background-tasks",
+     "title": "Background Tasks",
+     "area": "both",
+     "summary": "See and schedule what Music Assistant does behind the scenes.",
+     "story": "A dedicated Background Tasks section in Settings shows running tasks such as library syncs and lets you schedule them at a set time, for example so a daily podcast is ready for your morning coffee.",
+     "evidence": [
+      "https://github.com/music-assistant/server/pull/3426",
+      "https://github.com/music-assistant/frontend/pull/1606",
+      "https://www.music-assistant.io/blog/2026/03/25/music-assistant-2-8"
+     ],
+     "blogHighlighted": true,
+     "impact": 6,
+     "visual": "screenshot",
+     "screenshotHow": "Open Settings > System > Background tasks (route /settings/system/tasks, BackgroundTasks.vue, needs admin) while a provider library sync is running (trigger Sync on a provider); capture the task list with running and scheduled entries.",
+     "needs": "A provider mid-sync, admin user"
+    },
+    {
+     "id": "new-sources-speakers",
+     "title": "New Sources & Speakers",
+     "area": "server",
+     "summary": "Nine new music sources plus HEOS and Dashie Kiosk players and the AriaCast plugin.",
+     "story": "2.8 adds music sources Bandcamp, SomaFM, ORF Radiothek, Yandex Music, YouSee Musik, Zvuk, KION, Emby and NFS shares, plus HEOS and Dashie Kiosk player providers and the AriaCast receiver plugin. Fans of niche services can finally plug them in.",
+     "evidence": [
+      "https://github.com/music-assistant/server/pull/2871",
+      "https://github.com/music-assistant/server/pull/2981",
+      "https://github.com/music-assistant/server/pull/2986",
+      "https://github.com/music-assistant/server/pull/3180",
+      "https://github.com/music-assistant/server/pull/3276",
+      "https://www.music-assistant.io/blog/2026/03/25/music-assistant-2-8"
+     ],
+     "blogHighlighted": true,
+     "impact": 7,
+     "visual": "screenshot",
+     "screenshotHow": "Open Settings > Providers and click Add provider (AddProviderDialog.vue); search for a few characters so Bandcamp, SomaFM, Emby or HEOS are visible in the list.",
+     "needs": "none beyond a running server"
+    },
+    {
+     "id": "save-queue-playlist",
+     "title": "Save Queue as Playlist",
+     "area": "both",
+     "summary": "Turn whatever is queued into a playlist in one action.",
+     "story": "A new queue menu action, 'Add queue to playlist...', saves the current queue to a new or existing playlist. Playlists can now also hold radio stations and other media types such as podcast episodes and audiobooks.",
+     "evidence": [
+      "https://github.com/music-assistant/frontend/pull/1456",
+      "https://github.com/music-assistant/server/pull/3149",
+      "https://github.com/music-assistant/server/pull/2951",
+      "https://github.com/music-assistant/server/pull/3216",
+      "https://github.com/music-assistant/frontend/pull/1504"
+     ],
+     "blogHighlighted": false,
+     "impact": 6,
+     "visual": "screenshot",
+     "screenshotHow": "Open the queue panel (queue button in the bottom player bar) with several tracks, open the queue's three-dot menu and choose 'Add queue to playlist...'; capture the resulting dialog (CreatePlaylistDialog.vue).",
+     "needs": "Any player with a populated queue"
+    },
+    {
+     "id": "settings-redesign",
+     "title": "Refreshed Settings Screens",
+     "area": "frontend",
+     "summary": "Rebuilt settings, players, providers and user management pages with loading skeletons.",
+     "story": "Players, providers, settings and user-management screens were rebuilt with new UI components, and library views gained loading skeletons. The sidebar can now sit on either side and the mobile bottom navigation returned with players and menu buttons.",
+     "evidence": [
+      "https://github.com/music-assistant/frontend/pull/1332",
+      "https://github.com/music-assistant/frontend/pull/1337",
+      "https://github.com/music-assistant/frontend/pull/1336",
+      "https://github.com/music-assistant/frontend/pull/1432",
+      "https://github.com/music-assistant/frontend/pull/1443",
+      "https://github.com/music-assistant/frontend/pull/1331"
+     ],
+     "blogHighlighted": false,
+     "impact": 5,
+     "visual": "screenshot",
+     "screenshotHow": "Open Settings > Players and Settings > Providers at desktop width with several players and providers configured; capture the redesigned list/cards. Optionally Settings > Users (user management).",
+     "needs": "A few players and providers configured"
+    },
+    {
+     "id": "airplay-pairing",
+     "title": "AirPlay 2 Pairing",
+     "area": "server",
+     "summary": "Password and PIN pairing for protected AirPlay 2 receivers.",
+     "story": "AirPlay 2 receivers that require a password or PIN can now be paired directly in Music Assistant, and PIN pairing was extended beyond Apple TV to other devices such as TVs. Latency can also be configured for fine sync.",
+     "evidence": [
+      "https://github.com/music-assistant/server/pull/3325",
+      "https://github.com/music-assistant/server/pull/3165",
+      "https://github.com/music-assistant/server/pull/3210",
+      "https://www.music-assistant.io/blog/2026/03/25/music-assistant-2-8"
+     ],
+     "blogHighlighted": true,
+     "impact": 4,
+     "visual": "sculpture",
+     "screenshotHow": "Sculpture: a pedestal with a small glowing speaker behind a translucent padlock; a floating 4-digit PIN pad unlocks it and emits a ripple of light.",
+     "needs": "none"
+    },
+    {
+     "id": "secure-login-tokens",
+     "title": "Smarter Sign-in",
+     "area": "both",
+     "summary": "JWT sessions, short-code sign-in and an improved Login with Home Assistant flow.",
+     "story": "Authentication moves to JWT tokens with sliding-window refresh, a generic short-code authentication system was added, and Login with Home Assistant now works on mobile and in iframes.",
+     "evidence": [
+      "https://github.com/music-assistant/server/pull/2891",
+      "https://github.com/music-assistant/server/pull/3078",
+      "https://github.com/music-assistant/server/pull/2847",
+      "https://github.com/music-assistant/frontend/pull/1316"
+     ],
+     "blogHighlighted": false,
+     "impact": 4,
+     "visual": "sculpture",
+     "screenshotHow": "Sculpture: a gatehouse with a glowing key-shaped token passing through a turnstile that renews its light ring as visitors pass.",
+     "needs": "none"
+    },
+    {
+     "id": "audiobook-podcast-upgrades",
+     "title": "Audiobooks & Podcasts Grow Up",
+     "area": "server",
+     "summary": "Audible podcasts, Audiobookshelf playlist sync and a playback speed API.",
+     "story": "Audible gains podcasts and browsing by author, series and narrator, Audiobookshelf playlists sync into Music Assistant, iTunes podcasts sync at a time you choose, and a new API sets playback speed.",
+     "evidence": [
+      "https://github.com/music-assistant/server/pull/2881",
+      "https://github.com/music-assistant/server/pull/3207",
+      "https://github.com/music-assistant/server/pull/3198",
+      "https://github.com/music-assistant/server/pull/3308"
+     ],
+     "blogHighlighted": false,
+     "impact": 5,
+     "visual": "screenshot",
+     "screenshotHow": "Open Audiobooks (LibraryAudiobooks.vue) or Podcasts from the library menu with an Audible or Audiobookshelf provider configured and capture the library grid or an audiobook detail page.",
+     "needs": "Audible or Audiobookshelf provider"
+    },
+    {
+     "id": "smart-player-select",
+     "title": "Smarter Player Picker",
+     "area": "frontend",
+     "summary": "One sorted list of all players, playing ones first.",
+     "story": "The player selector no longer hides players behind collapsed 'all players' and 'all groups' sections. Playing and recently used players rise to the top, and the footer shows the speaker with a wave animation while playing.",
+     "evidence": [
+      "https://github.com/music-assistant/frontend/pull/1300",
+      "https://github.com/music-assistant/frontend/pull/1341"
+     ],
+     "blogHighlighted": false,
+     "impact": 4,
+     "visual": "screenshot",
+     "screenshotHow": "With several players, one playing, click the speaker button in the bottom player bar to open the player selector; capture the full sorted list with the playing player on top.",
+     "needs": "Several players, one currently playing"
+    }
+   ],
+   "dropped": [],
+   "corrections": [
+    "Release notes body for tag 2.8.0 is mislabeled (lists 'changes since 2.9.13'), so verification used the blog, PR merge dates (2.7.0 shipped 2026-12-17; all PRs merged Dec 18 2025 to Mar 25 2026) and PR bodies.",
+    "background-tasks: evidence PR 3308 is the iTunes podcast sync-time PR; replaced with server 3426 (background task controller) and frontend 1606 (settings view); screenshotHow fixed to Settings > System > Background tasks (/settings/system/tasks).",
+    "player-merging: removed frontend PR 1300 (it is the player-select sort PR, not merging).",
+    "sendspin-bridges: removed unverified '24/32-bit audio' claim; PR 3158 only mentions a rewrite and a manual sample rate/bit depth player option.",
+    "new-sources-speakers: 'Thirteen' overstated; blog lists nine music sources (Pandora is not in the blog and its PR is not highlighted), so Pandora dropped; replaced the release URL evidence with actual provider PRs; Yandex Music name corrected.",
+    "save-queue-playlist: removed unverified 'move to end of queue' claim; added server PR 3216 (multi-media-type playlists); menu label is 'Add queue to playlist...'.",
+    "settings-redesign: removed unverified profile/About redesign and 'bottom nav with search'; bottom nav is mobile with players/menu buttons; removed duplicated footer-wave claim (kept in smart-player-select).",
+    "airplay-pairing: 'Apple TVs or shared HomePods' not supported by PRs; PIN auth extended beyond Apple TV to e.g. LG TV.",
+    "secure-login-tokens: removed unverified claim that short codes power guest/device sign-in.",
+    "audiobook-podcast-upgrades: removed unverified 'playback sessions' for Audiobookshelf.",
+    "genres-explorer: removed 'mood' and 'hide genres' overstatements, Compass icon claim unverified; real routes /genres, genre detail, settings/music/genres.",
+    "party-mode/karaoke: screenshotHow now cites real route /party (PartyDashboardView, gated on the party plugin) and karaoke layout.",
+    "No additions: blog headings are all covered; other new-feature PRs in the window (Apple Music playlist folders, OGG radio, MusicCast player options) are not major."
+   ]
+  },
+  {
+   "release": "2.9",
+   "releaseTheme": "With the audio ecosystem solid, 2.9 turns to the music itself: a revamped Discover page, Smart Playlists, Audio Analysis (smart fades, sonic similarity, AcoustID), sidebar shortcuts, and Sendspin visualizers that sync lights to music.",
+   "blogUrl": "https://www.music-assistant.io/blog/2026/06/10/music-assistant-2-9/",
+   "kept": [
+    {
+     "id": "smart-playlists",
+     "title": "Smart Playlists",
+     "area": "both",
+     "summary": "Set rules or seeds once and the playlist builds and refreshes itself.",
+     "story": "The new Smart Playlist plugin builds self-updating playlists from rules you set on your library (such as genre, year, rating or how recently a track was played), or discovers new music from seed tracks, artists, albums or playlists. It turns playlist curation into a set-and-forget recipe, with optional AI-written descriptions.",
+     "evidence": [
+      "https://www.music-assistant.io/blog/2026/06/10/music-assistant-2-9/",
+      "https://github.com/music-assistant/server/pull/3630",
+      "https://github.com/music-assistant/server/pull/4012",
+      "https://github.com/music-assistant/server/pull/4144",
+      "https://github.com/music-assistant/frontend/pull/1818"
+     ],
+     "blogHighlighted": true,
+     "impact": 9,
+     "visual": "screenshot",
+     "screenshotHow": "Web UI > Library > Playlists (/playlists). Use the create/add button and choose 'Create Smart Playlist' (as in the blog's own screenshot). Capture the dialog with a name filled in, the 'From My Library' source selected and 2-3 rules added (e.g. Genre contains Indie Rock, Year between 1990 and 1999, last played more than 30 days ago). Alternative shot: the 'Discover' source with a few seeds picked. Requires the Smart Playlists plugin enabled under Settings > Providers.",
+     "needs": "Smart Playlists plugin enabled; a library with some tracks"
+    },
+    {
+     "id": "discover-page",
+     "title": "Your Personal Discover Page",
+     "area": "frontend",
+     "summary": "A redesigned Discover page with Top Picks and recommendation shelves.",
+     "story": "The Discover page was rebuilt with new editorial tiles, a Top Picks hero with fanart and a refresh button, plus shelves such as genre Hits playlists, new tracks and new albums. Music is waiting when you open the app, like a record-store clerk who knows your taste. The team calls it the first step of a gradual redesign.",
+     "evidence": [
+      "https://www.music-assistant.io/blog/2026/06/10/music-assistant-2-9/",
+      "https://github.com/music-assistant/frontend/pull/1842",
+      "https://github.com/music-assistant/frontend/pull/1854",
+      "https://github.com/music-assistant/frontend/pull/1901"
+     ],
+     "blogHighlighted": true,
+     "impact": 9,
+     "visual": "screenshot",
+     "screenshotHow": "Web UI > Discover (/discover), the default landing page, desktop width. Scroll so the Top Picks hero (with its refresh button) and the Hits genre playlists, New Tracks and New Albums rows are visible. Needs a streaming provider with recommendations (e.g. Tidal, Apple Music, Spotify) plus some listening history.",
+     "needs": "Streaming provider(s) such as Tidal or Apple Music with recommendations; listening history"
+    },
+    {
+     "id": "smart-fades-beat-matching",
+     "title": "Beat-Matched Smart Fades",
+     "area": "server",
+     "summary": "Beat detection times crossfades so songs blend seamlessly.",
+     "story": "The new Audio Analysis provider type runs beat detection on tracks so smart crossfades can be timed precisely, now with gradual timestretching. Transitions between songs feel like a DJ mix. The same beat analysis also powers the Hue light sync.",
+     "evidence": [
+      "https://www.music-assistant.io/blog/2026/06/10/music-assistant-2-9/",
+      "https://github.com/music-assistant/server/pull/3509",
+      "https://github.com/music-assistant/server/pull/3636",
+      "https://github.com/music-assistant/server/pull/3737"
+     ],
+     "blogHighlighted": true,
+     "impact": 8,
+     "visual": "sculpture",
+     "screenshotHow": "Two vinyl records on turntables whose grooves glow and pulse; as the visitor walks between them a light beam crossfades from one to the other, with waveform ribbons aligning on matching beats like a DJ mix.",
+     "needs": "none"
+    },
+    {
+     "id": "sonic-similarity-search",
+     "title": "Search by How Music Sounds",
+     "area": "both",
+     "summary": "Radio mode for local libraries and natural-language search by sound.",
+     "story": "Sonic Analysis and the Sonic Similarity plugin analyse local audio files so Radio Mode and Don't Stop the Music work without a streaming service. The blog also highlights searching a local library in natural language, describing how music sounds rather than its name. A big win for local-library owners.",
+     "evidence": [
+      "https://www.music-assistant.io/blog/2026/06/10/music-assistant-2-9/",
+      "https://github.com/music-assistant/server/pull/3795",
+      "https://github.com/music-assistant/server/pull/3943",
+      "https://github.com/music-assistant/server/pull/4053",
+      "https://github.com/music-assistant/frontend/pull/1673"
+     ],
+     "blogHighlighted": true,
+     "impact": 8,
+     "visual": "screenshot",
+     "screenshotHow": "Web UI > Search (/search) with the Sonic Similarity plugin enabled and a local library analysed. Type a descriptive phrase such as 'mellow acoustic evening' and capture the track results. Fallback shot: Settings > Audio Analysis page (the Audio Analysis providers entry in the settings menu) showing Smart Fades and Sonic Analysis with analysis progress.",
+     "needs": "Local music library; Sonic Analysis and Sonic Similarity plugins enabled and analysis finished"
+    },
+    {
+     "id": "acoustid-autotag",
+     "title": "Fix Missing Tags with AcoustID",
+     "area": "server",
+     "summary": "Fingerprints untagged audio and pulls the right metadata from MusicBrainz.",
+     "story": "The AcoustID audio analysis provider detects the acoustic fingerprint of tracks with missing metadata, matches it to a MusicBrainz ID and pulls in the right tags. Old digitised CD collections finally look right without manual editing.",
+     "evidence": [
+      "https://www.music-assistant.io/blog/2026/06/10/music-assistant-2-9/",
+      "https://github.com/music-assistant/server/pull/3892",
+      "https://github.com/music-assistant/server/pull/4154"
+     ],
+     "blogHighlighted": true,
+     "impact": 6,
+     "visual": "sculpture",
+     "screenshotHow": "A scratched anonymous CD on a pedestal; a sound-wave fingerprint beam scans it and a tag label (title, artist, album art) materialises and attaches, with a MusicBrainz-style identifier floating above.",
+     "needs": "none"
+    },
+    {
+     "id": "sendspin-visualizer-hue-sync",
+     "title": "Lights That Dance to Your Music",
+     "area": "server",
+     "summary": "Sendspin visualizers and Hue light sync match your room to the music.",
+     "story": "Sendspin gains a visualizer role and a new Hue Light Sync plugin that syncs Philips Hue lights to the rhythm of a track, using the smart fades beat analysis. Visualizer clients can also display track art and info. The living room becomes a dance floor.",
+     "evidence": [
+      "https://www.music-assistant.io/blog/2026/06/10/music-assistant-2-9/",
+      "https://github.com/music-assistant/server/pull/3627",
+      "https://github.com/music-assistant/server/pull/4042",
+      "https://github.com/music-assistant/server/pull/3917"
+     ],
+     "blogHighlighted": true,
+     "impact": 9,
+     "visual": "sculpture",
+     "screenshotHow": "A darkened room installation: a floating spectrum-analyser wall and a ring of ceiling light bulbs whose colours pulse with a looping beat, tinted from the album art palette; walking in triggers the show.",
+     "needs": "none"
+    },
+    {
+     "id": "shortcuts",
+     "title": "Pinned Shortcuts",
+     "area": "frontend",
+     "summary": "Pin media items to the sidebar for one-click access.",
+     "story": "The formerly empty space in the navigation menu now holds your shortcuts. Pin playlists, artists, albums, tracks, radios, podcasts, audiobooks or genres from the context menu ('Add to shortcuts'), and reorder them with move up/down. Favourites get a permanent one-click home.",
+     "evidence": [
+      "https://www.music-assistant.io/blog/2026/06/10/music-assistant-2-9/",
+      "https://github.com/music-assistant/frontend/pull/1780",
+      "https://github.com/music-assistant/frontend/pull/1826",
+      "https://github.com/music-assistant/frontend/pull/1892"
+     ],
+     "blogHighlighted": true,
+     "impact": 7,
+     "visual": "screenshot",
+     "screenshotHow": "Web UI > Library > Tracks (/tracks): right-click a track (or open its three-dot menu) and capture the 'Add to shortcuts' item highlighted, as in the blog image. Second shot after pinning 4-5 mixed items (playlist, album, artist, radio) showing the Shortcuts section in the left navigation sidebar at desktop width.",
+     "needs": "Library with tracks/albums/playlists"
+    },
+    {
+     "id": "mcp-server",
+     "title": "Talk to Your Music with an LLM",
+     "area": "server",
+     "summary": "A built-in MCP server lets AI assistants control Music Assistant.",
+     "story": "The new FastMCP Server plugin provider exposes Music Assistant as a Model Context Protocol server for MCP-aware LLM clients, with presets for OpenClaw and Hermes. The Home Assistant plugin also gained AI_QUERY and TTS. Ask your AI to play something and the jukebox responds.",
+     "evidence": [
+      "https://www.music-assistant.io/blog/2026/06/10/music-assistant-2-9/",
+      "https://github.com/music-assistant/server/pull/3858",
+      "https://github.com/music-assistant/server/pull/4019",
+      "https://github.com/music-assistant/server/pull/3607"
+     ],
+     "blogHighlighted": true,
+     "impact": 7,
+     "visual": "sculpture",
+     "screenshotHow": "A glowing robot head on a pedestal with a speech bubble, connected by a luminous cable to a jukebox; speaking commands makes the jukebox lights and queue cards respond.",
+     "needs": "none"
+    },
+    {
+     "id": "new-sources-speakers",
+     "title": "New Sources & Speakers",
+     "area": "server",
+     "summary": "WebDAV, QQ Music, NTS, MusicMe, NetEase plus WiiM, MPD, Samsung WAM and local audio out.",
+     "story": "2.9 adds music sources (WebDAV, QQ Music, Mother Earth Radio, MusicMe, NetEase Cloud Music, NTS Radio) and player support (WiiM, MSX Bridge, MPD, Samsung WAM, Local Audio Out). It widens the range of music and devices that work out of the box.",
+     "evidence": [
+      "https://www.music-assistant.io/blog/2026/06/10/music-assistant-2-9/",
+      "https://github.com/music-assistant/server/pull/2484",
+      "https://github.com/music-assistant/server/pull/2947",
+      "https://github.com/music-assistant/server/pull/3585",
+      "https://github.com/music-assistant/server/pull/3722"
+     ],
+     "blogHighlighted": true,
+     "impact": 7,
+     "visual": "screenshot",
+     "screenshotHow": "Web UI > Settings > Providers, click 'Add provider' to open the provider picker and capture it with the new entries (WebDAV, QQ Music, NTS Radio, MusicMe, NetEase Cloud Music, WiiM, MPD, Samsung WAM) visible; scroll or take two shots to cover music vs player providers.",
+     "needs": "A 2.9+ server"
+    },
+    {
+     "id": "per-player-volume-limits",
+     "title": "Player Volume Limits",
+     "area": "both",
+     "summary": "Set minimum and maximum volume per player so nothing is too loud or quiet.",
+     "story": "Each player can be given a minimum and maximum volume (advanced player settings). The 0-100 slider is mapped onto that range, including in groups, so nothing gets accidentally too loud or too quiet.",
+     "evidence": [
+      "https://www.music-assistant.io/blog/2026/06/10/music-assistant-2-9/",
+      "https://github.com/music-assistant/server/pull/3360",
+      "https://github.com/music-assistant/frontend/pull/1569"
+     ],
+     "blogHighlighted": true,
+     "impact": 5,
+     "visual": "screenshot",
+     "screenshotHow": "Web UI > Settings > Players, open a player's settings (edit/pencil), turn on 'Show advanced settings' and scroll to the volume control section; capture Minimum volume and Maximum volume set (e.g. 10 and 60).",
+     "needs": "Any player"
+    },
+    {
+     "id": "playback-speed",
+     "title": "Podcast & Audiobook Speed",
+     "area": "both",
+     "summary": "Change playback speed (0.5x to 3x) for podcasts and audiobooks.",
+     "story": "While an audiobook or podcast episode plays, a 'Change playback speed' item in the player menu opens a slider with 1x, 1.25x, 1.5x, 2x and 3x presets. The speed is applied server-side, so it works with every player. Progress and resume position stay in original-content time.",
+     "evidence": [
+      "https://www.music-assistant.io/blog/2026/06/10/music-assistant-2-9/",
+      "https://github.com/music-assistant/server/pull/3939",
+      "https://github.com/music-assistant/frontend/pull/1787"
+     ],
+     "blogHighlighted": true,
+     "impact": 5,
+     "visual": "screenshot",
+     "screenshotHow": "Web UI with an audiobook (Library > Audiobooks) or podcast episode playing: open the player bar/full-screen player overflow menu, choose 'Change playback speed' and capture the dialog with the slider at about 1.5x and the preset buttons.",
+     "needs": "An audiobook or podcast episode in the library"
+    },
+    {
+     "id": "playlist-export",
+     "title": "Playlist Export",
+     "area": "both",
+     "summary": "Export a playlist to an M3U8 file to back up or move it.",
+     "story": "A new 'Export playlist' menu action downloads a playlist as an M3U8 file with rich metadata. The server also gained import/export services that can re-match tracks across providers, which helps with backups and migrations between instances or services (import has no UI yet).",
+     "evidence": [
+      "https://github.com/music-assistant/frontend/pull/1661",
+      "https://github.com/music-assistant/server/pull/3387"
+     ],
+     "blogHighlighted": false,
+     "impact": 4,
+     "visual": "screenshot",
+     "screenshotHow": "Web UI > Library > Playlists (/playlists), open a playlist with tracks, open the three-dot menu and capture the 'Export playlist' item.",
+     "needs": "A playlist with tracks"
+    },
+    {
+     "id": "single-artist-view",
+     "title": "One Artist, Cleaner Listings",
+     "area": "both",
+     "summary": "Artist pages separate library and top listings, each with a provider filter.",
+     "story": "On the artist detail page, library albums, library tracks, top albums and top tracks are now clearly separated listings, each with its own provider filter. Cleaner browsing for libraries that span several services.",
+     "evidence": [
+      "https://github.com/music-assistant/frontend/pull/1829",
+      "https://github.com/music-assistant/server/pull/4039"
+     ],
+     "blogHighlighted": false,
+     "impact": 5,
+     "visual": "screenshot",
+     "screenshotHow": "Web UI > Library > Artists (/artists), open an artist present in 2+ providers (e.g. Spotify and local); capture the detail page showing the separate Albums / Tracks / Top Albums / Top Tracks sections with a provider filter open.",
+     "needs": "Two or more music providers with overlapping artists"
+    }
+   ],
+   "dropped": [
+    {
+     "id": "sync-groups-ux",
+     "reason": "Not a headline feature (absent from blog), mostly server behaviour tweaks (dynamic group presets, member filter, leader handoff) with no clear distinct UI to show; weak exhibit."
+    }
+   ],
+   "corrections": [
+    "discover-page: server PR 3622 is only Apple Music station recommendations; frontend 1846 and 1849 are typography/mobile fixes. Replaced with Discover refactor 1842, Top Picks fanart 1854 and refresh 1901. Area changed to frontend.",
+    "shortcuts: 1892 is only a bug fix and 1901 is Top Picks refresh. Added the real feature PR 1780 and ordering 1826. Summary corrected: shortcuts cover playlists, artists, albums, tracks, radios, podcasts, audiobooks and genres, not just track/album/playlist; screenshot step now uses 'Add to shortcuts' and a right-click.",
+    "per-player-volume-limits: frontend PR 1726 is an unrelated volume slider refactor; replaced with 1569 (frontend support, per its body). Limits are advanced settings; screenshotHow fixed accordingly.",
+    "playback-speed: added missing frontend PR 1787 (player menu 'Change playback speed' dialog, 0.5x-3x) and switched from sculpture to a real UI screenshot. Dropped 'audiobook cover change' claim from story.",
+    "playlist-export-import renamed playlist-export: server PR 3387 is M3U8 import/export services; only export has a UI (1661), so claims about import in the UI were removed.",
+    "single-artist-view: story rewritten, PR 1829 separates library albums/tracks and top albums/tracks listings, each with provider filter, not a merged artist across providers.",
+    "new-sources-speakers: removed 'Yandex' from the story, as it is not in the 2.9 blog and Yandex Music Connect is a plugin, not one of the highlighted sources; screenshot instructions list Samsung WAM.",
+    "sonic-similarity-search: added frontend PR 1673 (Audio Analysis providers in settings menu) and a fallback screenshot location.",
+    "smart-playlists: soften rule list to what the blog and PRs support; source names in dialog are 'From My Library' and 'Discover'.",
+    "mcp-server: removed unsupported claim of exposing 'playback, queues, groups and config'; now says MCP-aware LLM clients with OpenClaw/Hermes presets (PR 4019).",
+    "sendspin-visualizer-hue-sync: story clarified to use the Hue Light Sync plugin and visualizer role as in PRs 3627/4042.",
+    "No additions: the blog headings are all covered; the remaining sampler items (radio artist artwork, Infinite Mix playlists) are minor."
+   ]
+  },
+  {
+   "release": "2.10",
+   "releaseTheme": "Turn up the fun: a redesigned player bar, smarter queues (Autoplay and Smart Shuffle), a built-in multiplayer Music Quiz and an AI Radio DJ, plus encrypted Sendspin and a wave of new sources and speakers.",
+   "blogUrl": "https://www.music-assistant.io/blog/2026/08/26/music-assistant-2-10",
+   "kept": [
+    {
+     "id": "music-quiz",
+     "title": "Music Quiz Game Night",
+     "area": "both",
+     "summary": "A multiplayer party game on your speakers: guess the song, music timeline and trivia.",
+     "story": "The new Music Quiz plugin turns your music into a party game with three modes: guess the song, music timeline and music trivia. The host picks playlists and starts a game, and guests scan a QR code to join from their own phones with no app or account. It supports venue mode on one speaker or a remote silent-disco mode, difficulty levels with optional AI-generated wrong answers, and the quiz can be cast to a TV dashboard.",
+     "evidence": [
+      "https://github.com/music-assistant/server/pull/4572",
+      "https://github.com/music-assistant/server/pull/4722",
+      "https://github.com/music-assistant/frontend/pull/2010",
+      "https://github.com/music-assistant/frontend/pull/2352",
+      "https://www.music-assistant.io/blog/2026/08/26/music-assistant-2-10"
+     ],
+     "blogHighlighted": true,
+     "impact": 10,
+     "visual": "screenshot",
+     "screenshotHow": "Enable the Music Quiz plugin (Settings > Providers > add Music Quiz; needs the users.invite permission to host). Open the Music Quiz page at /music-quiz (route 'music-quiz', MusicQuizDashboardView), create a Music Timeline game with a couple of playlists, and capture the in-round screen of the player view (/music-quiz/play, MusicQuizPlayerView) showing the timeline of already placed songs, the hint 'Choose where the playing song belongs, from older to newer.', the 'Place here' slots and the 'Lock in' button. Alternative: the host lobby with the QR code and player list. Needs a player and a library with release years.",
+     "needs": "Music Quiz plugin enabled, a library with a few playlists, a player; optional AI provider for AI wrong answers"
+    },
+    {
+     "id": "ai-radio-dj",
+     "title": "AI Radio DJ",
+     "area": "both",
+     "summary": "An LLM-powered radio host that introduces songs, reads news and weather on your server.",
+     "story": "The AI Radio plugin combines LLMs and text-to-speech to turn any playlist into a radio station with its own host. You configure song intros and outros, weather and news segments and how often they appear, and can pre-build a station or generate segments as you go. AI features can run on an OpenAI-compatible provider and OpenAI text-to-speech, and an AI DJ can be applied to any queue.",
+     "evidence": [
+      "https://github.com/music-assistant/server/pull/3407",
+      "https://github.com/music-assistant/server/pull/5538",
+      "https://github.com/music-assistant/server/pull/5301",
+      "https://github.com/music-assistant/server/pull/5261",
+      "https://github.com/music-assistant/server/pull/5262",
+      "https://www.music-assistant.io/blog/2026/08/26/music-assistant-2-10"
+     ],
+     "blogHighlighted": true,
+     "impact": 9,
+     "visual": "sculpture",
+     "screenshotHow": "Sculpture idea: a vintage on-air radio booth with a glowing ON AIR sign, a retro microphone on a boom arm and a pulsing speaker cone; floating speech-bubble cards labelled Intro, Weather, News and Transition orbit the microphone like a rotating playlist carousel. (Alternative screenshot: the AI Radio page at /ai-radio, route 'ai-radio', AIRadioView, available once the ai_radio plugin is enabled, showing the Hosts section and the show gallery.)",
+     "needs": "none for sculpture; AI Radio plugin plus an LLM and TTS provider for a screenshot"
+    },
+    {
+     "id": "player-bar",
+     "title": "The New Player Bar",
+     "area": "frontend",
+     "summary": "A simplified player bar built around selecting, grouping and volume.",
+     "story": "The player bar was redesigned around three clear actions: pick a player, group your speakers and change the volume, with responsive floating controls for grouping and volume on desktop and mobile. The design started as a Figma file shared with the community for feedback before any code was written.",
+     "evidence": [
+      "https://github.com/music-assistant/frontend/pull/2355",
+      "https://github.com/music-assistant/frontend/pull/2440",
+      "https://github.com/music-assistant/frontend/pull/2499",
+      "https://www.music-assistant.io/blog/2026/08/26/music-assistant-2-10"
+     ],
+     "blogHighlighted": true,
+     "impact": 9,
+     "visual": "screenshot",
+     "screenshotHow": "Open the web UI at any library page (e.g. /home) on desktop with music playing on a player grouped with at least one other speaker. Capture the bottom floating player bar showing the player selector, the grouping button next to play and the volume control, ideally with the floating group popover open in a second shot. A mobile-width shot is a good bonus.",
+     "needs": "At least two players (demo player provider works) and a playing track"
+    },
+    {
+     "id": "smart-shuffle",
+     "title": "Smart Shuffle",
+     "area": "both",
+     "summary": "Shuffle that pushes recently heard songs back and mixes several sources on the fly.",
+     "story": "Smart Shuffle uses your listening history to push recently played tracks and artists toward the back of the queue, and can mix several albums and playlists into one pool as it goes instead of building a huge queue up front. A shuffle indicator appears in the player, and albums or playlists can be played shuffled straight from the play menu.",
+     "evidence": [
+      "https://github.com/music-assistant/server/pull/4475",
+      "https://github.com/music-assistant/server/pull/4513",
+      "https://github.com/music-assistant/frontend/pull/1987",
+      "https://github.com/music-assistant/frontend/pull/2537",
+      "https://www.music-assistant.io/blog/2026/08/26/music-assistant-2-10"
+     ],
+     "blogHighlighted": true,
+     "impact": 8,
+     "visual": "sculpture",
+     "screenshotHow": "Sculpture idea: a giant jukebox-style card shuffler where vinyl records from four colored stacks (two albums, two playlists) feed into a single glowing funnel, while recently played records slide to the back of a conveyor belt. (Alternative screenshot: the fullscreen player queue of a player with smart shuffle active, showing the shuffle indicator.)",
+     "needs": "none for sculpture; a queue with multiple albums/playlists for a screenshot"
+    },
+    {
+     "id": "autoplay",
+     "title": "Endless Autoplay",
+     "area": "both",
+     "summary": "When the queue ends, keep playing similar songs, your library, or a chosen playlist.",
+     "story": "Autoplay (renamed from Don't stop the music) is now configurable per queue with similar, library and playlist sources. Library mode works without a streaming provider, it is on by default for new players, and it continues a podcast or audiobook instead of switching to music. Smart Fades and Autoplay can be toggled right from the queue screen.",
+     "evidence": [
+      "https://github.com/music-assistant/server/pull/4446",
+      "https://github.com/music-assistant/server/pull/4404",
+      "https://github.com/music-assistant/server/pull/5141",
+      "https://github.com/music-assistant/server/pull/5144",
+      "https://www.music-assistant.io/blog/2026/08/26/music-assistant-2-10"
+     ],
+     "blogHighlighted": true,
+     "impact": 8,
+     "visual": "screenshot",
+     "screenshotHow": "Open the fullscreen player's queue view (the single scrollable queue list) on a player with a short queue and capture the Autoplay and Smart Fades toggles with Autoplay enabled. Second shot: Settings > Players > [player] > Queue settings (EditPlayerQueue) showing the Autoplay category and its source setting (similar / library / playlist).",
+     "needs": "A player with a short queue, autoplay enabled"
+    },
+    {
+     "id": "sendspin-encrypted",
+     "title": "Sendspin: Encrypted and Two-Way",
+     "area": "server",
+     "summary": "Encrypted streaming to Sendspin speakers, and Sendspin devices can stream audio into MA.",
+     "story": "Sendspin audio can now travel encrypted from Music Assistant to your speakers, and pairing was improved. A new source role lets a Sendspin device stream audio into Music Assistant, which distributes it to other speakers, for example a turntable feeding the whole house. At release no hardware supported the input role yet, but the server was ready for it.",
+     "evidence": [
+      "https://github.com/music-assistant/server/pull/4846",
+      "https://github.com/music-assistant/server/pull/5658",
+      "https://github.com/music-assistant/server/pull/5472",
+      "https://www.music-assistant.io/blog/2026/08/26/music-assistant-2-10"
+     ],
+     "blogHighlighted": true,
+     "impact": 7,
+     "visual": "sculpture",
+     "screenshotHow": "Sculpture idea: a turntable on a pedestal whose tonearm emits a glowing ribbon that passes through a padlock-shaped gate and then fans out to a ring of small speakers around the room, ribbons flowing both directions along the same cable.",
+     "needs": "none"
+    },
+    {
+     "id": "smart-fades",
+     "title": "Smarter Smart Fades",
+     "area": "server",
+     "summary": "DJ-style transitions that are aware of vocals and energy, with bass-swap and 3-band EQ.",
+     "story": "Smart Fades gained vocal activity detection, vocal and energy-aware transition planning, a DJ-style bass swap EQ and a content-aware 3-band EQ, so transitions avoid vocals colliding. Users can toggle Smart Fades directly from the queue screen.",
+     "evidence": [
+      "https://github.com/music-assistant/server/pull/4786",
+      "https://github.com/music-assistant/server/pull/4816",
+      "https://github.com/music-assistant/server/pull/4536",
+      "https://github.com/music-assistant/server/pull/4591",
+      "https://www.music-assistant.io/blog/2026/08/26/music-assistant-2-10"
+     ],
+     "blogHighlighted": true,
+     "impact": 5,
+     "visual": "sculpture",
+     "screenshotHow": "Sculpture idea: a DJ mixing desk with two turntables where two glowing waveform ribbons (one vocal-colored, one instrumental) interleave and cross-fade over a central EQ with three sliders for low, mid and high bands.",
+     "needs": "none"
+    },
+    {
+     "id": "guided-setup",
+     "title": "Guided Setup Flows",
+     "area": "both",
+     "summary": "Step-by-step guided dialogs for setting up providers and players.",
+     "story": "A new server-driven setup flow engine supports multi-step forms, external or OAuth-style steps, progress, cancellation and reconfiguring or re-authenticating. The frontend shows a guided setup dialog, pairing codes appear in dedicated input boxes, and the player is selected when its setup finishes.",
+     "evidence": [
+      "https://github.com/music-assistant/server/pull/4952",
+      "https://github.com/music-assistant/server/pull/5010",
+      "https://github.com/music-assistant/frontend/pull/2192",
+      "https://github.com/music-assistant/frontend/pull/2657",
+      "https://github.com/music-assistant/frontend/pull/2642"
+     ],
+     "blogHighlighted": true,
+     "impact": 7,
+     "visual": "screenshot",
+     "screenshotHow": "In Settings > Providers click the add-provider button (AddProviderDialog) and pick a provider with a setup flow (e.g. Sendspin or AirPlay pairing, or Audible). Capture the SetupFlowDialog mid-way, ideally on a pairing step showing the code input boxes.",
+     "needs": "A provider or player that ships a setup flow (e.g. AirPlay or Sendspin pairing)"
+    },
+    {
+     "id": "cast-dashboards",
+     "title": "Cast Dashboards to Screens",
+     "area": "both",
+     "summary": "Cast Now Playing, Party and Music Quiz dashboards to TVs and displays.",
+     "story": "Selected pages such as the now playing screen and the party dashboard can be shown as full-screen dashboards on Chromecast devices, Apple TV and Fully Kiosk displays while audio keeps playing, and the Music Quiz state can be shown on a TV too. Dashboard targets are listed under Screens in the group picker.",
+     "evidence": [
+      "https://github.com/music-assistant/server/pull/4887",
+      "https://github.com/music-assistant/server/pull/4979",
+      "https://github.com/music-assistant/server/pull/5531",
+      "https://github.com/music-assistant/server/pull/5535",
+      "https://github.com/music-assistant/frontend/pull/2352",
+      "https://github.com/music-assistant/frontend/pull/2590"
+     ],
+     "blogHighlighted": true,
+     "impact": 7,
+     "visual": "sculpture",
+     "screenshotHow": "Sculpture idea: a wall of mounted TVs in a living-room set, each showing a different MA dashboard (now playing with big cover art, party QR code, quiz scoreboard), with light beams arcing from a small server cube to each screen.",
+     "needs": "none"
+    },
+    {
+     "id": "milkdrop-visualizer",
+     "title": "Milkdrop Visualizer",
+     "area": "both",
+     "summary": "A MilkDrop music visualizer that reacts to the audio behind the fullscreen player.",
+     "story": "A new Milkdrop visualizer plugin renders MilkDrop (Butterchurn) visuals driven by the actual audio behind the web UI's fullscreen player. Quality and presets are configured in a Visualizer settings page and a menu popout. It needs a WebGL2-capable browser, and cast dashboards keep their normal background.",
+     "evidence": [
+      "https://github.com/music-assistant/server/pull/5511",
+      "https://github.com/music-assistant/frontend/pull/2603",
+      "https://www.music-assistant.io/blog/2026/08/26/music-assistant-2-10"
+     ],
+     "blogHighlighted": true,
+     "impact": 6,
+     "visual": "screenshot",
+     "screenshotHow": "Enable the Milkdrop visualizer plugin (Settings > Providers), play a track with colourful artwork, open the fullscreen player (visualizer enabled, settings at /visualizer) and capture the full-screen visualization behind the player controls.",
+     "needs": "Milkdrop plugin enabled, a playing track, WebGL2-capable browser"
+    },
+    {
+     "id": "sleep-timers-ambient",
+     "title": "Sleep Timers and Ambient Sounds",
+     "area": "both",
+     "summary": "Doze off to rain or noise loops and playback stops itself.",
+     "story": "Native player sleep timers stop playback automatically and are reachable from the player bar. New Ambient Sounds (locally generated noise loops) and Rainy Mood sources provide soothing background audio, with custom ambient sounds manageable in the provider settings. Audio overlays can also mix such sounds into queue playback.",
+     "evidence": [
+      "https://github.com/music-assistant/server/pull/4432",
+      "https://github.com/music-assistant/server/pull/4676",
+      "https://github.com/music-assistant/server/pull/3844",
+      "https://github.com/music-assistant/server/pull/4674",
+      "https://github.com/music-assistant/frontend/pull/2505",
+      "https://github.com/music-assistant/frontend/pull/2472",
+      "https://www.music-assistant.io/blog/2026/08/26/music-assistant-2-10"
+     ],
+     "blogHighlighted": true,
+     "impact": 5,
+     "visual": "sculpture",
+     "screenshotHow": "Sculpture idea: a cozy bedside scene with a nightstand clock, a crescent moon mobile and a cloud dripping soft rain over a speaker, lights slowly dimming as an hourglass runs out.",
+     "needs": "none"
+    },
+    {
+     "id": "new-sources-speakers",
+     "title": "New Sources and Speakers",
+     "area": "server",
+     "summary": "Podcasts, audiobooks, radio, cloud drives, plus Bose, Yandex and AmpliPi speakers.",
+     "story": "2.10 adds many providers: Pocket Casts, Overcast, Storytel, Sveriges Radio, ABC Radio Network, Mamma Mi Radio, Google Drive, OneDrive, teddycloud (Toniebox), Bose SoundTouch, Yandex Station and AmpliPi multi-zone audio. One settings page now spans cloud, radio, podcasts and exotic speakers.",
+     "evidence": [
+      "https://github.com/music-assistant/server/pull/3127",
+      "https://github.com/music-assistant/server/pull/2974",
+      "https://github.com/music-assistant/server/pull/4581",
+      "https://github.com/music-assistant/server/pull/4791",
+      "https://github.com/music-assistant/server/pull/3891",
+      "https://github.com/music-assistant/server/pull/4110",
+      "https://www.music-assistant.io/blog/2026/08/26/music-assistant-2-10"
+     ],
+     "blogHighlighted": true,
+     "impact": 6,
+     "visual": "screenshot",
+     "screenshotHow": "Open Settings > Providers, click the add-provider button (AddProviderDialog) and capture the provider list showing the new 2.10 entries (Pocket Casts, Overcast, Storytel, Google Drive, OneDrive); repeat for player providers to show Bose SoundTouch, Yandex Station and AmpliPi.",
+     "needs": "none, just the provider catalogue on a 2.10 server"
+    },
+    {
+     "id": "audiobook-collections",
+     "title": "Audiobook Collections and Whispersync",
+     "area": "both",
+     "summary": "Series grouped into collections, with Audible progress that follows you across devices.",
+     "story": "Audiobooks gain collections for organizing series, Audiobookshelf author and narrator browsing, chapter-based progress and persisted playback speed. The Audible provider can resume from Whispersync positions across devices.",
+     "evidence": [
+      "https://github.com/music-assistant/server/pull/3569",
+      "https://github.com/music-assistant/frontend/pull/2155",
+      "https://github.com/music-assistant/frontend/pull/2548",
+      "https://github.com/music-assistant/server/pull/3893",
+      "https://github.com/music-assistant/server/pull/4526",
+      "https://www.music-assistant.io/blog/2026/08/26/music-assistant-2-10"
+     ],
+     "blogHighlighted": true,
+     "impact": 5,
+     "visual": "screenshot",
+     "screenshotHow": "Open Library > Audiobooks (/audiobooks) with an Audiobookshelf provider that has series, and capture a collection detail page (/audiobooks/:provider/collection/:itemId, CollectionDetails) listing its books; second shot: an audiobook detail page with chapter-based progress.",
+     "needs": "Audiobookshelf or Audible provider with series data"
+    },
+    {
+     "id": "birthday-recs-playlist-art",
+     "title": "Birthday Picks and Playlist Artwork",
+     "area": "both",
+     "summary": "Artists with birthdays or memorials around today in Discover, and auto-generated playlist covers.",
+     "story": "Library recommendations can show artists from your library whose birthday or passing date is near today, based on MusicBrainz data, with a timeline view of artist events in the frontend. A new playlist_metadata provider generates cover artwork for playlists from artist images and album covers.",
+     "evidence": [
+      "https://github.com/music-assistant/server/pull/3833",
+      "https://github.com/music-assistant/server/pull/3786",
+      "https://github.com/music-assistant/frontend/pull/2042",
+      "https://www.music-assistant.io/blog/2026/08/26/music-assistant-2-10"
+     ],
+     "blogHighlighted": true,
+     "impact": 3,
+     "visual": "screenshot",
+     "screenshotHow": "Open the Discover page (/discover) and capture the 'Birthdays' recommendation folder or the artist events timeline (EditorialTimeline); second panel: the Playlists library (/playlists) showing generated collage covers. Needs MusicBrainz-matched artists in the library and playlist_metadata enabled.",
+     "needs": "Library with MusicBrainz-matched artists, playlist_metadata provider enabled"
+    },
+    {
+     "id": "dsp-filter-rack",
+     "title": "The DSP Filter Rack",
+     "area": "both",
+     "summary": "New per-player audio filters: gain, balance, high/low-pass, crossfeed, compressor and more.",
+     "story": "2.10 widens the player DSP chain with gain and balance, high/low-pass, stereo width, crossfeed, safety limiter, compressor, transpose and a convolution filter with an impulse response library. They are configured per player in the DSP settings.",
+     "evidence": [
+      "https://github.com/music-assistant/server/pull/4857",
+      "https://github.com/music-assistant/server/pull/4944",
+      "https://github.com/music-assistant/server/pull/4947",
+      "https://github.com/music-assistant/server/pull/4971",
+      "https://github.com/music-assistant/server/pull/5004",
+      "https://github.com/music-assistant/frontend/pull/2223"
+     ],
+     "blogHighlighted": false,
+     "impact": 4,
+     "visual": "sculpture",
+     "screenshotHow": "Sculpture idea: a studio equipment rack with glowing modules labelled Gain, Balance, High/Low-pass, Crossfeed, Compressor and Convolution, a waveform ribbon passing through each and visibly reshaping. (Alternative screenshot: Settings > Players > [player] > DSP, EditPlayerDsp, with a few filters added.)",
+     "needs": "none for sculpture"
+    }
+   ],
+   "dropped": [],
+   "corrections": [
+    "Server PR numbers for all candidates were confirmed present in the 2.10.0 release notes; frontend PRs confirmed merged (not all listed in the notes).",
+    "player-bar: #2349 and #2567 are minor spacing/source tweaks; replaced with the real redesign #2355 (Figma refresh, floating group/volume controls) and #2440. Reworded 'public Figma file' to 'shared with the community'.",
+    "music-quiz: 'Where does this song belong?' and 'Before/Between/After' buttons are not in the frontend strings; rewrote to the real timeline hint, 'Place here' slots and 'Lock in', and fixed routes (/music-quiz, /music-quiz/play). Removed invented Settings menu path wording.",
+    "ai-radio-dj: removed invented 'Morning show' page; AI Radio has a real /ai-radio view. Added #5538 (reusable hosts and AI DJ for any queue); softened provider claims.",
+    "smart-shuffle: removed 'avoiding back-to-back artists' (PR says recent songs and artists are pushed back and spread out).",
+    "autoplay: added #4404 (rename from Don't stop the music); tightened screenshot to real queue settings.",
+    "sendspin-encrypted: removed 'retired local audio provider replaced by Sendspin add-on' (a breaking-change item, not the feature); noted that no device supported the source role at release per the blog.",
+    "smart-fades: dropped 'awkward silence' claim; lowered impact to 5 as Smart Fades pre-existed and this is an enhancement.",
+    "guided-setup: added #2642 (player selected after setup) to back the story; named SetupFlowDialog.",
+    "cast-dashboards: removed unsupported 'Android TV' and added Fully Kiosk #5531 and quiz casting #5535 evidence.",
+    "milkdrop-visualizer: story overstated 'in browser or on a screen'; PR says it renders behind the web fullscreen player and cast receivers lack WebGL. Fixed screenshotHow (fullscreen player, /visualizer settings).",
+    "sleep-timers-ambient: added frontend #2505 (sleep timer on player bar) and #2472 (custom ambient sounds).",
+    "new-sources-speakers: added #2974 (Sveriges Radio); removed unverified 'music tab / Player providers tab' wording.",
+    "audiobook-collections: added #4526 (authors/narrators); corrected to Audiobookshelf author/narrator browsing; Whispersync is Audible provider only.",
+    "birthday-recs-playlist-art: removed unverified 'library recommendations plugin'; lowered impact to 3.",
+    "Added dsp-filter-rack (not blog highlighted, but a clear set of new 2.10 features in the release notes). No other major missing features found; blog headings are all covered."
+   ]
+  },
+  {
+   "release": "2.11",
+   "releaseTheme": "Make yourself at home: a household-friendly release with a setup wizard, redesigned media pages, a Marketplace, per-person music sources and statistics, and Sendspin audio inputs.",
+   "blogUrl": "https://www.music-assistant.io/blog/2026/12/16/music-assistant-2-11",
+   "kept": [
+    {
+     "id": "household-sharing",
+     "title": "Music for the Household",
+     "area": "both",
+     "summary": "Every music source has an owner and can be private, shared with chosen people, or open to all.",
+     "story": "Each household member can connect their own streaming accounts, and playback goes through the account of whoever presses play, so recommendations and history stay theirs. Playlists are shared with the household unless kept private, favorites are personal, and admins can create their own user roles. Blog section 'Happy Together'.",
+     "evidence": [
+      "https://www.music-assistant.io/blog/2026/12/16/music-assistant-2-11",
+      "https://github.com/music-assistant/server/pull/6255",
+      "https://github.com/music-assistant/server/pull/6267",
+      "https://github.com/music-assistant/server/pull/6284",
+      "https://github.com/music-assistant/server/pull/6285",
+      "https://github.com/music-assistant/server/pull/6297",
+      "https://github.com/music-assistant/server/pull/6299"
+     ],
+     "blogHighlighted": true,
+     "impact": 10,
+     "visual": "screenshot",
+     "screenshotHow": "Web UI /settings/music (Settings > Music; /settings/providers only redirects to the provider list pages and /settings/editprovider/:instanceId is the per-source settings page). On a music source card such as Spotify, use the 'Access' action to open the 'Access to {name}' dialog (ProviderAccessDialog) showing the Owner select and the Sharing select (private / selected members / everyone). Create 2-3 extra users first under /settings/users so the owner and member pickers list names.",
+     "needs": "Multiple user accounts, one streaming provider (Spotify or similar), admin login"
+    },
+    {
+     "id": "artist-album-pages",
+     "title": "Redesigned Artist & Album Pages",
+     "area": "frontend",
+     "summary": "Full-width artwork headers and customizable rows for artist, album, track and playlist pages.",
+     "story": "Artist pages show top tracks, albums, singles and EPs, similar artists and a biography; track pages show lyrics, other versions, similar songs and audio quality at a glance. 'Edit rows' lets you reorder or hide rows, remembered per page type. The new look was extended to radio, genre, podcast, audiobook and collection pages.",
+     "evidence": [
+      "https://www.music-assistant.io/blog/2026/12/16/music-assistant-2-11",
+      "https://github.com/music-assistant/frontend/pull/2758",
+      "https://github.com/music-assistant/frontend/pull/2802",
+      "https://github.com/music-assistant/frontend/pull/3290",
+      "https://github.com/music-assistant/frontend/pull/3016"
+     ],
+     "blogHighlighted": true,
+     "impact": 9,
+     "visual": "screenshot",
+     "screenshotHow": "Web UI route /artists/:provider/:itemId (route name 'artist') for a well-known artist such as Queen, with a streaming provider and metadata provider enabled; capture the full page including the hero header. Second shot: click the 'Edit rows' button in the hero to show the 'Reorder row' / hide controls. Optionally /albums/:provider/:itemId and /tracks/:provider/:itemId for the album and track pages.",
+     "needs": "Streaming provider with rich artist metadata (Spotify, Apple Music or YT Music)"
+    },
+    {
+     "id": "setup-wizard",
+     "title": "The Welcome Wizard",
+     "area": "both",
+     "summary": "A step-by-step first-run wizard that adds your music and players and then offers a short tour.",
+     "story": "It opens with 'How would you like to use Music Assistant?', and your answer picks a clean standard view or an expert view with every option. It then walks through adding music sources and players one step at a time, ends with a finish recap, and a short tour follows. It replaces trawling through settings pages.",
+     "evidence": [
+      "https://www.music-assistant.io/blog/2026/12/16/music-assistant-2-11",
+      "https://github.com/music-assistant/frontend/pull/3157",
+      "https://github.com/music-assistant/frontend/pull/3280",
+      "https://github.com/music-assistant/frontend/pull/2791",
+      "https://github.com/music-assistant/server/pull/6403"
+     ],
+     "blogHighlighted": true,
+     "impact": 8,
+     "visual": "screenshot",
+     "screenshotHow": "Fresh MA 2.11 server with an empty data dir (no providers, no users): open the web UI root; the OnboardingWizard (components/onboarding) appears. Capture the IntentStep question 'How would you like to use Music Assistant?', then the 'Add your music sources' step and the 'Finish setup' recap. Use a clean data folder, not the configured NAS one.",
+     "needs": "Clean fresh server install"
+    },
+    {
+     "id": "marketplace",
+     "title": "The Marketplace",
+     "area": "both",
+     "summary": "One page for 140+ sources, players and plugins, with suggestions worked out on your own server.",
+     "story": "Cards and a single toolbar replace the long provider list. A Discover section suggests speakers already found on your network and plugins that pair with services you use (for example Spotify Connect after Spotify), says why each is suggested, and shows what is new in the release. Suggestions are computed on your server.",
+     "evidence": [
+      "https://www.music-assistant.io/blog/2026/12/16/music-assistant-2-11",
+      "https://github.com/music-assistant/server/pull/7706",
+      "https://github.com/music-assistant/server/pull/7718",
+      "https://github.com/music-assistant/server/pull/7728",
+      "https://github.com/music-assistant/frontend/pull/3187",
+      "https://github.com/music-assistant/frontend/pull/3347"
+     ],
+     "blogHighlighted": true,
+     "impact": 8,
+     "visual": "screenshot",
+     "screenshotHow": "Web UI /settings/marketplace (route name 'catalog', Catalog.vue): capture the top with the Discover suggestions including the 'Found on your network' row (AirPlay, Chromecast, Sonos etc.), then scroll to the provider cards grid with the toolbar. Server on a LAN with discoverable speakers.",
+     "needs": "Server on a network with discoverable speakers, a few providers already added"
+    },
+    {
+     "id": "statistics",
+     "title": "Your Year in Music",
+     "area": "both",
+     "summary": "A per-person listening statistics page with charts, top lists and a weekly heatmap.",
+     "story": "Shows total plays, busiest day, peak hour, genres and release years, top tracks, albums, artists and playlists, and a weekday-by-hour heatmap, filterable by period (week, month, year). Each person gets their own page, with a snapshot row on Discover that links to it.",
+     "evidence": [
+      "https://www.music-assistant.io/blog/2026/12/16/music-assistant-2-11",
+      "https://github.com/music-assistant/server/pull/5700",
+      "https://github.com/music-assistant/frontend/pull/2526",
+      "https://github.com/music-assistant/frontend/pull/3505"
+     ],
+     "blogHighlighted": true,
+     "impact": 8,
+     "visual": "screenshot",
+     "screenshotHow": "Web UI /statistics (route 'statistics', also reachable from the Discover statistics row 'All statistics' link) with the period picker set to 'Last 365 days' on a server with substantial play history recorded on 2.11. Capture the plays-over-time summary card and the four cards (top artist, listening hours, top genre, release years); scroll for the heatmap and top items table.",
+     "needs": "Play history recorded on 2.11 (history only starts accumulating in 2.11, so the NAS data dir only helps if it has been played on 2.11)"
+    },
+    {
+     "id": "sendspin-line-in",
+     "title": "Record Player Everywhere",
+     "area": "server",
+     "summary": "Turntables, CD players and TVs plugged into a Sendspin device show up as Live sources playable on any speaker.",
+     "story": "Sendspin devices with audio in (ESP32 with ESPHome, the Apollo CAST PRO-1, or the Sendspin Mac app) show their input under Live sources. You can name it 'Record player' and play it on any speaker or group, AirPlay, Cast and Sonos included, with an optional auto-start speaker on devices that detect a signal. No separate plugin is needed in 2.11.",
+     "evidence": [
+      "https://www.music-assistant.io/blog/2026/12/16/music-assistant-2-11",
+      "https://github.com/music-assistant/server/pull/7909",
+      "https://github.com/music-assistant/server/pull/8031",
+      "https://github.com/music-assistant/frontend/pull/3301"
+     ],
+     "blogHighlighted": true,
+     "impact": 8,
+     "visual": "sculpture",
+     "screenshotHow": "A vinyl turntable in the gallery whose spinning record sends glowing sound-wave ribbons along cables to speakers placed in several rooms of a miniature house; a small plaque reads 'Live source: Record player'.",
+     "needs": "None for the sculpture; a Sendspin line-in device and the /live-sources page for a real screenshot"
+    },
+    {
+     "id": "multichannel-players",
+     "title": "Pairs and Home Theaters as One",
+     "area": "server",
+     "summary": "Sonos, HomePod, WiiM and Sendspin stereo pairs and theater sets show as single multi-channel players.",
+     "story": "Sonos stereo pairs and home theater sets, an Apple TV with its HomePods, and WiiM pairs appear as one player with their layout instead of several entries. Sendspin speakers can also form a stereo pair, and Squeezebox and squeezelite players can play in sync with them.",
+     "evidence": [
+      "https://www.music-assistant.io/blog/2026/12/16/music-assistant-2-11",
+      "https://github.com/music-assistant/server/pull/7862",
+      "https://github.com/music-assistant/server/pull/7863",
+      "https://github.com/music-assistant/server/pull/7936",
+      "https://github.com/music-assistant/server/pull/7954",
+      "https://github.com/music-assistant/server/pull/7988"
+     ],
+     "blogHighlighted": true,
+     "impact": 7,
+     "visual": "sculpture",
+     "screenshotHow": "Two speaker towers (left and right) joined by a glowing ring into one single player orb, with a small subwoofer cube beneath; a plaque shows the channel layout L / R / Sub.",
+     "needs": "None for the sculpture; a Sonos stereo pair for a real screenshot"
+    },
+    {
+     "id": "dislike-personal-favorites",
+     "title": "Thumbs Down",
+     "area": "both",
+     "summary": "Personal favorites plus dislikes that keep music out of radio, mixes and Autoplay.",
+     "story": "Favorites are per user and you can dislike tracks, artists, albums and genres. Dislikes are kept out of radio, mixes and Autoplay, and are passed on to services such as YouTube Music, Deezer and Pandora. This keeps recommendations trustworthy in a shared home.",
+     "evidence": [
+      "https://www.music-assistant.io/blog/2026/12/16/music-assistant-2-11",
+      "https://github.com/music-assistant/server/pull/6482",
+      "https://github.com/music-assistant/server/pull/6483",
+      "https://github.com/music-assistant/server/pull/6507",
+      "https://github.com/music-assistant/server/pull/7393",
+      "https://github.com/music-assistant/frontend/pull/2834"
+     ],
+     "blogHighlighted": true,
+     "impact": 6,
+     "visual": "screenshot",
+     "screenshotHow": "Web UI: on an album page (/albums/:provider/:itemId) open the three-dot menu on a track to show the 'Favorite' and 'Dislike' menu items; or open /now-playing with the dislike control visible for the playing track.",
+     "needs": "Any music provider"
+    },
+    {
+     "id": "smart-fades-autoplay",
+     "title": "Seamless Blends",
+     "area": "server",
+     "summary": "Smarter Smart Fades on tricky transitions, tempo and key aware Smart Shuffle, and BPM, key and energy on tracks.",
+     "story": "Smart Fades avoid hard cuts and inaudible crossfades on tricky transitions, and Smart Shuffle now lines up tracks by tempo and key. Tracks also show their BPM, Camelot key and energy level, and Autoplay's picks wait in their own queue section below your queued tracks.",
+     "evidence": [
+      "https://www.music-assistant.io/blog/2026/12/16/music-assistant-2-11",
+      "https://github.com/music-assistant/server/pull/6163",
+      "https://github.com/music-assistant/server/pull/6144",
+      "https://github.com/music-assistant/server/pull/6952",
+      "https://github.com/music-assistant/server/pull/7589",
+      "https://github.com/music-assistant/frontend/pull/3621"
+     ],
+     "blogHighlighted": true,
+     "impact": 7,
+     "visual": "sculpture",
+     "screenshotHow": "Two overlapping sound-wave sculptures of different colors that blend into one continuous ribbon at the middle (a smooth crossfade), with BPM and key numbers floating along the ribbon.",
+     "needs": "None"
+    },
+    {
+     "id": "playlist-toolkit",
+     "title": "Playlist Workshop",
+     "area": "both",
+     "summary": "Drag to reorder playlists, migrate between services, folder-based smart playlists and AI-generated covers.",
+     "story": "Rearrange playlist tracks on Spotify, Tidal, Qobuz, Deezer, YouTube Music, Jellyfin and more, move a playlist from one music service to another, point a smart playlist at a folder, add a queue to a playlist, and generate AI covers and descriptions for playlists you make.",
+     "evidence": [
+      "https://www.music-assistant.io/blog/2026/12/16/music-assistant-2-11",
+      "https://github.com/music-assistant/server/pull/5989",
+      "https://github.com/music-assistant/server/pull/6945",
+      "https://github.com/music-assistant/server/pull/6901",
+      "https://github.com/music-assistant/server/pull/7031",
+      "https://github.com/music-assistant/server/pull/7447",
+      "https://github.com/music-assistant/frontend/pull/2647",
+      "https://github.com/music-assistant/frontend/pull/3038"
+     ],
+     "blogHighlighted": true,
+     "impact": 7,
+     "visual": "screenshot",
+     "screenshotHow": "Web UI /playlists/:provider/:itemId for a Spotify or Tidal playlist: capture a track being dragged to a new position (drag reorder handle), then open the playlist's context menu and choose 'Migrate playlist' to show the Migrate playlist dialog (MigratePlaylistDialog) listing the target providers.",
+     "needs": "Two playlist-capable providers (Spotify and Tidal in the NAS data dir)"
+    },
+    {
+     "id": "ai-dj-mcp",
+     "title": "AI Voices and Assistants",
+     "area": "server",
+     "summary": "An AI DJ talks over the next song's intro, and a built-in MCP server lets AI assistants search and control your music.",
+     "story": "The AI Radio host can now talk over the intro of the next song, and AI Radio shows play as regular radio stations. A built-in MCP server lets AI assistants and Home Assistant search music and control playback, and providers can offer their own tools to those assistants.",
+     "evidence": [
+      "https://www.music-assistant.io/blog/2026/12/16/music-assistant-2-11",
+      "https://github.com/music-assistant/server/pull/6866",
+      "https://github.com/music-assistant/server/pull/7381",
+      "https://github.com/music-assistant/server/pull/6372",
+      "https://github.com/music-assistant/server/pull/7885"
+     ],
+     "blogHighlighted": true,
+     "impact": 6,
+     "visual": "sculpture",
+     "screenshotHow": "A microphone on a stand with a friendly robot silhouette whispering over a vinyl record, and a speech bubble containing a glowing plug icon labelled 'MCP'.",
+     "needs": "None"
+    },
+    {
+     "id": "podcasts-audiobooks",
+     "title": "Podcasts and Audiobooks, Polished",
+     "area": "both",
+     "summary": "Bookmarks, synced transcripts, chapters, episode pages and a chapter sleep timer.",
+     "story": "Save your spot with bookmarks in audiobooks and podcast episodes, read synced podcast transcripts, see chapters, season and episode numbers, get a page for every episode, seek back and forward quickly, and have the sleep timer stop at the end of the chapter.",
+     "evidence": [
+      "https://www.music-assistant.io/blog/2026/12/16/music-assistant-2-11",
+      "https://github.com/music-assistant/server/pull/7292",
+      "https://github.com/music-assistant/server/pull/6537",
+      "https://github.com/music-assistant/server/pull/7209",
+      "https://github.com/music-assistant/frontend/pull/2619",
+      "https://github.com/music-assistant/frontend/pull/3074"
+     ],
+     "blogHighlighted": true,
+     "impact": 6,
+     "visual": "screenshot",
+     "screenshotHow": "Web UI /podcasts/:provider/episode/:itemId (route 'podcast_episode') for an episode from a provider with transcripts (RSS/Podcast Index); capture the episode page with description, season/episode numbers and transcript. Alternative: /audiobooks/:provider/:itemId, and the player's 'Chapters & Bookmarks' tab with a bookmark added.",
+     "needs": "A podcast provider with transcripts, or Audiobookshelf"
+    },
+    {
+     "id": "lights-follow-music",
+     "title": "Lights That Follow the Music",
+     "area": "server",
+     "summary": "WLED Audio Sync and LIFX plugins make your lights move to what is playing.",
+     "story": "New plugins sync WLED strips and LIFX lights to the music, and Hue lamps can sync through Home Assistant's ZHA without a Hue bridge. It turns any room into a light show.",
+     "evidence": [
+      "https://www.music-assistant.io/blog/2026/12/16/music-assistant-2-11",
+      "https://github.com/music-assistant/server/pull/5537",
+      "https://github.com/music-assistant/server/pull/7947",
+      "https://github.com/music-assistant/server/pull/7540"
+     ],
+     "blogHighlighted": true,
+     "impact": 5,
+     "visual": "sculpture",
+     "screenshotHow": "A ring of light bulbs and an LED strip pulsing in colors driven by an equalizer bar graph in the center of a dark room.",
+     "needs": "None"
+    },
+    {
+     "id": "new-sources-speakers",
+     "title": "New Sources and Speakers",
+     "area": "server",
+     "summary": "A dozen new music sources plus Raumfeld speakers, from Yoto and iHeartRadio to public radio worldwide.",
+     "story": "New sources include Yoto cards, iHeartRadio, Global Player, CBC Listen, DR LYD, VRT MAX, FIP, Sunshine Live, Telmore Musik, BookOrbit, Yandex Disk and FeiNiu, plus AudioMuse-AI similarity, Teufel Raumfeld speakers and Auracast. A world of radio on one shelf.",
+     "evidence": [
+      "https://www.music-assistant.io/blog/2026/12/16/music-assistant-2-11",
+      "https://github.com/music-assistant/server/pull/5584",
+      "https://github.com/music-assistant/server/pull/6309",
+      "https://github.com/music-assistant/server/pull/6364"
+     ],
+     "blogHighlighted": true,
+     "impact": 5,
+     "visual": "screenshot",
+     "screenshotHow": "Web UI /settings/marketplace: scroll or use the toolbar search to the new providers (Yoto, iHeartRadio, Global Player, CBC Listen, FIP, Raumfeld) and capture their cards, including any 'New' badge. No accounts needed.",
+     "needs": "Marketplace view only; no accounts required"
+    },
+    {
+     "id": "music-quiz-title-reveal",
+     "title": "Title Reveal Quiz",
+     "area": "both",
+     "summary": "A new Music Quiz game where a song's title is revealed letter by letter and you race to type it.",
+     "story": "Title Reveal plays a track while more letters of its title appear over time; small typos are fine and faster guesses score more. It joins the Music Quiz game types for quiz night, and the quiz TV dashboard was redesigned in the same release.",
+     "evidence": [
+      "https://www.music-assistant.io/blog/2026/12/16/music-assistant-2-11",
+      "https://github.com/music-assistant/server/pull/7852",
+      "https://github.com/music-assistant/frontend/pull/3654"
+     ],
+     "blogHighlighted": true,
+     "impact": 4,
+     "visual": "screenshot",
+     "screenshotHow": "Web UI /music-quiz: in game setup pick the 'Title Reveal' game type, or capture the /music-quiz/dashboard TV view of a running game with partially revealed title letters. Needs a player and a music provider.",
+     "needs": "A player and any music provider with a library"
+    }
+   ],
+   "dropped": [],
+   "corrections": [
+    "All 13 candidates are in the 2.11.0 notes or blog and in scope; none dropped. Every candidate PR number exists in the 2.11.0 notes.",
+    "household-sharing: screenshotHow pointed at /settings/providers (only a redirect) and editprovider; corrected to /settings/music and the Access dialog (ProviderAccessDialog). Area changed to both. Added PR 6299 for the custom roles claim. Rewrote the 'playback uses your own account' wording to match the blog.",
+    "artist-album-pages: evidence was only the blog; added frontend PRs 2758, 2802, 3290, 3016. Added 'EPs' and 'similar songs' per blog. Confirmed the 'Edit rows' label exists in the frontend.",
+    "setup-wizard: weak server PR 6403 kept only as secondary; added frontend PRs 3157 (wizard), 3280 (redesign), 2791 (tour). Fixed summary wording ('offers a short tour').",
+    "marketplace: story reworded ('on your own server', 'says why'); added frontend PRs 3187 and 3347; route is /settings/marketplace (route name 'catalog'), confirmed in the router.",
+    "statistics: PR 6792 only separates play history from progress (not user-facing); replaced with frontend PR 2526 (the Statistics page) and 3505. Stats record from 2.11 so the NAS history may not show a year; noted in needs. Route /statistics confirmed.",
+    "sendspin-line-in: dropped PR 7787 (analysis provider following a live source, tangential); added frontend PR 3301. 'Plugin-free' confirmed by PR 7909.",
+    "smart-fades-autoplay: Smart Fades and Autoplay existed in 2.10 and 'Autoplay on by default' (PR 5144) shipped in 2.10, so it was removed as a headline. Refocused on 2.11-new items: Smart Shuffle by tempo and key, Smart Fades transition fixes, BPM/Camelot key/energy, and the Autoplay queue section (frontend PR 3621). Retitled summary accordingly.",
+    "dislike-personal-favorites: added frontend PR 2834; kept the YouTube Music/Deezer/Pandora claim, which is backed by PRs 6508, 6542 and 7068.",
+    "playlist-toolkit: summary changed to 'drag to reorder' and added frontend PRs 3038 (drag reorder UI) and 2647 (migrate dialog) plus server 7447. Confirmed MigratePlaylistDialog and the 'Migrate playlist' menu label exist.",
+    "ai-dj-mcp: removed the unverified 'for everyone' claim on AI Radio shows and 'AI Radio hosts now speak' overstated phrasing. 2.10 already had a FastMCP provider and AI Radio; only the talk-over and built-in MCP server are new in 2.11.",
+    "podcasts-audiobooks: added frontend PRs 2619 (episode page) and 3074 (bookmarks); added the 'Chapters & Bookmarks' player tab for screenshots.",
+    "new-sources-speakers: lowered impact to 5; screenshot instructions changed since there is no dedicated 'new' filter, only a 'New' badge on cards. Telmore name corrected to Telmore Musik.",
+    "Added music-quiz-title-reveal (server PR 7852; the Music Quiz itself debuted in 2.10, only Title Reveal is new). Considered and rejected Share links (beta plugin whose landing site is excluded) and Jump to a letter (too minor).",
+    "Excluded by scope and not added: mobile apps (blog section 'Pocketful of Sunshine') and the community catalog."
+   ]
+  }
+ ]
+}

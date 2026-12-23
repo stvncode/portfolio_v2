@@ -1,0 +1,18 @@
+import type { Metadata } from "next";
+import { MuseumLoader } from "@/components/museum/museum-loader";
+import { MUSEUM_TITLE } from "@/data/museum";
+
+export const metadata: Metadata = {
+  title: "Museum",
+  description:
+    "Walk through a museum of a year of Music Assistant: one wing per release and season, with the best features hung like paintings.",
+};
+
+export default function MuseumPage() {
+  return (
+    <main>
+      <h1 className="sr-only">{MUSEUM_TITLE}</h1>
+      <MuseumLoader />
+    </main>
+  );
+}

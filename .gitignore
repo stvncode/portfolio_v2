@@ -34,3 +34,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# museum bake sources and build output
+.museum-cache/
+
+# Blender build scripts
+__pycache__/

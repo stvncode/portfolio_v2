@@ -1,0 +1,412 @@
+{
+ "planHash": "ed2a39f0ff9e0551",
+ "rooms": {
+  "2.10": {
+   "glb": "/museum/rooms/2.10.glb",
+   "props": null,
+   "lightmaps": [
+    {
+     "src": "/museum/lightmaps/2.10_lm0.webp",
+     "srcSmall": "/museum/lightmaps/2.10_lm0@1k.webp",
+     "scale": 4.9414
+    }
+   ],
+   "probe": {
+    "min": [
+     1.3,
+     0,
+     -34.7
+    ],
+    "max": [
+     12.7,
+     7,
+     -11.3
+    ]
+   }
+  },
+  "2.11": {
+   "glb": "/museum/rooms/2.11.glb",
+   "props": null,
+   "lightmaps": [
+    {
+     "src": "/museum/lightmaps/2.11_lm0.webp",
+     "srcSmall": "/museum/lightmaps/2.11_lm0@1k.webp",
+     "scale": 5.6445
+    }
+   ],
+   "probe": {
+    "min": [
+     15.3,
+     0,
+     -6.7
+    ],
+    "max": [
+     38.7,
+     7,
+     6.7
+    ]
+   }
+  },
+  "2.8": {
+   "glb": "/museum/rooms/2.8.glb",
+   "props": null,
+   "lightmaps": [
+    {
+     "src": "/museum/lightmaps/2.8_lm0.webp",
+     "srcSmall": "/museum/lightmaps/2.8_lm0@1k.webp",
+     "scale": 4.7148
+    }
+   ],
+   "probe": {
+    "min": [
+     -38.7,
+     0,
+     -6.7
+    ],
+    "max": [
+     -15.3,
+     7,
+     6.7
+    ]
+   }
+  },
+  "2.9": {
+   "glb": "/museum/rooms/2.9.glb",
+   "props": null,
+   "lightmaps": [
+    {
+     "src": "/museum/lightmaps/2.9_lm0.webp",
+     "srcSmall": "/museum/lightmaps/2.9_lm0@1k.webp",
+     "scale": 5.7188
+    }
+   ],
+   "probe": {
+    "min": [
+     -12.7,
+     0,
+     -34.7
+    ],
+    "max": [
+     -1.3,
+     7,
+     -11.3
+    ]
+   }
+  },
+  "hall": {
+   "glb": "/museum/rooms/hall.glb",
+   "props": "/museum/rooms/hall-props.glb",
+   "lightmaps": [
+    {
+     "src": "/museum/lightmaps/hall_lm0.webp",
+     "srcSmall": "/museum/lightmaps/hall_lm0@1k.webp",
+     "scale": 1.6133
+    },
+    {
+     "src": "/museum/lightmaps/hall_lm1.webp",
+     "srcSmall": "/museum/lightmaps/hall_lm1@1k.webp",
+     "scale": 1.3066
+    }
+   ],
+   "probe": {
+    "min": [
+     -14.7,
+     0,
+     -10.7
+    ],
+    "max": [
+     14.7,
+     11,
+     10.7
+    ]
+   }
+  }
+ },
+ "materials": {
+  "Tiles013": {
+   "src": {
+    "color": "/museum/materials/Tiles013_color.webp",
+    "normal": "/museum/materials/Tiles013_normal.webp",
+    "orm": "/museum/materials/Tiles013_orm.webp"
+   },
+   "small": {
+    "color": "/museum/materials/Tiles013_color@1k.webp",
+    "normal": "/museum/materials/Tiles013_normal.webp",
+    "orm": "/museum/materials/Tiles013_orm.webp"
+   }
+  },
+  "herringbone_parquet": {
+   "src": {
+    "color": "/museum/materials/herringbone_parquet_color.webp",
+    "normal": "/museum/materials/herringbone_parquet_normal.webp",
+    "orm": "/museum/materials/herringbone_parquet_orm.webp"
+   },
+   "small": {
+    "color": "/museum/materials/herringbone_parquet_color@1k.webp",
+    "normal": "/museum/materials/herringbone_parquet_normal.webp",
+    "orm": "/museum/materials/herringbone_parquet_orm.webp"
+   }
+  },
+  "beige_wall_001": {
+   "src": {
+    "color": "/museum/materials/beige_wall_001_color.webp",
+    "normal": "/museum/materials/beige_wall_001_normal.webp",
+    "orm": "/museum/materials/beige_wall_001_orm.webp"
+   },
+   "small": {
+    "color": "/museum/materials/beige_wall_001_color.webp",
+    "normal": "/museum/materials/beige_wall_001_normal.webp",
+    "orm": "/museum/materials/beige_wall_001_orm.webp"
+   }
+  },
+  "european_walnut_veneer_04": {
+   "src": {
+    "color": "/museum/materials/european_walnut_veneer_04_color.webp",
+    "normal": "/museum/materials/european_walnut_veneer_04_normal.webp",
+    "orm": "/museum/materials/european_walnut_veneer_04_orm.webp"
+   },
+   "small": {
+    "color": "/museum/materials/european_walnut_veneer_04_color.webp",
+    "normal": "/museum/materials/european_walnut_veneer_04_normal.webp",
+    "orm": "/museum/materials/european_walnut_veneer_04_orm.webp"
+   }
+  },
+  "marble_01": {
+   "src": {
+    "color": "/museum/materials/marble_01_color.webp",
+    "normal": "/museum/materials/marble_01_normal.webp",
+    "orm": "/museum/materials/marble_01_orm.webp"
+   },
+   "small": {
+    "color": "/museum/materials/marble_01_color.webp",
+    "normal": "/museum/materials/marble_01_normal.webp",
+    "orm": "/museum/materials/marble_01_orm.webp"
+   }
+  },
+  "Metal048A": {
+   "src": {
+    "color": "/museum/materials/Metal048A_color.webp",
+    "normal": "/museum/materials/Metal048A_normal.webp",
+    "orm": "/museum/materials/Metal048A_orm.webp"
+   },
+   "small": {
+    "color": "/museum/materials/Metal048A_color.webp",
+    "normal": "/museum/materials/Metal048A_normal.webp",
+    "orm": "/museum/materials/Metal048A_orm.webp"
+   }
+  },
+  "velour_velvet": {
+   "src": {
+    "color": "/museum/materials/velour_velvet_color.webp",
+    "normal": "/museum/materials/velour_velvet_normal.webp",
+    "orm": "/museum/materials/velour_velvet_orm.webp"
+   },
+   "small": {
+    "color": "/museum/materials/velour_velvet_color.webp",
+    "normal": "/museum/materials/velour_velvet_normal.webp",
+    "orm": "/museum/materials/velour_velvet_orm.webp"
+   }
+  },
+  "brown_leather": {
+   "src": {
+    "color": "/museum/materials/brown_leather_color.webp",
+    "normal": "/museum/materials/brown_leather_normal.webp",
+    "orm": "/museum/materials/brown_leather_orm.webp"
+   },
+   "small": {
+    "color": "/museum/materials/brown_leather_color.webp",
+    "normal": "/museum/materials/brown_leather_normal.webp",
+    "orm": "/museum/materials/brown_leather_orm.webp"
+   }
+  }
+ },
+ "sky": "/museum/sky.webp",
+ "sun": {
+  "direction": [
+   0.5991,
+   0.682,
+   0.4195
+  ],
+  "color": [
+   1,
+   0.95,
+   0.88
+  ]
+ },
+ "people": {
+  "avatars": {
+   "Male_Adult_07": {
+    "src": "/museum/people/Male_Adult_07.glb",
+    "srcSmall": "/museum/people/Male_Adult_07@512.glb",
+    "gender": "m",
+    "role": "player",
+    "height": 1.821,
+    "legLength": 0.7957
+   },
+   "Business_Female_01": {
+    "src": "/museum/people/Business_Female_01.glb",
+    "srcSmall": "/museum/people/Business_Female_01@512.glb",
+    "gender": "f",
+    "role": "visitor",
+    "height": 1.74,
+    "legLength": 0.8265
+   },
+   "Female_Adult_14": {
+    "src": "/museum/people/Female_Adult_14.glb",
+    "srcSmall": "/museum/people/Female_Adult_14@512.glb",
+    "gender": "f",
+    "role": "visitor",
+    "height": 1.744,
+    "legLength": 0.8265
+   },
+   "Male_Adult_08": {
+    "src": "/museum/people/Male_Adult_08.glb",
+    "srcSmall": "/museum/people/Male_Adult_08@512.glb",
+    "gender": "m",
+    "role": "visitor",
+    "height": 1.826,
+    "legLength": 0.7957
+   },
+   "Male_Adult_03": {
+    "src": "/museum/people/Male_Adult_03.glb",
+    "srcSmall": "/museum/people/Male_Adult_03@512.glb",
+    "gender": "m",
+    "role": "visitor",
+    "height": 1.807,
+    "legLength": 0.7957
+   }
+  },
+  "clips": {
+   "m": {
+    "legLength": 0.7957,
+    "clips": {
+     "idle": {
+      "duration": 11.7,
+      "speedMps": null
+     },
+     "jog": {
+      "duration": 0.8,
+      "speedMps": 2.411
+     },
+     "walk": {
+      "duration": 1.233,
+      "speedMps": 1.012
+     },
+     "walk_fast": {
+      "duration": 1.1,
+      "speedMps": 1.495
+     },
+     "listen": {
+      "duration": 9.967,
+      "speedMps": null
+     },
+     "look_around": {
+      "duration": 4.667,
+      "speedMps": null
+     },
+     "phone": {
+      "duration": 9,
+      "speedMps": null
+     },
+     "present": {
+      "duration": 9.7,
+      "speedMps": null
+     },
+     "sit": {
+      "duration": 11.067,
+      "speedMps": null
+     },
+     "sit_down": {
+      "duration": 2.933,
+      "speedMps": null
+     },
+     "stand_up": {
+      "duration": 2.533,
+      "speedMps": null
+     },
+     "stroll": {
+      "duration": 1.6,
+      "speedMps": 0.693
+     },
+     "take_picture": {
+      "duration": 8.533,
+      "speedMps": null
+     },
+     "talk": {
+      "duration": 10.1,
+      "speedMps": null
+     },
+     "wave": {
+      "duration": 2.867,
+      "speedMps": null
+     }
+    },
+    "core": "/museum/people/clips_m_core.glb",
+    "life": "/museum/people/clips_m_life.glb"
+   },
+   "f": {
+    "legLength": 0.8265,
+    "clips": {
+     "idle": {
+      "duration": 12,
+      "speedMps": null
+     },
+     "walk": {
+      "duration": 1.233,
+      "speedMps": 1.214
+     },
+     "walk_fast": {
+      "duration": 1.067,
+      "speedMps": 1.53
+     },
+     "listen": {
+      "duration": 10.033,
+      "speedMps": null
+     },
+     "look_around": {
+      "duration": 4.5,
+      "speedMps": null
+     },
+     "phone": {
+      "duration": 9,
+      "speedMps": null
+     },
+     "present": {
+      "duration": 9,
+      "speedMps": null
+     },
+     "sit": {
+      "duration": 9,
+      "speedMps": null
+     },
+     "sit_down": {
+      "duration": 4.933,
+      "speedMps": null
+     },
+     "stand_up": {
+      "duration": 3.367,
+      "speedMps": null
+     },
+     "stroll": {
+      "duration": 1.433,
+      "speedMps": 0.926
+     },
+     "take_picture": {
+      "duration": 8.467,
+      "speedMps": null
+     },
+     "talk": {
+      "duration": 10.167,
+      "speedMps": null
+     },
+     "wave": {
+      "duration": 5.567,
+      "speedMps": null
+     }
+    },
+    "core": "/museum/people/clips_f_core.glb",
+    "life": "/museum/people/clips_f_life.glb"
+   }
+  }
+ }
+}
