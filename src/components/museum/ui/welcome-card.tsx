@@ -38,11 +38,11 @@ export function WelcomeCard({ onLookAround, onTour }: WelcomeCardProps) {
           </Hint>
         </ul>
         <div className="mt-6 grid gap-2 sm:grid-cols-2">
-          <button type="button" autoFocus onClick={onLookAround} className={`${MAIN_BUTTON} min-h-12`}>
+          <button type="button" autoFocus onClick={onLookAround} className={`${MAIN_BUTTON} !min-h-12`}>
             <Footprints className="size-4" aria-hidden />
             Look around
           </button>
-          <button type="button" onClick={onTour} className={`${BUTTON} min-h-12`}>
+          <button type="button" onClick={onTour} className={`${BUTTON} !min-h-12`}>
             Take a tour
           </button>
         </div>

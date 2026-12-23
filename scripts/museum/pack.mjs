@@ -3,8 +3,8 @@
 //
 // It reads, from build/rooms/: build.json ({ planHash, rooms: { <id>: { lightmaps: [{ file, scale }] } } }),
 // <id>.glb, <id>-props.glb (rooms with scanned props only), the lightmap PNGs (8-bit sRGB, divided by `scale`)
-// and sky.png. From build/people/: <avatar>.glb and <avatar>.json per avatar, and clips_<gender>.glb for each
-// rig avatar in assets.json, whose JSON lists the clips with their speed_mps.
+// and sky.png. From build/people/: <avatar>.glb per avatar, and for each rig avatar in assets.json clips_<gender>.glb
+// and <avatar>.json, which lists the clips with their speed_mps.
 //
 // The avatars' textures go through KTX-Software's `ktx`, in .museum-cache/tools/ktx/; run without it to see how to get it.
 import { spawnSync } from "node:child_process";

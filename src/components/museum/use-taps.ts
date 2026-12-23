@@ -26,10 +26,10 @@ export function useTaps(depth = 0) {
         onTap();
       },
       onPointerMove(event: ThreeEvent<PointerEvent>) {
-        if (!isThere() || isHidden(event, depth)) return;
+        const tappable = isThere() && !isHidden(event, depth);
         // Takes the hand away for whatever is behind this, so it comes first.
-        event.stopPropagation();
-        element.style.cursor = "pointer";
+        if (tappable) event.stopPropagation();
+        element.style.cursor = tappable ? "pointer" : "";
       },
       onPointerOut() {
         element.style.cursor = "";

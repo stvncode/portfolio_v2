@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ChevronDown, Map as MapIcon, Volume2, VolumeX } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { WINGS } from "@/data/museum";
 import { DISPLAY_TITLES, type DisplayId, PORTRAITS } from "@/lib/museum/contributor-facts";
 import { roomTitle } from "@/lib/museum/exhibit-facts";
@@ -44,15 +44,21 @@ export function Hud({ room, muted, onMute, onVisit }: HudProps) {
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const close = useCallback(() => {
+    // The list goes away with what has the focus in it.
+    if (menu.current?.contains(document.activeElement)) button.current?.focus();
+    setOpen(false);
+  }, []);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key.toLowerCase() !== "m" || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-      setOpen((current) => !current);
+      if (open) close();
+      else setOpen(true);
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [open, close]);
 
   useEffect(() => {
     if (!open) return;
@@ -60,9 +66,7 @@ export function Hud({ room, muted, onMute, onVisit }: HudProps) {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
       event.stopPropagation();
-      // The list goes away with what has the focus in it.
-      if (menu.current?.contains(document.activeElement)) button.current?.focus();
-      setOpen(false);
+      close();
     }
     function handlePointerDown(event: PointerEvent) {
       if (!menu.current?.contains(event.target as Node)) setOpen(false);
@@ -73,7 +77,7 @@ export function Hud({ room, muted, onMute, onVisit }: HudProps) {
       window.removeEventListener("keydown", handleKeyDown, true);
       window.removeEventListener("pointerdown", handlePointerDown, true);
     };
-  }, [open]);
+  }, [open, close]);
 
   function visit(to: RoomId | Interest) {
     setOpen(false);

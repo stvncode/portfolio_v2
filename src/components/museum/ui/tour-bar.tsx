@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Check, Footprints, Search } from "lucide-react";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { GUIDE_LINES } from "@/data/museum";
 import type { Tour, TourEvent } from "@/lib/museum/tour";
 import { digitOf } from "./keys";
@@ -30,12 +30,15 @@ export function TourBar({ tour, onEvent, onLookCloser, onCatchUp, onLeave }: Tou
   const stop = tour.stops[tour.stop];
   const total = tour.stops.length;
   const onTheWay = tour.phase === "walking" || tour.phase === "waiting";
+  // Screen readers read out what changes, so the first words come in after the card.
+  const [up, setUp] = useState(false);
+  useEffect(() => setUp(true), []);
   useTourKeys(tour, onEvent);
 
   return (
     <section
       aria-label="Guided tour"
-      className={`pointer-events-auto absolute inset-x-0 bottom-0 z-30 overflow-y-auto overscroll-contain rounded-t-3xl bg-[#fffdf8]/95 text-neutral-900 shadow-[0_20px_60px_rgba(30,25,15,0.25)] ring-1 ring-black/5 backdrop-blur animate-in fade-in slide-in-from-bottom-4 motion-reduce:animate-none landscape:bottom-4 landscape:mx-auto landscape:w-[640px] landscape:rounded-3xl ${BESIDE_WHEN_LOW}`}
+      className={`pointer-events-auto absolute inset-x-0 bottom-0 z-30 overflow-y-auto overscroll-contain rounded-t-3xl bg-[#fffdf8]/95 text-neutral-900 shadow-[0_20px_60px_rgba(30,25,15,0.25)] ring-1 ring-black/5 backdrop-blur animate-in fade-in slide-in-from-bottom-4 motion-reduce:animate-none landscape:bottom-4 landscape:mx-auto landscape:w-[min(640px,100%)] landscape:rounded-3xl ${BESIDE_WHEN_LOW}`}
     >
       <div aria-hidden className="h-1 bg-black/5">
         <div
@@ -59,7 +62,7 @@ export function TourBar({ tour, onEvent, onLookCloser, onCatchUp, onLeave }: Tou
         </div>
         <div className={onTheWay ? "flex items-center gap-4" : undefined}>
           <div aria-live="polite" className={onTheWay ? "min-w-0 flex-1" : "md:min-h-20 portrait:min-h-32"}>
-            {said(tour)}
+            {up && said(tour)}
           </div>
           <div className={`flex flex-wrap items-center gap-2 ${onTheWay ? "" : "mt-4"}`}>
             {tour.phase === "walking" && (

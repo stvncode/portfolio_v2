@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { EXHIBITS, WINGS } from "@/data/museum";
 import contributors from "@/data/museum-contributors.json";
-import { DISPLAY_TITLES } from "@/lib/museum/contributor-facts";
+import { COUNTED_TO, countText, DISPLAY_TITLES, PEOPLE } from "@/lib/museum/contributor-facts";
+import { dayAndMonth } from "@/lib/museum/exhibit-facts";
 import { layoutPortrait } from "@/lib/museum/frame-layout";
 import {
   EMPTY_FRAME,
@@ -165,17 +166,16 @@ function peopleCard(mesh: string, small: boolean): Card | null {
   const { w, h } = layoutPortrait(invited ? EMPTY_FRAME.size : PORTRAITS[rank - 1].size).lettering;
   const lines = invited
     ? ["This one is for you", "contributors.music-assistant.io"]
-    : [`@${person.login}`, `${count(person.merged)} pull requests`];
+    : [`@${person.login}`, `${countText(person.merged)} pull requests`];
   return { size: [w, h], density: PORTRAIT_DENSITY, background: null, paint: caption(lines) };
 }
 
 /** The introduction of the contributors' room, with the year's numbers. */
 function introduction(): string {
-  const { framed, others, merged, repos, to } = contributors;
-  const until = new Date(`${to}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+  const { framed, merged, repos } = contributors;
   return (
-    `In 2026, ${count(framed.length + others.length)} people had ${count(merged)} pull requests merged in ` +
-    `${repos.map((repo) => `the ${repo}`).join(" and ")}, counted up to ${until}. ` +
+    `In 2026, ${countText(PEOPLE)} people had ${countText(merged)} pull requests merged in ` +
+    `${repos.map((repo) => `the ${repo}`).join(" and ")}, counted up to ${dayAndMonth(COUNTED_TO)}. ` +
     `Here are the ${framed.length} who sent the most, and the name of everyone else.`
   );
 }
@@ -228,7 +228,7 @@ function names(density: number): Paint {
     context.font = `600 ${0.46 * density}px ${family}`;
     context.fillText(DISPLAY_TITLES.names, margin, 0.12 * density);
     context.font = `500 ${0.1 * density}px ${family}`;
-    context.fillText(`${count(contributors.others.length)} more people who made 2026`, margin, 0.65 * density);
+    context.fillText(`${countText(contributors.others.length)} more people who made 2026`, margin, 0.65 * density);
     context.font = `500 ${pitch * 0.72}px ${family}`;
     contributors.others.forEach(([login], index) => {
       const x = margin + (Math.floor(index / rows) * (width - margin)) / NAME_COLUMNS;
@@ -299,11 +299,6 @@ const silhouette: Paint = (context) => {
   }
   context.globalAlpha = 1;
 };
-
-/** A number with its thousands apart. */
-function count(value: number): string {
-  return value.toLocaleString("en-US");
-}
 
 /** The text broken into lines no wider than `width`. */
 function wrap(context: CanvasRenderingContext2D, text: string, width: number): string[] {

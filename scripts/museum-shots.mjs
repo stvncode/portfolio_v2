@@ -1,5 +1,5 @@
 // Builds src/data/museum-shots.ts from the screenshots in public/museum/shots/<release>/.
-// Files are named <id>.webp or <id>--<part>.webp. Larger ones get a <name>@1k.webp sibling, made here when it is missing.
+// Files are named <id>.webp or <id>--<part>.webp. Larger ones get a <name>@1k.webp sibling, made here.
 import { closeSync, existsSync, fstatSync, openSync, readFileSync, readdirSync, readSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -57,13 +57,12 @@ function readShots() {
   return result;
 }
 
-/** Writes the small variant of every larger shot that has none yet. */
+/** Writes the small variant of every larger shot. */
 async function addSmallVariants(files) {
   for (const { release, fileName, small, width, height } of files) {
     if (small || Math.max(width, height) <= SMALL_SIZE) continue;
     const source = join(SHOTS_DIR, release, fileName);
     const target = source.replace(/\.webp$/, `${SMALL_SUFFIX}.webp`);
-    if (existsSync(target)) continue;
     await sharp(source)
       .resize(SMALL_SIZE, SMALL_SIZE, { fit: "inside" })
       .webp({ quality: SMALL_QUALITY, smartSubsample: true })

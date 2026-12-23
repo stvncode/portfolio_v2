@@ -115,8 +115,9 @@ export function Player({ small, softHair }: PlayerProps) {
       follow.since += delta;
       if (left < follow.left - GETTING_ON) Object.assign(follow, { at: { x: player.x, z: player.z }, left, since: 0 });
       if (end && follow.since > HELD_UP && follow.detours < DETOURS) {
-        // A step back first: you may be wedged in between them and a wall.
-        going.path = [follow.at, ...route(follow.at, end, others)];
+        const detour = route(follow.at, end, others);
+        // A step back first: you may be wedged in between them and a wall. With no way around, they may still walk on.
+        if (detour.length > 0) going.path = [follow.at, ...detour];
         Object.assign(follow, { left: pathLength(player, going.path), since: 0, detours: follow.detours + 1 });
       }
       if (going.path.length === 0 || follow.since > HELD_UP) {
