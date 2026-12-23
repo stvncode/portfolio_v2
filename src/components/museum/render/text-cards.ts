@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { EXHIBITS, WINGS } from "@/data/museum";
 import contributors from "@/data/museum-contributors.json";
+import { DISPLAY_TITLES } from "@/lib/museum/contributor-facts";
 import { layoutPortrait } from "@/lib/museum/frame-layout";
 import {
   EMPTY_FRAME,
@@ -79,7 +80,6 @@ export function textCardTexture(materialName: string, room: RoomId, anisotropy: 
   const texture = new THREE.CanvasTexture(canvas);
   texture.flipY = false;
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.premultiplyAlpha = true;
   texture.anisotropy = anisotropy;
   const draw = () => {
     const context = canvas.getContext("2d")!;
@@ -226,7 +226,7 @@ function names(density: number): Paint {
     context.fillStyle = CUT;
     context.textBaseline = "top";
     context.font = `600 ${0.46 * density}px ${family}`;
-    context.fillText("etc.", margin, 0.12 * density);
+    context.fillText(DISPLAY_TITLES.names, margin, 0.12 * density);
     context.font = `500 ${0.1 * density}px ${family}`;
     context.fillText(`${count(contributors.others.length)} more people who made 2026`, margin, 0.65 * density);
     context.font = `500 ${pitch * 0.72}px ${family}`;
