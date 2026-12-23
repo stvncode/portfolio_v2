@@ -12,6 +12,8 @@ export const metadata: Metadata = {
 export default function MuseumPage() {
   return (
     <main>
+      {/* The page behind the museum doesn't scroll, bounce or reload on a pull down. */}
+      <style>{":root { overflow: hidden; overscroll-behavior: none }"}</style>
       <h1 className="sr-only">{MUSEUM_TITLE}</h1>
       <MuseumLoader>
         <TitleWall />

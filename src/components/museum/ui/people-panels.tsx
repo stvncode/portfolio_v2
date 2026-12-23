@@ -19,7 +19,7 @@ import {
 } from "@/lib/museum/contributor-facts";
 import { dayAndMonth, GITHUB, GITHUB_ORG, monthName, roomTitle } from "@/lib/museum/exhibit-facts";
 import type { Interest } from "@/lib/museum/interest";
-import { EYEBROW, FOCUS, OutLink, PrevNext, Section } from "./kit";
+import { EYEBROW, FOCUS, OutLink, PRESS, PrevNext, Section } from "./kit";
 import { Panel } from "./panel";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -160,7 +160,7 @@ function Names() {
               rel="noopener noreferrer"
               title={login}
               aria-label={`${login}, ${merged} merged`}
-              className={`flex min-h-10 items-center gap-2 rounded px-1 text-sm transition hover:bg-black/5 ${FOCUS}`}
+              className={`flex ${PRESS} items-center gap-2 rounded px-1 text-sm transition hover:bg-black/5 ${FOCUS}`}
             >
               <span className="min-w-0 flex-1 truncate">{login}</span>
               <span className="tabular-nums text-[13px] text-neutral-500">{merged}</span>

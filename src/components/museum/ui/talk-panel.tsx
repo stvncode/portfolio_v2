@@ -4,6 +4,8 @@ import { Footprints, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { CastMember } from "@/data/museum-cast";
 import type { Beat, Conversation, Reply, TalkAction, TalkClip } from "@/lib/museum/talk";
+import { PRESS, PRESS_ROUND } from "./kit";
+import { BESIDE_WHEN_LOW } from "./panel";
 
 interface TalkPanelProps {
   who: CastMember;
@@ -45,13 +47,13 @@ export function TalkPanel({ who, conversation, onSay, onAction, onClose }: TalkP
       ref={card}
       tabIndex={-1}
       aria-labelledby="museum-talk-name"
-      className="pointer-events-auto absolute inset-x-0 bottom-0 z-30 max-h-[40dvh] overflow-y-auto overscroll-contain rounded-t-3xl bg-[#fffdf8]/95 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 text-neutral-900 shadow-[0_20px_60px_rgba(30,25,15,0.25)] outline-none ring-1 ring-black/5 backdrop-blur animate-in fade-in slide-in-from-bottom-4 motion-reduce:animate-none md:inset-x-auto md:bottom-4 md:left-1/2 md:w-[640px] md:-translate-x-1/2 md:rounded-3xl md:px-6 md:py-5"
+      className={`pointer-events-auto absolute inset-x-0 bottom-0 z-30 max-h-[60dvh] overflow-y-auto overscroll-contain rounded-t-3xl bg-[#fffdf8]/95 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 text-neutral-900 shadow-[0_20px_60px_rgba(30,25,15,0.25)] outline-none ring-1 ring-black/5 backdrop-blur animate-in fade-in slide-in-from-bottom-4 motion-reduce:animate-none md:px-6 md:py-5 lg:inset-x-auto lg:bottom-4 lg:left-1/2 lg:w-[640px] lg:-translate-x-1/2 lg:rounded-3xl ${BESIDE_WHEN_LOW}`}
     >
       <button
         type="button"
         onClick={onClose}
         aria-label="End the conversation"
-        className="float-right -mr-2 -mt-2 grid size-10 place-items-center rounded-full text-neutral-600 transition hover:bg-black/5 hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900"
+        className={`float-right -mr-2 -mt-2 grid ${PRESS_ROUND} place-items-center rounded-full text-neutral-600 transition hover:bg-black/5 hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900`}
       >
         <X className="size-4" aria-hidden />
       </button>
@@ -93,7 +95,7 @@ function BeatView({ beat, onPick }: { beat: Beat; onPick: (reply: Reply) => void
 
   return (
     <div onClick={done ? undefined : finish} className={done ? undefined : "cursor-pointer"}>
-      <p aria-hidden className="mt-2 text-[15px] leading-snug text-neutral-800 md:text-[17px] md:leading-relaxed">
+      <p aria-hidden className="mt-2 text-[15px] leading-snug text-neutral-800 md:text-[17px] md:leading-relaxed [@media(max-height:500px)]:text-[15px] [@media(max-height:500px)]:leading-snug">
         {beat.says.slice(0, shown)}
         <span className="opacity-0">{beat.says.slice(shown)}</span>
       </p>
@@ -120,7 +122,7 @@ function ReplyButton({ reply, number, onPick }: { reply: Reply; number: number; 
       type="button"
       onClick={onPick}
       aria-keyshortcuts={String(number)}
-      className={`inline-flex min-h-10 w-full items-center gap-2 rounded-full px-4 py-1.5 text-left text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 md:w-auto md:pl-2 [@media(pointer:coarse)]:pl-4 ${look}`}
+      className={`inline-flex ${PRESS} w-full items-center gap-2 rounded-full px-4 py-1.5 text-left text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 md:w-auto md:pl-2 [@media(pointer:coarse)]:pl-4 ${look}`}
     >
       <kbd
         aria-hidden
