@@ -6,6 +6,7 @@ import type { FigureMotion } from "@/components/town/kit/figure";
 import { BODY_RADIUS } from "@/lib/museum/crowd";
 import { findSight, type Interest, sameInterest, withinReach } from "@/lib/museum/interest";
 import { BOUNDS, OBSTACLES, PLAYER_RADIUS, ROOMS } from "@/lib/museum/plan";
+import { route } from "@/lib/museum/route";
 import { moveDirection, roomAt } from "@/lib/museum/space";
 import { type Body, push, steer } from "@/lib/museum/steer";
 import { followPath, type Move, stepWalker } from "@/lib/museum/walker";
@@ -41,9 +42,11 @@ const TURN_RATE = 6;
 const FADE_RATE = 8;
 /** How often what is within reach is looked up, in seconds. */
 const REACH_EVERY = 0.1;
-/** A walk that doesn't get this far, in metres, in this many seconds ends where you are: someone stands in the way. */
+/** A walk that doesn't get this much nearer to its end, in metres, in this many seconds is held up: someone is in the way. */
 const GETTING_ON = 0.4;
-const GIVE_UP = 1.2;
+const HELD_UP = 0.6;
+/** How often a walk looks for another way around people before it ends where you are. */
+const DETOURS = 3;
 /** How loud your footsteps are. */
 const FOOTSTEPS: Record<string, number> = { walk_fast: 0.6, jog: 1 };
 
@@ -68,8 +71,9 @@ export function Player({ small, softHair }: PlayerProps) {
   const person = usePerson(AVATAR, { sets: ["core"], small, softHair });
   const motion = useRef<FigureMotion>({ phase: 0, speed: 0 });
   const speed = useRef(0);
-  // The walk being followed, whether it is long enough to jog, and where you were when it last got on.
-  const followed = useRef({ walk: null as Walk | null, jog: false, from: { x: 0, z: 0 }, for: 0 });
+  // The walk being followed, whether it is long enough to jog, where you were and how far it had to go when it last got
+  // on, how long ago that was, and its detours.
+  const followed = useRef({ walk: null as Walk | null, jog: false, at: { x: 0, z: 0 }, left: 0, since: 0, detours: 0 });
   const sinceReach = useRef(0);
   const offered = useRef<Interest | null>(null);
   const foot = useRef(0);
@@ -85,7 +89,8 @@ export function Player({ small, softHair }: PlayerProps) {
     const going = museum.walk.current;
     const follow = followed.current;
     if (going !== follow.walk) {
-      Object.assign(follow, { walk: going, jog: going !== null && !going.unhurried && pathLength(player, going.path) > JOG_FROM, from: { x: player.x, z: player.z }, for: 0 });
+      const left = going ? pathLength(player, going.path) : 0;
+      Object.assign(follow, { walk: going, jog: left > JOG_FROM && !going?.unhurried, at: { x: player.x, z: player.z }, left, since: 0, detours: 0 });
     }
 
     const jog = held(keys, KEY_JOG) === 1 || (follow.jog && going !== null && pathLength(player, going.path) > JOG_UNTIL);
@@ -105,9 +110,16 @@ export function Player({ small, softHair }: PlayerProps) {
     const aside = push({ ...you, x: player.x, z: player.z }, others);
     Object.assign(player, slide(player.x, player.z, aside.x, aside.z, PLAYER_RADIUS, OBSTACLES, BOUNDS));
     if (going) {
-      follow.for += delta;
-      if (Math.hypot(player.x - follow.from.x, player.z - follow.from.z) > GETTING_ON) Object.assign(follow, { from: { x: player.x, z: player.z }, for: 0 });
-      if (going.path.length === 0 || step.blocked || follow.for > GIVE_UP) {
+      const end = going.path[going.path.length - 1];
+      const left = pathLength(player, going.path);
+      follow.since += delta;
+      if (left < follow.left - GETTING_ON) Object.assign(follow, { at: { x: player.x, z: player.z }, left, since: 0 });
+      if (end && follow.since > HELD_UP && follow.detours < DETOURS) {
+        // A step back first: you may be wedged in between them and a wall.
+        going.path = [follow.at, ...route(follow.at, end, others)];
+        Object.assign(follow, { left: pathLength(player, going.path), since: 0, detours: follow.detours + 1 });
+      }
+      if (going.path.length === 0 || follow.since > HELD_UP) {
         museum.walk.current = null;
         going.then?.();
       }

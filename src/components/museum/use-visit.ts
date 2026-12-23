@@ -15,6 +15,8 @@ import { createSoundscape } from "./sound/soundscape";
 
 /** Near enough to where you should stand to talk to someone who sits, in metres. */
 const IN_FRONT = 0.9;
+/** How often you walk up to something: whoever you go to may have sat down by the time you are there. */
+const TRIES = 2;
 /** How far past its doorway a visit to a room begins. */
 const INSIDE = 2.4;
 
@@ -120,15 +122,18 @@ export function useVisit(events: VisitEvents): Visit {
         return reachesPerson(you, actor) && (!actor.seated || apart(you, talkingSpot(you, actor)) < IN_FRONT);
       };
       const show = () => {
-        if (!within()) return holdOn(null);
         const at = actor ?? sight!.centre;
         yaw.current = Math.atan2(at.x - you.x, at.z - you.z);
         setOpen(interest);
         latest.current.onOpen(interest);
       };
-      if (within()) return show();
-      const to = actor ? talkingSpot(you, actor) : freeSpot(sight!, you, people.current.values());
-      setOff({ path: [...route(you, to), to], then: show, dropped: () => holdOn(null) });
+      const walkUp = (tries: number) => {
+        if (within()) return show();
+        if (tries === 0) return holdOn(null);
+        const to = actor ? talkingSpot(you, actor) : freeSpot(sight!, you, people.current.values());
+        setOff({ path: [...route(you, to), to], then: () => walkUp(tries - 1), dropped: () => holdOn(null) });
+      };
+      walkUp(TRIES);
     },
     [close, crowd, setOff, holdOn],
   );
