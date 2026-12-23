@@ -15,11 +15,13 @@ const HISTORY = join(ROOT, "src/data/museum-history.json");
 const PORTRAITS = join(ROOT, "public/museum/portraits");
 
 const ORG = "music-assistant";
+/** The repositories the museum's features come from. */
+const REPOS = ["server", "frontend"];
 const YEAR = 2026;
 /** Accounts GitHub lists as people but that are automations. */
 const BOTS = ["Bot-MArley", "balloobbot", "music-assistant-machine", "musicassistant-bot"];
 /** How many people get a framed portrait. Everyone else is on the wall of names. */
-const FRAMED = 27;
+const FRAMED = 20;
 const PORTRAIT_SIZE = 512;
 const SMALL_SIZE = 96;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -33,8 +35,7 @@ const QUERY = `query($owner: String!, $name: String!, $cursor: String) {
   }
 }`;
 
-const repos = publicRepos();
-const merged = repos.flatMap((repo) => {
+const merged = REPOS.flatMap((repo) => {
   const pulls = mergedIn(repo);
   console.log(`${repo}: ${pulls.length}`);
   return pulls;
@@ -49,7 +50,7 @@ for (const pull of merged) days[Math.round((Date.parse(pull.day) - start) / DAY_
 const data = {
   from: `${YEAR}-01-01`,
   to,
-  repos: repos.length,
+  repos: REPOS,
   merged: merged.length,
   days,
   framed: people.slice(0, FRAMED),
@@ -57,13 +58,7 @@ const data = {
 };
 writeFileSync(OUT, `${JSON.stringify(data, null, 1)}\n`);
 await savePortraits(data.framed.map((person) => person.login));
-console.log(`${merged.length} pull requests by ${people.length} people in ${repos.length} repositories.`);
-
-/** The organisation's own public repositories: no forks, nothing archived. */
-function publicRepos() {
-  const list = JSON.parse(gh(["repo", "list", ORG, "--limit", "200", "--json", "name,isFork,isArchived,visibility"]));
-  return list.filter((repo) => repo.visibility === "PUBLIC" && !repo.isFork && !repo.isArchived).map((repo) => repo.name);
-}
+console.log(`${merged.length} pull requests by ${people.length} people in ${REPOS.join(" and ")}.`);
 
 /** The pull requests people got merged into `repo` this year, bots left out. */
 function mergedIn(repo) {
@@ -91,7 +86,7 @@ function tally(pulls) {
   return Array.from(byLogin, ([login, own]) => ({
     login,
     merged: own.length,
-    repos: countBy(own, (pull) => pull.repo).slice(0, 3),
+    repos: countBy(own, (pull) => pull.repo),
     first: own.map((pull) => pull.day).sort()[0],
     months: Array.from({ length: 12 }, (_, month) => own.filter((pull) => Number(pull.day.slice(5, 7)) === month + 1).length),
   })).sort((a, b) => b.merged - a.merged || a.login.localeCompare(b.login));
