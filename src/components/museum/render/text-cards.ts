@@ -38,7 +38,8 @@ const MUTED = "#6b655c";
 const LETTERING = "#fbf8f1";
 const LIGHT_PAINT = 0.2;
 /** Letters cut in pale marble, and gilded ones on dark marble. */
-const CUT = "#3a352f";
+const CUT = "#2b2722";
+const VEIN = "#6f7075";
 const GILT = "#d9b56a";
 const PENCIL = "#8d877d";
 const DAY = 24 * 60 * 60 * 1000;
@@ -213,12 +214,13 @@ function caption([name, detail]: string[]): Paint {
   };
 }
 
-/** Everyone who isn't framed, in columns read top to bottom, under a heading. */
+/** Everyone who isn't framed, in columns read top to bottom, under a heading, on veined marble. */
 function names(density: number): Paint {
   return (context, family) => {
     const margin = 0.2 * density;
     const top = 0.88 * density;
     const { width, height } = context.canvas;
+    veins(context, density);
     const rows = Math.ceil(contributors.others.length / NAME_COLUMNS);
     const pitch = (height - top - margin * 0.8) / rows;
     context.fillStyle = CUT;
@@ -233,6 +235,27 @@ function names(density: number): Paint {
       context.fillText(String(login), x, top + (index % rows) * pitch);
     });
   };
+}
+
+/** Faint veins drifting across a slab: a wide soft one under each thin one. */
+function veins(context: CanvasRenderingContext2D, density: number) {
+  const { width, height } = context.canvas;
+  context.strokeStyle = VEIN;
+  context.lineJoin = "round";
+  for (let vein = 0; vein < 11; vein += 1) {
+    context.beginPath();
+    for (let step = 0; step <= 80; step += 1) {
+      const down = step / 80;
+      const drift = 0.12 * Math.sin(down * (3 + (vein % 3)) + vein * 2.4) + 0.02 * Math.sin(down * 23 + vein * 5) + 0.006 * Math.sin(down * 71 + vein);
+      context.lineTo((vein / 9 - 0.25 + down * 0.35 + drift) * width, down * height);
+    }
+    for (const [thickness, alpha] of [[0.07, 0.035], [0.025, 0.05], [0.004, 0.12]]) {
+      context.lineWidth = thickness * (0.6 + (vein % 4) * 0.35) * density;
+      context.globalAlpha = alpha;
+      context.stroke();
+    }
+  }
+  context.globalAlpha = 1;
 }
 
 /** The skyline's months, each under its bars, over its title. `reversed` runs the year right to left. */
