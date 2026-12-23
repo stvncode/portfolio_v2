@@ -45,6 +45,8 @@ const PITCH_PER_PIXEL = 0.004;
 const RECENTRE_AFTER_MS = 1500;
 /** Radians per second. */
 const RECENTRE_SPEED = 0.8;
+/** With reduced motion it cuts to behind you instead, once you have walked this many radians off its view for this long. */
+const CUT = { beyond: 0.4, afterMs: 800 };
 const MAX_FRAME = 0.1;
 /** Seconds the camera takes to glide from one thing to the next, and longer by this much per metre, up to a limit. */
 const GLIDE = { base: 0.7, perMetre: 0.09, longest: 1.8 };
@@ -87,6 +89,8 @@ export function CameraRig({ view }: { view?: View }) {
   const placed = useRef(false);
   const dragging = useRef(false);
   const lastDrag = useRef(-Infinity);
+  // When the camera last looked where you walk.
+  const lastAhead = useRef(0);
   const [calm] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const glide = useRef({ focus: null as Focus | null, from: new THREE.PerspectiveCamera(), time: 0, length: 0 });
   // How the picture is framed right now and at the start of the glide: what a panel covers, how near it starts and how wide it is.
@@ -168,11 +172,15 @@ export function CameraRig({ view }: { view?: View }) {
     const player = museum.player.current;
     const yaw = museum.yaw;
 
+    const time = performance.now();
+    const off = angleDelta(yaw.current, player.heading);
+    if (!museum.walk.current || Math.abs(off) < CUT.beyond) lastAhead.current = time;
     // Only on tapped walks: keyboard walks already go where the camera looks.
-    const idle = !dragging.current && performance.now() - lastDrag.current > RECENTRE_AFTER_MS;
-    if (!calm && museum.walk.current && idle) {
+    const idle = !dragging.current && time - lastDrag.current > RECENTRE_AFTER_MS;
+    if (museum.walk.current && idle) {
       const turn = RECENTRE_SPEED * delta;
-      yaw.current += THREE.MathUtils.clamp(angleDelta(yaw.current, player.heading), -turn, turn);
+      if (!calm) yaw.current += THREE.MathUtils.clamp(off, -turn, turn);
+      else if (time - lastAhead.current > CUT.afterMs) yaw.current += off;
     }
     const forwardX = Math.sin(yaw.current);
     const forwardZ = Math.cos(yaw.current);
