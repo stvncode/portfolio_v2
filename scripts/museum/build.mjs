@@ -1,4 +1,4 @@
-// Runs the museum asset pipeline: plan, fetch, sounds, rooms, people, pack, credits.
+// Runs the museum asset pipeline: plan, fetch, tree, sounds, rooms, people, pack, credits.
 // `npm run museum:build` runs every step; name steps to run only those, e.g. `node scripts/museum/build.mjs rooms pack`.
 // `--rooms hall,2.8` bakes only those rooms, `--views hall-entrance` renders only those reference views.
 // Blender is $BLENDER, or the default macOS install.
@@ -17,6 +17,7 @@ const ASSETS = JSON.parse(readFileSync(new URL("./assets.json", import.meta.url)
 const STEPS = {
   plan: () => run("npx", ["tsx", "scripts/museum/export-plan.ts"]),
   fetch: () => run("node", ["scripts/museum/fetch-assets.mjs"]),
+  tree: () => blender("build_tree.py", ["--out", join(CACHE, "assets/models/christmas_tree")]),
   sounds: () => run("node", ["scripts/museum/sounds.mjs"]),
   rooms: buildRooms,
   people: buildPeople,

@@ -27,6 +27,9 @@ export interface MirrorUniforms {
   mirrorOn: THREE.IUniform<number>;
 }
 
+/** 1 while the mirror draws: it takes alpha for how much it sees, so there the soft edges of leaves are solid. */
+export const SOLID_LEAVES: THREE.IUniform<number> = { value: 0 };
+
 /** Everything a room's materials need from the room: its lightmaps, its probe and the mirror. */
 export interface RoomLook {
   lightmaps: THREE.Texture[];
@@ -47,6 +50,8 @@ export interface PatchOptions {
   sh?: THREE.Vector3[];
   /** How much of an `sh` material shows, 0 to 1: it dissolves in between. */
   fade?: { value: number };
+  /** Cut-out leaves: both faces use the model's normals, and the darker its vertex colours, the less they shine. */
+  leaves?: boolean;
   /** The plan material's tile shuffle and saturation, for room materials that have them. */
   surface?: Pick<Material, "tiles" | "saturation">;
 }
@@ -87,6 +92,12 @@ const DIRECT = "RE_Direct( directLight, geometryPosition, geometryNormal, geomet
  */
 const SUN_DIFFUSE = `directLight.color *= museumSunlit( vMuseumWorld );
 reflectedLight.directDiffuse += saturate( dot( geometryNormal, directLight.direction ) ) * directLight.color * BRDF_Lambert( material.diffuseColor );`;
+
+/** Leaves whose normals point away from you would mirror the sky like glass at a flat angle. */
+const LEAF_SHINE = `
+float museumShade = min( vColor.g * 2.0, 1.0 );
+material.specularColor *= museumShade;
+material.specularF90 = 0.1 * museumShade;`;
 
 /** The texture sets the named plan materials use. */
 export function textureSetsOf(names: string[]): string[] {
@@ -164,7 +175,7 @@ export function roomMaterial(name: string, atlas: number | undefined, maps: Reco
  * since the bake already holds it. Baked materials lose it again where a person's shadow falls.
  */
 export function patchMaterial(material: THREE.MeshStandardMaterial, options: PatchOptions) {
-  const { baked = false, box, mirror, sh, fade = { value: 1 }, surface = {} } = options;
+  const { baked = false, box, mirror, sh, fade = { value: 1 }, leaves = false, surface = {} } = options;
   material.onBeforeCompile = (shader) => {
     let maps = THREE.ShaderChunk.lights_fragment_maps;
     if (baked) maps = maps.replace(IBL_IRRADIANCE, "").replace(LIGHTMAP_IRRADIANCE, `${UNBLOCKED_SUN}\niblIrradiance += lightMapIrradiance;`);
@@ -216,9 +227,17 @@ vMuseumWorld = ( modelMatrix * museumLocal ).xyz;`,
       header += "uniform vec3 localSH[ 9 ];\nuniform float museumFade;\n";
       fragment = fragment.replace("void main() {", `void main() {\n${DISSOLVE}`);
     }
+    if (leaves) {
+      shader.uniforms.solidLeaves = SOLID_LEAVES;
+      header += "uniform float solidLeaves;\n";
+      fragment = fragment
+        .replace("#include <normal_fragment_begin>", THREE.ShaderChunk.normal_fragment_begin.replace("normal *= faceDirection;", ""))
+        .replace("#include <lights_physical_fragment>", `#include <lights_physical_fragment>\n${LEAF_SHINE}`)
+        .replace("#include <opaque_fragment>", "#include <opaque_fragment>\ngl_FragColor.a = max( gl_FragColor.a, solidLeaves );");
+    }
     shader.fragmentShader = header + fragment;
   };
-  const key = `museum|${baked}|${Boolean(box)}|${Boolean(mirror)}|${Boolean(sh)}|${surface.tiles ?? 0}|${surface.saturation ?? 1}`;
+  const key = `museum|${baked}|${Boolean(box)}|${Boolean(mirror)}|${Boolean(sh)}|${leaves}|${surface.tiles ?? 0}|${surface.saturation ?? 1}`;
   material.customProgramCacheKey = () => key;
   material.needsUpdate = true;
 }

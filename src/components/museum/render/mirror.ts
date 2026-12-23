@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
-import type { MirrorUniforms } from "./materials";
+import { type MirrorUniforms, SOLID_LEAVES } from "./materials";
 
 /** Pushes the mirror's clip plane a little under the floor, so the floor's own edges don't flicker in and out. */
 const CLIP_BIAS = 0.002;
@@ -51,7 +51,9 @@ export class Mirror {
     // No background: where the mirror sees nothing, alpha stays 0 and the floor keeps its probe.
     gl.setClearColor(0x000000, 0);
     const render = this.reflector.onBeforeRender as unknown as (gl: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => void;
+    SOLID_LEAVES.value = 1;
     render(gl, scene, camera);
+    SOLID_LEAVES.value = 0;
     gl.setClearColor(clearColor, alpha);
     for (const object of shown) object.visible = true;
     const textureMatrix = (this.reflector.material as THREE.ShaderMaterial).uniforms.textureMatrix.value as THREE.Matrix4;

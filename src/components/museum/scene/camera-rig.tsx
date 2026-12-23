@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { findExhibit } from "@/data/museum";
 import { layoutFrame } from "@/lib/museum/frame-layout";
 import { findSight, type Sight } from "@/lib/museum/interest";
-import { CAMERA_WALLS, SLOTS, type View } from "@/lib/museum/plan";
+import { CAMERA_WALLS, SLOTS, SPAWN, type View } from "@/lib/museum/plan";
 import { closeUp, type Detail, type Lens, type Shot, talkShot, tourShot } from "@/lib/museum/shots";
 import { rayBoxes } from "@/lib/museum/space";
 import { angleDelta } from "@/lib/town/movement";
@@ -23,6 +23,8 @@ const PIVOT_HEIGHT = 1.45;
 const SHOULDER = 0.45;
 /** Angle the camera looks down at, in radians. Negative looks up. */
 const PITCH = 0.18;
+/** When you come in it looks up at the tree instead, and levels out over your first few metres. */
+const ARRIVAL = { pitch: -0.12, metres: 4 };
 const MIN_PITCH = -0.4;
 const MAX_PITCH = 0.85;
 // Further back than with a wide lens, so you take up about as much of the frame.
@@ -61,11 +63,16 @@ const ORBIT_START = 0.5;
 const ORBIT_LIMIT = 0.9;
 /** How quickly the camera comes closer when, as a piece turns, something gets in its way, and goes back out. */
 const SETTLE = 3;
-/** The first look into the hall, from overhead, a few steps inside the main doors. */
-const WELCOME: Shot = { position: { x: 4.2, y: 3.1, z: 5 }, target: { x: -1.2, y: 2.7, z: -9 } };
+/** The first look into the hall, from beside the main doors: the whole tree, star and all. */
+const WELCOME: Shot = { position: { x: 3.5, y: 1.9, z: 10.2 }, target: { x: 0, y: 3, z: 0 } };
 /** What the card of a tour covers at the bottom: this share of a wide screen, or this many CSS pixels of an upright one. */
 const TOUR_CARD = { wide: 0.28, upright: 252 };
 const UNCOVERED: Lens["covered"] = { right: 0, bottom: 0 };
+/**
+ * Half the welcome card's width and the room the tree needs beside it, in CSS pixels. With less room its top shows over
+ * the card, which then counts as covering this share of a wide screen or of an upright one.
+ */
+const WELCOME_CARD = { half: 224, beside: 260, wide: 0.16, upright: 0.36 };
 
 // Scratch objects, so the per-frame work allocates nothing.
 const pose = new THREE.PerspectiveCamera();
@@ -85,7 +92,10 @@ export function CameraRig({ view }: { view?: View }) {
   const { camera, gl, size } = useThree();
   const portrait = size.width < size.height;
   const fov = view?.fov ?? (portrait ? PORTRAIT_FOV : FOV);
-  const pitch = useRef(PITCH);
+  const [calm] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const pitch = useRef(calm ? PITCH : ARRIVAL.pitch);
+  // How far it has levelled out since you came in, 0 to 1.
+  const levelled = useRef(calm ? 1 : 0);
   const distance = useRef(portrait ? PORTRAIT_DISTANCE : DISTANCE);
   // How far out the camera is right now, after pulling in for walls.
   const reach = useRef(distance.current);
@@ -95,7 +105,6 @@ export function CameraRig({ view }: { view?: View }) {
   const lastDrag = useRef(-Infinity);
   // When the camera last looked where you walk.
   const lastAhead = useRef(0);
-  const [calm] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const glide = useRef({ focus: null as Focus | null, from: new THREE.PerspectiveCamera(), time: 0, length: 0 });
   // How the picture is framed right now and at the start of the glide: what a panel covers, how near it starts and how wide it is.
   const framing = useRef({ now: { ...UNCOVERED, near: NEAR, fov }, from: { ...UNCOVERED, near: NEAR, fov } });
@@ -190,6 +199,11 @@ export function CameraRig({ view }: { view?: View }) {
       if (!calm) yaw.current += THREE.MathUtils.clamp(off, -turn, turn);
       else if (time - lastAhead.current > CUT.afterMs) yaw.current += off;
     }
+    const away = THREE.MathUtils.smoothstep(Math.hypot(player.x - SPAWN.x, player.z - SPAWN.z), 0, ARRIVAL.metres);
+    if (away > levelled.current) {
+      if (pitch.current < PITCH) pitch.current = Math.min(PITCH, pitch.current + (away - levelled.current) * (PITCH - ARRIVAL.pitch));
+      levelled.current = away;
+    }
     const forwardX = Math.sin(yaw.current);
     const forwardZ = Math.cos(yaw.current);
 
@@ -272,6 +286,10 @@ export function CameraRig({ view }: { view?: View }) {
 /** What a panel or card covers of the screen while the focus is on something. */
 function coverOf(focus: Focus | null, { width, height }: { width: number; height: number }): Lens["covered"] {
   switch (focus?.kind) {
+    case "welcome":
+      return width / 2 - WELCOME_CARD.half < WELCOME_CARD.beside
+        ? { right: 0, bottom: width > height ? WELCOME_CARD.wide : WELCOME_CARD.upright }
+        : { right: 0.5 + WELCOME_CARD.half / width, bottom: 0 };
     case "look":
       return panelCover(width, height);
     case "tour":
