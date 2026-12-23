@@ -48,6 +48,8 @@ const LIGHTMAP_MAX_ERROR = 12;
 const BAKE_MARGIN = 6;
 /** Keyframe error the clips may lose: about a tenth of a degree at a joint, a millimetre at the root. */
 const CLIP_TOLERANCE = 1e-3;
+/** A bone that stays this close to its rest rotation (1 - |dot|, half a degree) in a whole clip needs no track. */
+const REST_TOLERANCE = 1e-5;
 /** Loops longer than this, in seconds, are cut to a seamless point shortly before it. */
 const MAX_LOOP = 12;
 /** Lightmap UVs need more than the default 12 bits to keep 2k atlas islands apart; one grid for the scene keeps seams shut. */
@@ -211,16 +213,24 @@ async function packClips() {
 
 /**
  * Keeps only what carries over between Rocketbox avatars: bone rotations and the Bip01 root's translation.
- * Other translation and scale tracks would force the clip skeleton's proportions onto every avatar.
+ * Other translation and scale tracks would force the clip skeleton's proportions onto every avatar. Bones that never
+ * leave their rest pose, mostly in the face, have no track either: the mixer holds them there.
  */
 function keepSharedTracks(animation) {
   for (const channel of animation.listChannels()) {
     const path = channel.getTargetPath();
-    const keep = path === "rotation" || (path === "translation" && channel.getTargetNode()?.getName() === "Bip01");
+    const keep = (path === "rotation" && !atRest(channel)) || (path === "translation" && channel.getTargetNode()?.getName() === "Bip01");
     if (keep) continue;
     channel.getSampler()?.dispose();
     channel.dispose();
   }
+}
+
+/** Whether a rotation channel never leaves its bone's rest pose. */
+function atRest(channel) {
+  const rest = channel.getTargetNode().getRotation();
+  const output = channel.getSampler().getOutput();
+  return Array.from({ length: output.getCount() }, (_, key) => output.getElement(key, [])).every((rotation) => 1 - Math.abs(dot(rotation, rest)) < REST_TOLERANCE);
 }
 
 /** Cuts a loop longer than `seconds` at the frame in its last quarter whose pose comes closest to the first frame. */

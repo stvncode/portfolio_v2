@@ -140,13 +140,23 @@
     "license": "MIT",
     "authors": { "Microsoft": "All" },
     "use": "The people: avatars and motion-capture clips",
-    "$avatars": "`code` is the prefix of the avatar's texture files. `rig` marks the avatar whose skeleton the clips of its gender are exported on.",
+    "$avatars": "`code` is the prefix of the avatar's texture files. `rig` marks the avatar whose skeleton the clips of its gender are exported on. `parts` names the materials to keep when they aren't body, head and opacity (hair cards); the guard leaves her pistol out.",
     "avatars": [
       { "id": "Male_Adult_07", "group": "Adults", "code": "m013", "gender": "m", "role": "player", "rig": true },
       { "id": "Business_Female_01", "group": "Professions", "code": "f014", "gender": "f", "role": "visitor", "rig": true },
       { "id": "Female_Adult_14", "group": "Adults", "code": "f017", "gender": "f", "role": "visitor" },
       { "id": "Male_Adult_08", "group": "Adults", "code": "m014", "gender": "m", "role": "visitor" },
-      { "id": "Male_Adult_03", "group": "Adults", "code": "m004", "gender": "m", "role": "visitor" }
+      { "id": "Male_Adult_03", "group": "Adults", "code": "m004", "gender": "m", "role": "visitor" },
+      { "id": "Business_Male_05", "group": "Professions", "code": "m016", "gender": "m", "role": "guide", "parts": ["body", "head"] },
+      { "id": "Security_Female_01", "group": "Professions", "code": "f170", "gender": "f", "role": "guard", "parts": ["body", "head", "hat"] },
+      { "id": "Male_Adult_13", "group": "Adults", "code": "m010", "gender": "m", "role": "curator", "parts": ["body", "head"] },
+      { "id": "Female_Adult_02", "group": "Adults", "code": "f002", "gender": "f", "role": "visitor" },
+      { "id": "Female_Adult_03", "group": "Adults", "code": "f003", "gender": "f", "role": "visitor" },
+      { "id": "Female_Adult_06", "group": "Adults", "code": "f202", "gender": "f", "role": "visitor" },
+      { "id": "Female_Adult_11", "group": "Adults", "code": "f011", "gender": "f", "role": "visitor" },
+      { "id": "Business_Male_07", "group": "Professions", "code": "m018", "gender": "m", "role": "visitor", "parts": ["body", "head"] },
+      { "id": "Male_Adult_12", "group": "Adults", "code": "m007", "gender": "m", "role": "visitor", "parts": ["body", "head"] },
+      { "id": "Male_Adult_04", "group": "Adults", "code": "m006", "gender": "m", "role": "visitor" }
     ],
     "$clips": "`file` is the clip's name without its m_/f_ prefix and .max.fbx suffix, in Assets/Animations/all_animations_max_motextr_<folder>. `set` core loads before the cover lifts, life after. Clips without `genders` come in both.",
     "clips": [
@@ -164,7 +174,20 @@
       { "id": "sit_down", "file": "sit_down_chair_01", "folder": "xyz", "set": "life" },
       { "id": "stand_up", "file": "sit_stand_up_chair_01", "folder": "xyz", "set": "life" },
       { "id": "wave", "file": "wave_01", "folder": "static", "set": "life" },
-      { "id": "present", "file": "gestic_presentation_left_01", "folder": "static", "set": "life" }
+      { "id": "present", "file": "gestic_presentation_left_01", "folder": "static", "set": "life" },
+      { "id": "talk_happy", "file": "gestic_talk_excited_01", "folder": "static", "set": "life" },
+      { "id": "talk_relaxed", "file": "gestic_talk_relaxed_01", "folder": "static", "set": "life" },
+      { "id": "nod", "file": "gestic_listen_accept_02", "folder": "static", "set": "life" },
+      { "id": "shrug", "file": "gestic_shrug_02", "folder": "static", "set": "life" },
+      { "id": "laugh", "file": "gestic_laugh_low", "folder": "static", "set": "life" },
+      { "id": "think", "file": "gestic_thoughtful_01", "folder": "static", "set": "life" },
+      { "id": "clap", "file": "claphands_01", "folder": "static", "set": "life" },
+      { "id": "headphones", "file": "headphones_idle", "folder": "static", "set": "life" },
+      { "id": "dance", "file": "dancing_neutral", "folder": "static", "set": "life" },
+      { "id": "present_right", "file": "gestic_presentation_right_01", "folder": "static", "set": "life" },
+      { "id": "wave_big", "file": "wave_02", "folder": "static", "set": "life" },
+      { "id": "idle_b", "file": "idle_neutral_02", "folder": "static", "set": "life" },
+      { "id": "idle_c", "file": "idle_neutral_03", "folder": "static", "set": "life" }
     ]
   }
 }
