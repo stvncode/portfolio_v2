@@ -10,22 +10,20 @@ import type { Interest } from "@/lib/museum/interest";
 import type { RoomId } from "@/lib/museum/space";
 import { FOCUS, KeyCap } from "./kit";
 
-type Room = RoomId | "contributors";
-
 interface HudProps {
   /** The room you are in. */
-  room: Room;
+  room: RoomId;
   muted: boolean;
   onMute: () => void;
   /** You picked a room or a piece from the list. */
-  onVisit: (to: Room | Interest) => void;
+  onVisit: (to: RoomId | Interest) => void;
 }
 
 const CHIP = `inline-flex h-10 items-center gap-2 rounded-full bg-[#fffdf8]/95 px-3 text-sm font-medium text-neutral-800 shadow-[0_4px_14px_rgba(30,25,15,0.14)] ring-1 ring-black/5 backdrop-blur transition hover:bg-white ${FOCUS}`;
 const ROW = `flex min-h-10 min-w-0 flex-1 items-center rounded-xl px-3 py-2 text-left text-sm transition hover:bg-black/5 ${FOCUS} focus-visible:-outline-offset-2`;
 
 /** Every room in the order you walk them, with what there is to see in it. */
-const ROOM_LIST: { room: Room; pieces: { interest: Interest; title: string }[] }[] = [
+const ROOM_LIST: { room: RoomId; pieces: { interest: Interest; title: string }[] }[] = [
   { room: "hall", pieces: [] },
   ...WINGS.map(({ release, exhibits }) => ({
     room: release,
@@ -73,7 +71,7 @@ export function Hud({ room, muted, onMute, onVisit }: HudProps) {
     };
   }, [open]);
 
-  function visit(to: Room | Interest) {
+  function visit(to: RoomId | Interest) {
     setOpen(false);
     onVisit(to);
   }
@@ -112,8 +110,8 @@ export function Hud({ room, muted, onMute, onVisit }: HudProps) {
 }
 
 /** The rooms, one of them unfolded: the one you are in, to begin with. */
-function RoomList({ room, onVisit }: { room: Room; onVisit: (to: Room | Interest) => void }) {
-  const [unfolded, setUnfolded] = useState<Room | null>(room);
+function RoomList({ room, onVisit }: { room: RoomId; onVisit: (to: RoomId | Interest) => void }) {
+  const [unfolded, setUnfolded] = useState<RoomId | null>(room);
   return (
     <nav
       id="museum-rooms"

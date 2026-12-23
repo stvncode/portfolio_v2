@@ -1,8 +1,9 @@
 import { EXHIBITS } from "@/data/museum";
+import contributors from "@/data/museum-contributors.json";
 import { angleDelta, type Rect } from "@/lib/town/movement";
 import type { Point } from "@/lib/town/pathfinding";
-import { PIECES, ROOMS, SLOTS, standOf } from "./plan";
-import { type RoomId, slotPose, type Vec3Like, type ViewSpot, viewingSpots } from "./space";
+import { EMPTY_FRAME, NAMES_WALL, PIECES, PORTRAITS, ROOMS, SKYLINE, SLOTS, standOf } from "./plan";
+import { type RoomId, type Slot, slotPose, type Vec3Like, type ViewSpot, viewingSpots } from "./space";
 
 /**
  * Something you can walk up to and use: look at it closely, or talk to them. A `portrait` goes by its GitHub login, a
@@ -69,8 +70,34 @@ const PIECE_TOPS: Record<string, number> = {
   "sendspin-line-in": 1.3,
 };
 
+/** The skyline's bars on their plinth: how high the tallest rises above the floor, and where people stand along it. */
+const SKYLINE_TOP = 1.6;
+const SKYLINE_SPOTS = { along: 1, away: 1.9 };
+
 /** Everything in the museum you can look at closely. */
-export const SIGHTS: Sight[] = EXHIBITS.filter((exhibit) => SLOTS[exhibit.id]).map((exhibit) => exhibitSight(exhibit.id));
+export const SIGHTS: Sight[] = [
+  ...EXHIBITS.filter((exhibit) => SLOTS[exhibit.id]).map((exhibit) => exhibitSight(exhibit.id)),
+  ...contributors.framed.map(({ login }, index) => hungSight({ kind: "portrait", id: login }, PORTRAITS[index])),
+  hungSight({ kind: "display", id: "names" }, NAMES_WALL),
+  hungSight({ kind: "display", id: "empty-frame" }, EMPTY_FRAME),
+  skylineSight(),
+];
+
+/** Something flat on a wall. */
+export function hungSight(interest: Interest, slot: Slot): Sight {
+  const { x, y, z, normal, rotationY } = slotPose(ROOMS[slot.room], slot);
+  const [w, h] = slot.size;
+  return {
+    interest,
+    room: slot.room,
+    centre: { x, y, z },
+    size: { w, h, d: 0 },
+    normal,
+    front: rotationY,
+    rect: alongWall({ x, z, normal }, w),
+    spots: viewingSpots(ROOMS[slot.room], slot),
+  };
+}
 
 export function sameInterest(a: Interest | null, b: Interest | null): boolean {
   return a?.kind === b?.kind && a?.id === b?.id;
@@ -129,22 +156,39 @@ export function withinReach(at: Point, yaw: number, room: RoomId, people: Iterab
 /** An exhibit from the floor plan: a framed print, or a 3D piece on its stand. */
 function exhibitSight(id: string): Sight {
   const slot = SLOTS[id];
-  const room = ROOMS[slot.room];
-  const pose = slotPose(room, slot);
-  const base = { interest: { kind: "exhibit", id } as const, room: slot.room, front: pose.rotationY, spots: viewingSpots(room, slot) };
-  if (!PIECES.includes(id)) {
-    const [w, h] = slot.size;
-    return { ...base, centre: { x: pose.x, y: pose.y, z: pose.z }, size: { w, h, d: 0 }, normal: pose.normal, rect: alongWall(pose, w) };
-  }
+  const hung = hungSight({ kind: "exhibit", id }, slot);
+  if (!PIECES.includes(id)) return hung;
   const stand = standOf(id);
   const top = PIECE_TOPS[id];
   const [w, d] = slot.size;
   return {
-    ...base,
+    ...hung,
     centre: { x: stand.x, y: top / 2, z: stand.z },
     size: { w, h: top, d },
-    normal: slot.wall === "floor" ? null : pose.normal,
+    normal: slot.wall === "floor" ? null : hung.normal,
     rect: stand,
+  };
+}
+
+/** The year's skyline, which people look at from its two long sides. The room runs along z. */
+function skylineSight(): Sight {
+  const { rect } = SKYLINE;
+  const spots = [-1, 1].flatMap((side) =>
+    [-SKYLINE_SPOTS.along, SKYLINE_SPOTS.along].map((along) => ({
+      x: rect.x + side * SKYLINE_SPOTS.away,
+      z: rect.z + along,
+      facing: (-side * Math.PI) / 2,
+    })),
+  );
+  return {
+    interest: { kind: "display", id: "skyline" },
+    room: "contributors",
+    centre: { x: rect.x, y: SKYLINE_TOP / 2, z: rect.z },
+    size: { w: rect.d, h: SKYLINE_TOP, d: rect.w },
+    normal: null,
+    front: -Math.PI / 2,
+    rect,
+    spots,
   };
 }
 

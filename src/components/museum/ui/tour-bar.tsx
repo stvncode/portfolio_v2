@@ -8,7 +8,7 @@ import type { Tour, TourEvent } from "@/lib/museum/tour";
 interface TourBarProps {
   tour: Tour;
   onEvent: (event: TourEvent) => void;
-  /** Look at the stop's exhibit up close. */
+  /** Look at what the stop is about up close. */
   onLookCloser: () => void;
   /** Walk to where the guide is waiting. */
   onCatchUp: () => void;
@@ -30,6 +30,7 @@ const NEXT_KEYS = ["e", "enter", " "];
 export function TourBar({ tour, onEvent, onLookCloser, onCatchUp, onLeave }: TourBarProps) {
   const stop = tour.stops[tour.stop];
   const total = tour.stops.length;
+  const onTheWay = tour.phase === "walking" || tour.phase === "waiting";
   useTourKeys(tour, onEvent);
 
   return (
@@ -43,7 +44,7 @@ export function TourBar({ tour, onEvent, onLookCloser, onCatchUp, onLeave }: Tou
           style={{ width: `${((tour.stop + 1) / total) * 100}%` }}
         />
       </div>
-      <div className="px-5 pb-5 pt-2 md:px-6">
+      <div className={`px-5 pt-2 md:px-6 ${onTheWay ? "pb-4" : "pb-5"}`}>
         <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500">
           <span className="font-semibold text-neutral-900">Jules</span>
           <span className="flex-1 tabular-nums">
@@ -57,35 +58,39 @@ export function TourBar({ tour, onEvent, onLookCloser, onCatchUp, onLeave }: Tou
             Leave the tour
           </button>
         </div>
-        <div aria-live="polite">{said(tour)}</div>
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          {tour.phase === "walking" && (
-            <button type="button" className={OTHER} onClick={() => onEvent({ type: "skip" })}>
-              Skip this one
-            </button>
-          )}
-          {tour.phase === "waiting" && (
-            <button type="button" className={MAIN} onClick={onCatchUp}>
-              <Footprints className="size-4" aria-hidden />
-              Take me there
-            </button>
-          )}
-          {tour.phase === "asking" && <Answers tour={tour} onEvent={onEvent} />}
-          {(tour.phase === "talking" || tour.phase === "answered") && (
-            <>
-              <button type="button" className={MAIN} onClick={() => onEvent({ type: "next" })}>
-                Next
-                <ArrowRight className="size-4" aria-hidden />
-                <KeyCap dark>E</KeyCap>
+        <div className={onTheWay ? "flex items-center gap-4" : undefined}>
+          <div aria-live="polite" className={onTheWay ? "min-w-0 flex-1" : "md:min-h-20"}>
+            {said(tour)}
+          </div>
+          <div className={`flex flex-wrap items-center gap-2 ${onTheWay ? "" : "mt-4"}`}>
+            {tour.phase === "walking" && (
+              <button type="button" className={OTHER} onClick={() => onEvent({ type: "skip" })}>
+                Skip this one
               </button>
-              {tour.phase === "talking" && stop.exhibit && (
-                <button type="button" className={OTHER} onClick={onLookCloser}>
-                  <Search className="size-4" aria-hidden />
-                  Look closer
+            )}
+            {tour.phase === "waiting" && (
+              <button type="button" className={MAIN} onClick={onCatchUp}>
+                <Footprints className="size-4" aria-hidden />
+                Take me there
+              </button>
+            )}
+            {tour.phase === "asking" && <Answers tour={tour} onEvent={onEvent} />}
+            {(tour.phase === "talking" || tour.phase === "answered") && (
+              <>
+                <button type="button" className={MAIN} onClick={() => onEvent({ type: "next" })}>
+                  Next
+                  <ArrowRight className="size-4" aria-hidden />
+                  <KeyCap dark>E</KeyCap>
                 </button>
-              )}
-            </>
-          )}
+                {tour.phase === "talking" && stop.sight && (
+                  <button type="button" className={OTHER} onClick={onLookCloser}>
+                    <Search className="size-4" aria-hidden />
+                    Look closer
+                  </button>
+                )}
+              </>
+            )}
+          </div>
         </div>
       </div>
     </section>
@@ -133,7 +138,7 @@ function said({ stops, stop, phase, line, answer }: Tour): ReactNode {
 /** A line of text under a small heading. */
 function Words({ eyebrow, right, children }: { eyebrow?: string; right?: boolean; children: ReactNode }) {
   return (
-    <div className={`mt-1 md:min-h-[76px] ${ENTRANCE}`}>
+    <div className={`mt-1 ${ENTRANCE}`}>
       {eyebrow && (
         <p className={`flex items-center gap-1.5 text-[13px] font-medium ${right ? "text-emerald-700" : "text-neutral-500"}`}>
           {right && <Check className="size-4" aria-hidden />}

@@ -3,7 +3,6 @@ import { EXHIBIT_IDS, MONA_LISA_ID, RELEASES } from "@/data/museum";
 import { EXHIBIT_LINES, HIGHLIGHTS, WING_QUESTIONS } from "@/data/museum-tour";
 import { angleDelta, collides } from "@/lib/town/movement";
 import { buildWalkGrid, findPath } from "@/lib/town/pathfinding";
-import { findSight } from "./interest";
 import { BOUNDS, CAMERA_WALLS, OBSTACLES, PLAYER_RADIUS, SPAWN } from "./plan";
 import { rayBoxes } from "./space";
 import { continueTour, type RouteId, startTour, type Stop, type Tour } from "./tour";
@@ -86,7 +85,7 @@ describe("the routes", () => {
     for (const route of ["highlights", "everything", "contributors"] as const) {
       const finale = startTour(route).stops.slice(-4);
       expect(finale.map((stop) => stop.room), route).toEqual(Array(4).fill("contributors"));
-      expect(finale.at(-1)?.at, route).toEqual({ kind: "display", id: "empty-frame" });
+      expect(finale.at(-1)?.sight?.interest, route).toEqual({ kind: "display", id: "empty-frame" });
     }
   });
 
@@ -117,9 +116,8 @@ describe("where you stand", () => {
       expect(apart, title).toBeGreaterThan(1);
       expect(apart, title).toBeLessThan(5);
       expect(angleDelta(guide.facing, Math.atan2(you.x - guide.x, you.z - guide.z)), title).toBeCloseTo(0);
-      const sight = findSight(stop.at ?? null);
-      if (!sight) continue;
-      const { rect } = sight;
+      if (!stop.sight) continue;
+      const { rect } = stop.sight;
       const edge = Math.hypot(
         Math.max(Math.abs(guide.x - rect.x) - rect.w / 2, 0),
         Math.max(Math.abs(guide.z - rect.z) - rect.d / 2, 0),
@@ -132,8 +130,7 @@ describe("where you stand", () => {
   it("lets you see both the guide and the piece", () => {
     for (const { stop } of STOPS) {
       expect(sees(stop, stop.guide), stop.title).toBe(true);
-      const sight = findSight(stop.at ?? null);
-      if (sight) expect(sees(stop, sight.centre), stop.title).toBe(true);
+      if (stop.sight) expect(sees(stop, stop.sight.centre), stop.title).toBe(true);
     }
   });
 });
@@ -168,7 +165,7 @@ function step(tour: Tour | null, event: Parameters<typeof continueTour>[1]): Tou
 
 /** The exhibits a route stops at, in order. */
 function exhibitsOf(route: RouteId): string[] {
-  return startTour(route).stops.flatMap((stop) => stop.exhibit ?? []);
+  return startTour(route).stops.flatMap(({ sight }) => (sight?.interest.kind === "exhibit" ? sight.interest.id : []));
 }
 
 /** Whether no wall is between where you stand and a point in the room. */

@@ -16,6 +16,8 @@ export const TAP_SLOP = 6;
 export interface Walk {
   /** Waypoints still to walk, the last one being where it ends. */
   path: Point[];
+  /** Keeps to a walking pace however far it is. */
+  unhurried?: boolean;
   /** Called once you are there, or as near as people in the way allow. */
   then?: () => void;
   /** Called instead when you go somewhere else on the way. */
@@ -30,7 +32,7 @@ export type Focus =
   | { kind: "look"; at: Interest; part: number | null }
   /** Someone you talk to, by their id in the cast. */
   | { kind: "talk"; id: string }
-  /** A stop of the tour, with the guide beside it. */
+  /** A stop of the tour that has something to see, with the guide beside it. */
   | { kind: "tour"; stop: Stop };
 
 /** The line from the camera to what it is on. */

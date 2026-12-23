@@ -11,18 +11,20 @@ import { initialTier, TIERS } from "@/lib/museum/quality";
 import type { RoomId } from "@/lib/museum/space";
 import { type Conversation, converse, type TalkAction } from "@/lib/museum/talk";
 import { type Focus, MuseumContext, type MuseumControls } from "./museum-context";
+import { NEAR } from "./scene/camera-rig";
 import { Scene } from "./scene/scene";
 import { ExhibitPanel } from "./ui/exhibit-panel";
 import { Hud } from "./ui/hud";
 import { DisplayPanel, PortraitPanel } from "./ui/people-panels";
 import { Prompt } from "./ui/prompt";
 import { TalkPanel } from "./ui/talk-panel";
+import { TourBar } from "./ui/tour-bar";
 import { WelcomeCard } from "./ui/welcome-card";
 import { useMuseumKeys } from "./use-museum-keys";
 import { useMuted } from "./use-muted";
+import { useTour } from "./use-tour";
 import { useVisit } from "./use-visit";
 
-const NEAR = 0.1;
 const FAR = 140;
 const GUIDE: Interest = { kind: "person", id: "jules" };
 const ROOM_POLL_MS = 250;
@@ -58,11 +60,12 @@ export default function MuseumApp() {
     met.current.set(interest.id, before + 1);
   }
 
+  const { tour, stop, ...guided } = useTour(visit, open !== null);
   const focus = useMemo<Focus | null>(() => {
     if (!entered) return { kind: "welcome" };
-    if (!open) return null;
+    if (!open) return stop && { kind: "tour", stop };
     return open.kind === "person" ? { kind: "talk", id: open.id } : { kind: "look", at: open, part };
-  }, [entered, open, part]);
+  }, [entered, open, part, stop]);
   const controls = useMemo<MuseumControls>(() => ({ ...visit, focus }), [visit, focus]);
 
   function enter() {
@@ -74,6 +77,7 @@ export default function MuseumApp() {
     close();
     if (action.type === "look") use(action.at);
     else if (action.type === "go") visitRoom(action.room);
+    else guided.start(action.route);
   }
 
   useMuseumKeys(visit.keys, {
@@ -83,10 +87,14 @@ export default function MuseumApp() {
       else if (nearby) use(nearby);
     },
     onEscape: close,
-    onWalk: close,
+    onWalk() {
+      close();
+      guided.roam();
+    },
   });
 
-  useEffect(() => sound.hush(open?.kind === "person"), [sound, open]);
+  const listening = open?.kind === "person" || (tour !== null && tour.phase !== "walking" && tour.phase !== "waiting");
+  useEffect(() => sound.hush(listening), [sound, listening]);
 
   return (
     <MuseumContext.Provider value={controls}>
@@ -121,8 +129,8 @@ export default function MuseumApp() {
         )}
         {entered && (
           <>
-            <Hud room={room} muted={muted} onMute={toggleMuted} onVisit={(to) => (typeof to === "string" ? visitRoom(to as RoomId) : use(to))} />
-            <Prompt interest={open ? null : nearby} name={nearby?.kind === "person" ? castMember(nearby.id).name : undefined} onUse={() => nearby && use(nearby)} />
+            <Hud room={room} muted={muted} onMute={toggleMuted} onVisit={(to) => (typeof to === "string" ? visitRoom(to) : use(to))} />
+            <Prompt interest={open || tour ? null : nearby} name={nearby?.kind === "person" ? castMember(nearby.id).name : undefined} onUse={() => nearby && use(nearby)} />
           </>
         )}
         {open?.kind === "exhibit" && <ExhibitPanel id={open.id} part={part} onPart={setPart} onOpen={use} onClose={close} />}
@@ -136,6 +144,18 @@ export default function MuseumApp() {
             onSay={(clip) => crowd.act(open.id, clip)}
             onAction={act}
             onClose={close}
+          />
+        )}
+        {tour && !open && (
+          <TourBar
+            tour={tour}
+            onEvent={guided.send}
+            onLookCloser={() => {
+              const at = tour.stops[tour.stop].sight?.interest;
+              if (at) use(at);
+            }}
+            onCatchUp={guided.catchUp}
+            onLeave={guided.leave}
           />
         )}
         <Cover ready={ready} />

@@ -13,6 +13,8 @@ import { angleDelta } from "@/lib/town/movement";
 import { type Focus, type MuseumControls, TAP_SLOP, useMuseum } from "../museum-context";
 import { panelCover } from "../ui/panel";
 
+/** Nothing closer than this shows, in metres, unless a shot looks past what is in the way. */
+export const NEAR = 0.1;
 /** A normal lens, for a photographic look. */
 const FOV = 45;
 const PORTRAIT_FOV = 60;
@@ -57,6 +59,7 @@ const ORBIT_LIMIT = 0.9;
 const WELCOME: Shot = { position: { x: 4.2, y: 3.1, z: 5 }, target: { x: -1.2, y: 2.7, z: -9 } };
 /** The share of the screen the card at the bottom covers on a tour. */
 const TOUR_CARD = 0.28;
+const UNCOVERED: Lens["covered"] = { right: 0, bottom: 0 };
 
 // Scratch objects, so the per-frame work allocates nothing.
 const pose = new THREE.PerspectiveCamera();
@@ -85,6 +88,8 @@ export function CameraRig({ view }: { view?: View }) {
   const lastDrag = useRef(-Infinity);
   const [calm] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const glide = useRef({ focus: null as Focus | null, from: new THREE.PerspectiveCamera(), time: 0, length: 0 });
+  // How the picture is framed right now and at the start of the glide: what a panel covers, and how near it starts.
+  const framing = useRef({ now: { ...UNCOVERED, near: NEAR }, from: { ...UNCOVERED, near: NEAR } });
   // The heading a 3D piece is seen from, from its middle.
   const orbit = useRef(0);
 
@@ -199,14 +204,18 @@ export function CameraRig({ view }: { view?: View }) {
       state.focus = focus;
       state.from.position.copy(camera.position);
       state.from.quaternion.copy(camera.quaternion);
+      framing.current.from = { ...framing.current.now };
       state.time = 0;
       state.length = calm || first ? 0 : Infinity;
     }
     museum.sightline.current = null;
+    const covered = coverOf(focus, size);
+    let near = NEAR;
     if (focus) {
       if (focus.kind === "look" && !calm && !dragging.current) orbit.current += ORBIT_SPEED * delta;
-      const lens = { fov: (camera as THREE.PerspectiveCamera).fov, aspect: size.width / size.height };
-      const shot = shotOf(museum, focus, orbit, lens, size);
+      const lens = { fov: (camera as THREE.PerspectiveCamera).fov, aspect: size.width / size.height, covered };
+      const shot = shotOf(museum, focus, orbit, lens);
+      near = Math.max(NEAR, shot.near ?? 0);
       pose.position.copy(shot.position);
       pose.lookAt(shot.target.x, shot.target.y, shot.target.z);
       if (focus.kind !== "welcome") museum.sightline.current = { from: shot.position, to: shot.target };
@@ -218,19 +227,28 @@ export function CameraRig({ view }: { view?: View }) {
     const share = state.time < state.length ? THREE.MathUtils.smootherstep(state.time / state.length, 0, 1) : 1;
     camera.position.lerpVectors(state.from.position, pose.position, share);
     camera.quaternion.slerpQuaternions(state.from.quaternion, pose.quaternion, share);
+
+    const { now, from } = framing.current;
+    now.right = THREE.MathUtils.lerp(from.right, covered.right, share);
+    now.bottom = THREE.MathUtils.lerp(from.bottom, covered.bottom, share);
+    now.near = THREE.MathUtils.lerp(from.near, near, share);
+    camera.near = now.near;
+    // Moves the middle of the picture to the middle of what no panel covers.
+    const { width, height } = size;
+    (camera as THREE.PerspectiveCamera).setViewOffset(width, height, (now.right / 2) * width, (now.bottom / 2) * height, width, height);
   });
 
   return null;
 }
 
+/** What a panel or card covers of the screen while the focus is on something. */
+function coverOf(focus: Focus | null, { width, height }: { width: number; height: number }): Lens["covered"] {
+  if (focus?.kind === "look") return panelCover(width, height);
+  return focus?.kind === "tour" ? { right: 0, bottom: TOUR_CARD } : UNCOVERED;
+}
+
 /** The camera for what the focus is on. */
-function shotOf(
-  { player, crowd }: MuseumControls,
-  focus: Focus,
-  orbit: { current: number },
-  lens: Omit<Lens, "covered">,
-  { width, height }: { width: number; height: number },
-): Shot {
+function shotOf({ player, crowd }: MuseumControls, focus: Focus, orbit: { current: number }, lens: Lens): Shot {
   switch (focus.kind) {
     case "welcome":
       return WELCOME;
@@ -238,14 +256,12 @@ function shotOf(
       const other = crowd.actor(focus.id);
       return talkShot(player.current, other, other.seated);
     }
-    case "tour": {
-      const { at, guide, you } = focus.stop;
-      return tourShot(findSight(at)!, guide, you, { ...lens, covered: { right: 0, bottom: TOUR_CARD } });
-    }
+    case "tour":
+      return tourShot(focus.stop.sight!, focus.stop.guide, focus.stop.you, lens);
     case "look": {
       const sight = findSight(focus.at)!;
       if (sight.normal) orbit.current = nearFront(sight, orbit.current, ORBIT_LIMIT);
-      return closeUp(sight, { ...lens, covered: panelCover(width, height) }, orbit.current, detailOf(focus));
+      return closeUp(sight, lens, orbit.current, detailOf(focus));
     }
   }
 }

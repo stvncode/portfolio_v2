@@ -55,7 +55,7 @@ export const MONA_LISA_ID: string = curation.curated.monaLisa.id;
 /** What the guide says outside the stops. */
 export const GUIDE_LINES = {
   /** The first line of a tour through the whole year. */
-  welcome: "Welcome! I'm Jules. This is a year of Music Assistant, one season per wing.",
+  welcome: "So, here it is: a year of Music Assistant, with a wing for every season.",
   thisWay: "This way!",
   /** The last line of a tour through the whole year. */
   goodbye: "And that's the year. Thanks for coming along, and see you next season!",

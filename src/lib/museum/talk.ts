@@ -64,7 +64,6 @@ export interface Conversation {
 
 type DisplayId = Extract<Interest, { kind: "display" }>["id"];
 
-const CONTRIBUTORS = "contributors" as RoomId;
 const BYE: Reply = { text: "Just saying hello" };
 
 /** What `who` has to say to you right now. */
@@ -121,7 +120,7 @@ function guardTalk(moment: Moment): Conversation {
         replies: [
           { text: "Spring or summer", next: "early" },
           { text: "Autumn or winter", next: "late" },
-          ...goTo("The contributors' room", CONTRIBUTORS),
+          ...goTo("The contributors' room", "contributors"),
           { text: "I'll find my own way" },
         ],
       },

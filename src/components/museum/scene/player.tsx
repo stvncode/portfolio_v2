@@ -85,7 +85,7 @@ export function Player({ small, softHair }: PlayerProps) {
     const going = museum.walk.current;
     const follow = followed.current;
     if (going !== follow.walk) {
-      Object.assign(follow, { walk: going, jog: going !== null && pathLength(player, going.path) > JOG_FROM, from: { x: player.x, z: player.z }, for: 0 });
+      Object.assign(follow, { walk: going, jog: going !== null && !going.unhurried && pathLength(player, going.path) > JOG_FROM, from: { x: player.x, z: player.z }, for: 0 });
     }
 
     const jog = held(keys, KEY_JOG) === 1 || (follow.jog && going !== null && pathLength(player, going.path) > JOG_UNTIL);
@@ -112,6 +112,7 @@ export function Player({ small, softHair }: PlayerProps) {
         going.then?.();
       }
     }
+    museum.sound.listen({ x: player.x, y: HEAD_HEIGHT, z: player.z }, museum.yaw.current, museum.roomNow.current);
     player.vx = (player.x - x) / delta;
     player.vz = (player.z - z) / delta;
     museum.roomNow.current = roomAt(ROOMS, player.x, player.z, museum.roomNow.current);
@@ -163,7 +164,8 @@ function animate(person: ReturnType<typeof usePerson>, pace: number) {
 
 /** The heading toward what the museum's focus is on, or null when there is nothing to turn to. */
 function facingOf({ focus, crowd, player }: MuseumControls): number | null {
-  const at = focus?.kind === "talk" ? crowd.actor(focus.id) : findSight(focus?.kind === "look" ? focus.at : focus?.kind === "tour" ? focus.stop.at : null)?.centre;
+  if (focus?.kind === "tour") return focus.stop.you.facing;
+  const at = focus?.kind === "talk" ? crowd.actor(focus.id) : focus?.kind === "look" ? findSight(focus.at)?.centre : null;
   return at ? Math.atan2(at.x - player.current.x, at.z - player.current.z) : null;
 }
 

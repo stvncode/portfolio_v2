@@ -28,6 +28,7 @@ export interface Soundscape {
   footstep(at: Point, weight: number): void;
   /** Turns the music down while someone talks to you, and back up. */
   hush(on: boolean): void;
+  /** Silence, and everything it holds let go. `start` begins again. */
   dispose(): void;
 }
 
@@ -78,7 +79,7 @@ const LIGHTEST = 0.1;
 export function createSoundscape(): Soundscape {
   const ears = { x: 0, z: 0, yaw: 0, room: "hall" as RoomId };
   const lastStep: Record<Surface, number> = { stone: -1, wood: -1 };
-  const downloads = new AbortController();
+  let downloads = new AbortController();
   let rig: Rig | null = null;
   let muted = false;
   let hushed = false;
@@ -91,7 +92,10 @@ export function createSoundscape(): Soundscape {
 
   return {
     start() {
-      if (rig || downloads.signal.aborted) return;
+      if (rig) return;
+      downloads = new AbortController();
+      playing = null;
+      nextUpdate = 0;
       rig = createRig();
       rig.background.gain.value = hushed ? HUSHED : 1;
       glide(rig, rig.master.gain, muted ? 0 : 1, FADE.start);

@@ -74,7 +74,7 @@ export function partName({ name }: ArtPart): string {
 }
 
 /** A room's name on signs and buttons: "Entrance hall", "Spring · 2.8" or "Contributors · 2026". */
-export function roomTitle(room: RoomId | "contributors"): string {
+export function roomTitle(room: RoomId): string {
   if (room === "contributors") return "Contributors · 2026";
   const wing = WINGS.find((candidate) => candidate.release === room);
   return wing ? `${wing.season.split(" ")[0]} · ${wing.release}` : "Entrance hall";

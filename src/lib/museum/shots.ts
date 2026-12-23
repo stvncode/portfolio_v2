@@ -1,12 +1,14 @@
 import type { Point } from "@/lib/town/pathfinding";
 import type { Sight } from "./interest";
-import { CAMERA_WALLS, DAIS, ROOMS, SLOTS } from "./plan";
-import { fitDistance, footprint, rayBoxes, type Solid, type Vec3Like } from "./space";
+import { CAMERA_WALLS, DAIS, ROOMS, SKYLINE, SLOTS } from "./plan";
+import { fitDistance, footprint, rayBoxes, roomAt, type Solid, type Vec3Like } from "./space";
 
 /** Where the camera stands and the point it looks at. */
 export interface Shot {
   position: Vec3Like;
   target: Vec3Like;
+  /** Nothing closer to the camera than this shows, so it can look past what stands in the middle of a room. */
+  near?: number;
 }
 
 export interface Lens {
@@ -38,36 +40,38 @@ const DEPTH_SHARE = 0.3;
 const TALK = { back: 0.85, aside: 1.05, height: 1.6, lookAt: 1.3, seated: 0.8 };
 /** Room for the guide in the picture: this much wall past their middle, from the floor to over their head. */
 const GUIDE = { aside: 0.5, from: 0.5, to: 2 };
+/** How far off a wall a line has to start to leave it. */
+const OFF_WALL = 0.01;
 
-/** What can stand between the camera and a wall: the walls and the centrepieces. */
-const BLOCKERS: Solid[] = [
-  ...CAMERA_WALLS,
+/** What stands in the middle of the rooms. */
+const CENTREPIECES: Solid[] = [
   ...Object.values(SLOTS)
     .filter((slot) => slot.wall === "floor")
     .map((slot) => ({ ...footprint(ROOMS[slot.room], slot), height: DAIS.maxHeight })),
+  { ...SKYLINE.rect, height: DAIS.maxHeight },
 ];
 
 /**
- * The camera for looking at a sight up close, centred in the part of the screen no panel covers. Flat art, or a
+ * The camera for looking at a sight up close, so that it fills the part of the screen no panel covers. Flat art, or a
  * `detail` of it, is seen square on; a 3D piece is seen from `angle`, a heading from its middle.
  */
 export function closeUp(sight: Sight, lens: Lens, angle: number, detail?: Detail): Shot {
   const { normal, centre, size } = sight;
   if (!normal || size.d > 0) return aroundShot(sight, lens, angle);
-  const right = { x: normal.z, z: -normal.x };
   const { x, y, w, h } = detail ?? { x: 0, y: 0, w: size.w, h: size.h };
-  const middle = { x: centre.x + right.x * x, y: centre.y + y, z: centre.z + right.z * x };
-  const wanted = fit(w, h, lens);
-  const start = { x: middle.x + normal.x * 0.01, y: middle.y, z: middle.z + normal.z * 0.01 };
-  const clear = rayBoxes(start, { x: normal.x, y: 0, z: normal.z }, BLOCKERS, wanted + CLEARANCE) - CLEARANCE;
+  const middle = { x: centre.x + normal.z * x, y: centre.y + y, z: centre.z - normal.x * x };
+  const start = { x: middle.x + normal.x * OFF_WALL, y: middle.y, z: middle.z + normal.z * OFF_WALL };
+  const open = openFloor(sight, normal);
+  // Further back than this, looking past what is in the middle of the room would cut into the floor you see.
+  const floorFrom = middle.y / (Math.tan((lens.fov * Math.PI) / 360) * (1 - lens.covered.bottom));
+  const wanted = Math.min(fit(w, h, lens), open + floorFrom);
+  const clear = rayBoxes(start, { x: normal.x, y: 0, z: normal.z }, CAMERA_WALLS, wanted + CLEARANCE) - CLEARANCE;
   const distance = Math.max(NEAREST, Math.min(wanted, clear));
-  const { aside, down } = shift(distance, lens);
-  const position = {
-    x: middle.x + normal.x * distance + right.x * aside,
-    y: middle.y - down,
-    z: middle.z + normal.z * distance + right.z * aside,
+  return {
+    position: { x: middle.x + normal.x * distance, y: middle.y, z: middle.z + normal.z * distance },
+    target: middle,
+    near: Math.max(0, distance - open),
   };
-  return { position, target: { x: position.x - normal.x, y: position.y, z: position.z - normal.z } };
 }
 
 /** The camera for a stop of the tour: the sight with the guide beside it, seen from the side you stand on. */
@@ -108,29 +112,30 @@ function aroundShot({ centre, size, normal }: Sight, lens: Lens, angle: number):
   const across = Math.max(size.w, size.d);
   const wanted = fit(across, size.h, lens) + across * DEPTH_SHARE;
   const direction = { x: Math.sin(angle), y: 0, z: Math.cos(angle) };
-  // A piece in the middle of the room is a blocker itself; for one against a wall, those in the middle are.
-  const clear = rayBoxes(centre, direction, normal ? BLOCKERS : CAMERA_WALLS, wanted + CLEARANCE) - CLEARANCE;
+  // A piece in the middle of the room is in its own way; for one against a wall, those in the middle are.
+  const blockers = normal ? [...CAMERA_WALLS, ...CENTREPIECES] : CAMERA_WALLS;
+  const clear = rayBoxes(centre, direction, blockers, wanted + CLEARANCE) - CLEARANCE;
   const distance = Math.max((normal ? size.d : across) / 2 + CLEARANCE, Math.min(wanted, clear));
-  const { aside, down } = shift(distance, lens);
-  const right = { x: Math.cos(angle), z: -Math.sin(angle) };
-  const move = (x: number, y: number, z: number): Vec3Like => ({ x: x + right.x * aside, y: y - down, z: z + right.z * aside });
   return {
-    position: move(
-      centre.x + direction.x * distance * Math.cos(ELEVATION),
-      centre.y + distance * Math.sin(ELEVATION),
-      centre.z + direction.z * distance * Math.cos(ELEVATION),
-    ),
-    target: move(centre.x, centre.y, centre.z),
+    position: {
+      x: centre.x + direction.x * distance * Math.cos(ELEVATION),
+      y: centre.y + distance * Math.sin(ELEVATION),
+      z: centre.z + direction.z * distance * Math.cos(ELEVATION),
+    },
+    target: centre,
   };
+}
+
+/** How far out from a sight's wall the floor is open, before what stands in the middle of its room. */
+function openFloor({ centre, room }: Sight, normal: Point): number {
+  const gaps = CENTREPIECES.filter((piece) => roomAt(ROOMS, piece.x, piece.z, "hall") === room).map((piece) => {
+    const half = (Math.abs(normal.x) * piece.w + Math.abs(normal.z) * piece.d) / 2;
+    return (piece.x - centre.x) * normal.x + (piece.z - centre.z) * normal.z - half;
+  });
+  return Math.min(Infinity, ...gaps.filter((gap) => gap > 0));
 }
 
 /** How far away something `w` by `h` fills its share of the free screen. */
 function fit(w: number, h: number, { fov, aspect, covered }: Lens): number {
   return fitDistance(w / (1 - covered.right), h / (1 - covered.bottom), fov, aspect, FILL);
-}
-
-/** How far to move the camera, at `distance` from what it looks at, to centre that in the free part of the screen. */
-function shift(distance: number, { fov, aspect, covered }: Lens): { aside: number; down: number } {
-  const half = distance * Math.tan((fov * Math.PI) / 360);
-  return { aside: covered.right * half * aspect, down: covered.bottom * half };
 }

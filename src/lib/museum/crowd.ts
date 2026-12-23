@@ -3,7 +3,7 @@ import { EXHIBITS, MONA_LISA_ID } from "@/data/museum";
 import type { CastMember, Role } from "@/data/museum-cast";
 import { angleDelta, collides, slide } from "@/lib/town/movement";
 import type { Point } from "@/lib/town/pathfinding";
-import { type Presence, SIGHTS } from "./interest";
+import { type Interest, type Presence, sameInterest, type Sight, SIGHTS } from "./interest";
 import { BENCHES, BOUNDS, BUST_PLINTH, GUIDE_HOME, OBSTACLES, ROOMS } from "./plan";
 import { route } from "./route";
 import { type RoomId, roomAt, toWorld, type ViewSpot } from "./space";
@@ -50,7 +50,8 @@ export const BODY_RADIUS = 0.3;
 interface Place {
   spot: ViewSpot;
   room: RoomId;
-  exhibit: string | null;
+  /** What there is to see from it. */
+  sees: Interest | null;
   seat: boolean;
   pull: number;
   /** Shortest and longest stay, in seconds. */
@@ -81,7 +82,7 @@ interface Mind {
   held: boolean;
   sent: boolean;
   chat: Chat | null;
-  /** Exhibits they saw last, so they don't go straight back. */
+  /** The ids of what they saw last, so they don't go straight back. */
   recent: string[];
   /** Where staff go round, by turns. */
   rounds: Place[];
@@ -119,7 +120,9 @@ const SEAT = { aside: 0.52, back: 0.06, reach: 0.46, rise: 0.42, front: 0.78 };
 const SHUFFLE = 0.4;
 
 const STAY = { painting: [9, 20], piece: [12, 26], star: [15, 35], seat: [35, 80], post: [20, 45] } satisfies Record<string, [number, number]>;
-const PULL = { painting: 1, sculpture: 2, centerpiece: 3, "mona-lisa": 6 };
+const PULL = { painting: 1, sculpture: 2, centerpiece: 3, "mona-lisa": 6, portrait: 0.4, names: 1.5, skyline: 2, "empty-frame": 0.5 };
+/** Portraits that hang higher than this, in metres, are over the heads of the people looking at those below. */
+const LOW = 3;
 const SEAT_PULL = 0.7;
 /** The marble bust in the hall: how many can stand around it, how far from its middle, and how it draws them. */
 const BUST = { spots: 6, away: 2.1, pull: 1.2 };
@@ -131,6 +134,9 @@ const GUARD_POSTS: [RoomId, number, number, number][] = [
   ["2.9", 3.2, 4.6, -0.5],
   ["2.8", 3.2, -5.4, 0.5],
 ];
+
+/** The curator stands by the skyline in the contributors' room, facing whoever comes in: metres in and right of the middle. */
+const CURATOR_POST = { u: 4.4, v: -1.9 };
 
 /** A crowd of `people`, already spread out over the museum. The same `seed` gives the same crowd. */
 export function createCrowd(people: { member: CastMember; clips: Record<string, ClipFacts> }[], seed = 1): Crowd {
@@ -172,9 +178,10 @@ export function createCrowd(people: { member: CastMember; clips: Record<string, 
   function stand(mind: Mind) {
     begin(mind, "standing");
     mind.until = now + between(mind.place.stay);
-    mind.actor.at = mind.place.exhibit;
+    const { sees } = mind.place;
+    mind.actor.at = sees?.kind === "exhibit" ? sees.id : null;
     pose(mind, "idle");
-    if (mind.place.exhibit) mind.recent = [mind.place.exhibit, ...mind.recent].slice(0, REMEMBERED);
+    if (sees) mind.recent = [sees.id, ...mind.recent].slice(0, REMEMBERED);
     startChat(mind);
   }
 
@@ -184,7 +191,7 @@ export function createCrowd(people: { member: CastMember; clips: Record<string, 
     const other = minds.find(
       (candidate) =>
         candidate !== mind && candidate.doing === "standing" && !candidate.held && !candidate.sent && !candidate.chat &&
-        candidate.actor.member.role === "visitor" && candidate.place.exhibit === mind.place.exhibit &&
+        candidate.actor.member.role === "visitor" && sameInterest(candidate.place.sees, mind.place.sees) &&
         apart(candidate.actor, mind.actor) < CHAT_WITHIN,
     );
     if (!other) return;
@@ -231,10 +238,10 @@ export function createCrowd(people: { member: CastMember; clips: Record<string, 
   /** The next place for someone: staff do their rounds, visitors go where the art and their feet lead them. */
   function nextPlace(mind: Mind): Place {
     if (mind.rounds.length > 0) return mind.rounds[(mind.rounds.indexOf(mind.place) + 1) % mind.rounds.length];
-    const free = places.filter((place) => !taken(place) && !(place.exhibit && mind.recent.includes(place.exhibit)));
+    const free = places.filter((place) => !taken(place) && !(place.sees && mind.recent.includes(place.sees.id)));
     const pulls = free.map((place) => {
       const inRoom = minds.filter((other) => other !== mind && other.place.room === place.room).length;
-      const atPiece = minds.filter((other) => other !== mind && place.exhibit && other.place.exhibit === place.exhibit).length;
+      const atPiece = minds.filter((other) => other !== mind && place.sees && sameInterest(other.place.sees, place.sees)).length;
       return (place.pull * 2 ** (-apart(mind.actor, place.spot) / HALF_PULL)) / (1 + inRoom) / (1 + atPiece);
     });
     let left = random() * pulls.reduce((sum, pull) => sum + pull, 0);
@@ -381,7 +388,7 @@ export function createCrowd(people: { member: CastMember; clips: Record<string, 
     send(id, spot) {
       const mind = find(id);
       mind.sent = spot !== null;
-      goTo(mind, spot ? { spot, room: roomAt(ROOMS, spot.x, spot.z, "hall"), exhibit: null, seat: false, pull: 0, stay: STAY.post } : mind.rounds[0] ?? nextPlace(mind));
+      goTo(mind, spot ? { spot, room: roomAt(ROOMS, spot.x, spot.z, "hall"), sees: null, seat: false, pull: 0, stay: STAY.post } : mind.rounds[0] ?? nextPlace(mind));
     },
     arrived(id) {
       const mind = find(id);
@@ -394,20 +401,16 @@ export function createCrowd(people: { member: CastMember; clips: Record<string, 
 function visitorPlaces(): Place[] {
   const places: Place[] = [];
   for (const sight of SIGHTS) {
-    if (sight.interest.kind !== "exhibit") continue;
-    const { id } = sight.interest;
-    const { form } = EXHIBITS.find((exhibit) => exhibit.id === id)!;
-    const stay = id === MONA_LISA_ID ? STAY.star : form === "painting" ? STAY.painting : STAY.piece;
-    const spots = sight.normal ? besideSpots(sight.spots, sight.size.w) : sight.spots;
-    for (const spot of spots) {
+    const { pull, stay } = drawOf(sight);
+    for (const spot of pull > 0 ? visitorSpots(sight) : []) {
       if (collides(spot.x, spot.z, BODY_RADIUS, OBSTACLES)) continue;
-      places.push({ spot, room: sight.room, exhibit: id, seat: false, pull: PULL[form], stay });
+      places.push({ spot, room: sight.room, sees: sight.interest, seat: false, pull, stay });
     }
   }
   for (let index = 0; index < BUST.spots; index += 1) {
     const facing = (index / BUST.spots) * Math.PI * 2;
     const spot = { x: BUST_PLINTH.x - Math.sin(facing) * BUST.away, z: BUST_PLINTH.z - Math.cos(facing) * BUST.away, facing };
-    if (!collides(spot.x, spot.z, BODY_RADIUS, OBSTACLES)) places.push({ spot, room: "hall", exhibit: null, seat: false, pull: BUST.pull, stay: STAY.painting });
+    if (!collides(spot.x, spot.z, BODY_RADIUS, OBSTACLES)) places.push({ spot, room: "hall", sees: null, seat: false, pull: BUST.pull, stay: STAY.painting });
   }
   for (const bench of BENCHES) {
     for (const side of [-1, 1]) {
@@ -416,10 +419,33 @@ function visitorPlaces(): Place[] {
         z: bench.z - Math.sin(bench.facing) * SEAT.aside * side - Math.cos(bench.facing) * SEAT.back,
         facing: bench.facing,
       };
-      places.push({ spot, room: bench.room, exhibit: null, seat: true, pull: SEAT_PULL, stay: STAY.seat });
+      places.push({ spot, room: bench.room, sees: null, seat: true, pull: SEAT_PULL, stay: STAY.seat });
     }
   }
   return places;
+}
+
+/** How a sight draws people, and how long it keeps them. */
+function drawOf({ interest, centre }: Sight): Pick<Place, "pull" | "stay"> {
+  switch (interest.kind) {
+    case "exhibit": {
+      const { form } = EXHIBITS.find((exhibit) => exhibit.id === interest.id)!;
+      const stay = interest.id === MONA_LISA_ID ? STAY.star : form === "painting" ? STAY.painting : STAY.piece;
+      return { pull: PULL[form], stay };
+    }
+    case "portrait":
+      return { pull: centre.y < LOW ? PULL.portrait : 0, stay: STAY.painting };
+    case "display":
+      return { pull: PULL[interest.id], stay: STAY.piece };
+    case "person":
+      return { pull: 0, stay: STAY.painting };
+  }
+}
+
+/** Where people stand for a sight. Portraits hang too close together for more than one each. */
+function visitorSpots({ interest, normal, size, spots }: Sight): ViewSpot[] {
+  if (interest.kind === "portrait") return [spots[1]];
+  return normal ? besideSpots(spots, size.w) : spots;
 }
 
 /** The outer viewing spots of wall art, moved apart for wide pieces, still turned to its middle. */
@@ -435,7 +461,7 @@ function besideSpots(spots: ViewSpot[], width: number): ViewSpot[] {
 
 /** Where someone who works here goes round. Visitors have no rounds. */
 function roundsOf(role: Role): Place[] {
-  const post = (spot: ViewSpot, room: RoomId): Place => ({ spot, room, exhibit: null, seat: false, pull: 0, stay: STAY.post });
+  const post = (spot: ViewSpot, room: RoomId): Place => ({ spot, room, sees: null, seat: false, pull: 0, stay: STAY.post });
   switch (role) {
     case "guide":
       return [post({ x: GUIDE_HOME.x, z: GUIDE_HOME.z, facing: GUIDE_HOME.heading }, "hall")];
@@ -444,8 +470,11 @@ function roundsOf(role: Role): Place[] {
         const { axis } = ROOMS[id];
         return post({ ...toWorld(ROOMS[id], u, v), facing: Math.atan2(axis.x, axis.z) - turn }, id);
       });
-    case "curator":
-      return [post({ x: 5.6, z: 8.8, facing: Math.PI }, "hall")];
+    case "curator": {
+      const { door } = ROOMS.contributors;
+      const at = toWorld(ROOMS.contributors, CURATOR_POST.u, CURATOR_POST.v);
+      return [post({ ...at, facing: headingTo(at, door) }, "contributors")];
+    }
     case "visitor":
       return [];
   }

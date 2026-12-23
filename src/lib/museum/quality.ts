@@ -62,10 +62,10 @@ export function stepTier(tier: Tier, step: -1 | 1, start: Tier): Tier {
   return Math.max(LOWEST, Math.min(ceiling, tier + step)) as Tier;
 }
 
-/** Whether frame times sampled on a tier, in milliseconds, show the device struggling with it. */
-export function struggling(frameTimes: number[]): boolean {
+/** Whether frame times on a tier, in milliseconds, out of a sample of `size`, show the device struggling with it. */
+export function struggling(frameTimes: number[], size = frameTimes.length): boolean {
   const slow = frameTimes.filter((time) => time > 1000 / STRUGGLING_FPS).length;
-  return slow > frameTimes.length * SLOW_SHARE;
+  return slow > size * SLOW_SHARE;
 }
 
 /** Device hints from the browser. */

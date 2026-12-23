@@ -1,6 +1,6 @@
 "use client";
 
-import { type MutableRefObject, useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ClickMark, PlayerState } from "@/components/town/town-context";
 import { CAST } from "@/data/museum-cast";
 import { type Actor, BODY_RADIUS, createCrowd } from "@/lib/museum/crowd";
@@ -46,6 +46,7 @@ export function useVisit(onOpen: (interest: Interest) => void): Visit {
   const sightline = useRef<Sightline | null>(null);
   const [crowd] = useState(gather);
   const [sound] = useState(createSoundscape);
+  useEffect(() => () => sound.dispose(), [sound]);
   // Who has stopped for you.
   const held = useRef<string | null>(null);
   const [open, setOpen] = useState<Interest | null>(null);
@@ -132,7 +133,7 @@ function gather() {
 /** Where a walk to (x, z) ends: in front of the doors when (x, z) is inside a closed wing. */
 function reachable(x: number, z: number): Point {
   const room = roomAt(ROOMS, x, z, "hall");
-  if (room === "hall" || !(CLOSED_WINGS as RoomId[]).includes(room)) return { x, z };
+  if (!CLOSED_WINGS.includes(room)) return { x, z };
   return toWorld(ROOMS[room], -DOOR_STANDOFF, 0);
 }
 

@@ -15,7 +15,7 @@ interface QualityProps {
 
 /** Frames left out after the start and after each step down: uploads, new buffers and shaders make them slow. */
 const WARM_UP = 10;
-/** Frames timed on a tier before it is kept or dropped. */
+/** Frames timed on a tier before it is kept. A tier that is too much is dropped as soon as that is clear. */
 const SAMPLE = 40;
 
 /**
@@ -30,8 +30,10 @@ export function Quality({ start, tier, setTier, onSettled }: QualityProps) {
   useFrame((_, delta) => {
     if (settled.current) return;
     frames.current.push(delta * 1000);
-    if (frames.current.length < WARM_UP + SAMPLE) return;
-    const next = struggling(frames.current.slice(WARM_UP)) ? stepTier(tier, -1, start) : tier;
+    const timed = frames.current.slice(WARM_UP);
+    const tooMuch = struggling(timed, SAMPLE);
+    if (!tooMuch && timed.length < SAMPLE) return;
+    const next = tooMuch ? stepTier(tier, -1, start) : tier;
     frames.current = [];
     if (next !== tier) {
       setTier(next);
