@@ -28,22 +28,16 @@ describe("followPath", () => {
 describe("stepWalker", () => {
   it("slides along a wall it walks into at an angle, turning toward the move", () => {
     const walker = { x: 0.5, z: 0, heading: 0 };
-    const motion = { phase: 0, speed: 0 };
     const move = { x: Math.SQRT1_2, z: Math.SQRT1_2, step: 0.5 };
-    const result = stepWalker(walker, motion, move, RADIUS, WALL, BOUNDS, 0.1);
-    expect(result).toMatchObject({ moving: true, blocked: false });
+    expect(stepWalker(walker, move, RADIUS, WALL, BOUNDS, 0.1)).toBeCloseTo(0.5 * Math.SQRT1_2);
     expect(walker.x).toBe(0.5);
     expect(walker.z).toBeCloseTo(0.5 * Math.SQRT1_2);
     expect(walker.heading).toBeCloseTo(Math.PI / 4);
-    expect(motion.phase).toBeGreaterThan(0);
   });
 
-  it("reports blocked when walking straight into a wall", () => {
+  it("gets nowhere walking straight into a wall", () => {
     const walker = { x: 0.5, z: 0, heading: 0 };
-    const motion = { phase: 0, speed: 0 };
-    const result = stepWalker(walker, motion, { x: 1, z: 0, step: 0.5 }, RADIUS, WALL, BOUNDS, 0.016);
-    expect(result).toEqual({ moving: true, travelled: 0, blocked: true });
+    expect(stepWalker(walker, { x: 1, z: 0, step: 0.5 }, RADIUS, WALL, BOUNDS, 0.016)).toBe(0);
     expect(walker).toMatchObject({ x: 0.5, z: 0 });
-    expect(motion.phase).toBe(0);
   });
 });

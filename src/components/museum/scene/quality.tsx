@@ -2,11 +2,9 @@
 
 import { useFrame } from "@react-three/fiber";
 import { type Dispatch, type SetStateAction, useRef } from "react";
-import { stepTier, struggling, type Tier } from "@/lib/museum/quality";
+import { lowerTier, struggling, type Tier } from "@/lib/museum/quality";
 
 interface QualityProps {
-  /** The tier the device started on. */
-  start: Tier;
   tier: Tier;
   setTier: Dispatch<SetStateAction<Tier>>;
   /** Called once the tier holds. It doesn't change after that. */
@@ -23,7 +21,7 @@ const SAMPLE = 40;
  * the device struggles with it. Once a tier holds, or the lowest is reached, it calls `onSettled` and stops watching,
  * so the tier, the pixel ratio and the shaders never change during the visit.
  */
-export function Quality({ start, tier, setTier, onSettled }: QualityProps) {
+export function Quality({ tier, setTier, onSettled }: QualityProps) {
   const frames = useRef<number[]>([]);
   const settled = useRef(false);
 
@@ -33,7 +31,7 @@ export function Quality({ start, tier, setTier, onSettled }: QualityProps) {
     const timed = frames.current.slice(WARM_UP);
     const tooMuch = struggling(timed, SAMPLE);
     if (!tooMuch && timed.length < SAMPLE) return;
-    const next = tooMuch ? stepTier(tier, -1, start) : tier;
+    const next = tooMuch ? lowerTier(tier) : tier;
     frames.current = [];
     if (next !== tier) {
       setTier(next);

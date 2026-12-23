@@ -12,7 +12,6 @@ import {
   type Solid,
   toWorld,
   type Vec3Like,
-  WALL_THICKNESS,
   wallRects,
 } from "@/lib/museum/space";
 import { angleDelta, type Bounds, type Rect } from "@/lib/town/movement";
@@ -172,18 +171,14 @@ export const ROOMS: Record<RoomId, Room> = {
   contributors: { id: "contributors", door: { x: 9, z: 11 }, axis: { x: 0, z: 1 }, width: 12, depth: 14, height: WING_HEIGHT },
 };
 
-/** Wings you can walk into. The others are behind closed doors. */
-export const OPEN_WINGS: Release[] = [...RELEASES];
-export const CLOSED_WINGS: RoomId[] = RELEASES.filter((release) => !OPEN_WINGS.includes(release));
-
 /** Every room off the hall, each behind an archway: the wings and the contributors' room. */
 export const GALLERIES: RoomId[] = [...RELEASES, "contributors"];
 
 /** A few steps inside the main doors, facing the wings: far enough in for the camera to sit at its full distance. */
 export const SPAWN = { x: 0, z: 6.2, heading: Math.PI };
 
-/** The open wings you look into through their archways from the spawn. */
-export const WINGS_AT_SPAWN: Release[] = OPEN_WINGS.filter((release) => {
+/** The wings you look into through their archways from the spawn. */
+export const WINGS_AT_SPAWN: Release[] = RELEASES.filter((release) => {
   const { door } = ROOMS[release];
   return Math.abs(angleDelta(SPAWN.heading, Math.atan2(door.x - SPAWN.x, door.z - SPAWN.z))) < SPAWN_VIEW;
 });
@@ -210,7 +205,7 @@ export const PYRAMID = { x: 0, z: 0, base: 10, apex: 17.5, bays: 6 };
 
 export const SKYLIGHTS: Skylight[] = [
   { room: "hall", rect: { x: PYRAMID.x, z: PYRAMID.z, w: PYRAMID.base, d: PYRAMID.base }, kind: "pyramid" },
-  ...OPEN_WINGS.flatMap((release) =>
+  ...RELEASES.flatMap((release) =>
     WING_SKYLIGHTS.map((u, index) => ({
       room: release,
       rect: localRect(ROOMS[release], u, 0, SKYLIGHT_ALONG, SKYLIGHT_ACROSS),
@@ -531,12 +526,6 @@ export const VIEWS: View[] = [
   peopleView("door", [8.5, 3, EYE], [0, -1, 2.2], 65),
 ];
 
-/** Closed double doors fill the archways of the wings that aren't open yet. */
-export const CLOSED_DOORS: Solid[] = CLOSED_WINGS.map((id) => ({
-  ...localRect(ROOMS[id], 0, 0, WALL_THICKNESS, ARCH_WIDTH),
-  height: ARCH_HEIGHT,
-}));
-
 const ARCH_GAPS: Doorway[] = GALLERIES.map((id) => ({ ...ROOMS[id].door, width: ARCH_WIDTH }));
 const WING_SIDES: Side[] = ["left", "right", "end"];
 
@@ -556,18 +545,15 @@ export const OBSTACLES: Rect[] = [
   ...PLINTHS,
   ...STANCHIONS.map((line) => boundsRect(line.posts)),
   ...MODELS.flatMap((model) => (model.radius ? [{ x: model.x, z: model.z, w: model.radius * 2, d: model.radius * 2 }] : [])),
-  ...CLOSED_DOORS,
 ];
 
 /** What the camera can't see through. */
-export const CAMERA_WALLS: Solid[] = [...WALLS, ...PANELS, ...CLOSED_DOORS];
+export const CAMERA_WALLS: Solid[] = [...WALLS, ...PANELS];
 
 export const BOUNDS: Bounds = boundsOf(Object.values(ROOMS));
 
 for (const exhibit of EXHIBITS) {
-  if (OPEN_WINGS.includes(exhibit.release) && !SLOTS[exhibit.id]) {
-    throw new Error(`Museum exhibit "${exhibit.id}" has no slot in the floor plan`);
-  }
+  if (!SLOTS[exhibit.id]) throw new Error(`Museum exhibit "${exhibit.id}" has no slot in the floor plan`);
 }
 
 /** A room's walls: the hall's have a gap at every archway, and a wing has none on its door side. */

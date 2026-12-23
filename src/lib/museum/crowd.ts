@@ -1,4 +1,3 @@
-import type { FigureMotion } from "@/components/town/kit/figure";
 import { EXHIBITS, MONA_LISA_ID } from "@/data/museum";
 import type { CastMember, Role } from "@/data/museum-cast";
 import { angleDelta, collides, slide } from "@/lib/town/movement";
@@ -70,7 +69,6 @@ interface Chat {
 interface Mind {
   actor: Actor;
   clips: Record<string, ClipFacts>;
-  motion: FigureMotion;
   doing: "walking" | "standing" | "sitting-down" | "seated" | "standing-up";
   place: Place;
   path: Point[];
@@ -259,7 +257,7 @@ export function createCrowd(people: { member: CastMember; clips: Record<string, 
     const move = steer(body, followPath(actor, mind.path, step), others);
     // Someone who just got up stands against the bench: nothing stops them until they are clear of it.
     const solids = collides(actor.x, actor.z, BODY_RADIUS, OBSTACLES) ? [] : OBSTACLES;
-    const { travelled } = stepWalker(actor, mind.motion, move, BODY_RADIUS, solids, BOUNDS, delta);
+    const travelled = stepWalker(actor, move, BODY_RADIUS, solids, BOUNDS, delta);
     const aside = push({ ...body, x: actor.x, z: actor.z }, others);
     Object.assign(actor, slide(actor.x, actor.z, aside.x, aside.z, BODY_RADIUS, solids, BOUNDS));
     actor.pace += (travelled / delta - actor.pace) * Math.min(1, PACE_EASE * delta);
@@ -316,7 +314,6 @@ export function createCrowd(people: { member: CastMember; clips: Record<string, 
     const mind: Mind = {
       actor: { id: member.id, member, x: start.spot.x, z: start.spot.z, heading: start.spot.facing, room: start.room, at: null, clip: "idle", pace: 0, seated: false },
       clips,
-      motion: { phase: 0, speed: 0 },
       doing: "standing",
       place: start,
       path: [],

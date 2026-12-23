@@ -83,7 +83,7 @@ export const Scene = memo(function Scene({ tier, startTier, setTier, ready, onLo
           <Effects ao={quality.ao} />
         </Suspense>
       )}
-      {compiled && !ready && <Quality start={startTier} tier={tier} setTier={setTier} onSettled={onReady} />}
+      {compiled && !ready && <Quality tier={tier} setTier={setTier} onSettled={onReady} />}
       {process.env.NODE_ENV === "development" && <DevHandle view={view} />}
     </WorldProvider>
   );

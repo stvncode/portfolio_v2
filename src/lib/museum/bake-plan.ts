@@ -8,7 +8,6 @@ import {
   BENCH,
   BENCHES,
   canvasName,
-  CLOSED_WINGS,
   DAIS,
   DESK_HEIGHT,
   EMPTY_FRAME,
@@ -97,7 +96,7 @@ export function bakePlan() {
     sky: SKY,
     sun: { ...SUN, direction: vec3(TO_SUN) },
     materials: MATERIALS,
-    rooms: Object.values(ROOMS).filter(({ id }) => !CLOSED_WINGS.includes(id)).map(bakeRoom),
+    rooms: Object.values(ROOMS).map(bakeRoom),
     views: VIEWS.map((view) => ({ id: view.id, pos: vec3(view.position), look: vec3(view.target), fov: view.fov })),
   };
 }
@@ -179,15 +178,15 @@ function bakePortrait(slot: Slot, mesh: string, textMesh: string) {
   };
 }
 
-/** The room's doorways: archways between rooms, and closed doors where a wing isn't open yet or the street is. */
+/** The room's doorways: archways between rooms, and the closed doors to the street. */
 function openingsOf(room: Room, inner: Inner) {
   if (room.id !== "hall") return [opening(inner, `arch-${room.id}`, room.door, "hall", { reveal: true, closed: false })];
   return [
     opening(inner, "entrance", room.door, "outside", { reveal: true, closed: true, ...ENTRANCE }),
-    ...GALLERIES.map((id) => {
-      const closed = CLOSED_WINGS.includes(id);
-      return { ...opening(inner, `arch-${id}`, ROOMS[id].door, id, { reveal: closed, closed }), sign: signText(id) };
-    }),
+    ...GALLERIES.map((id) => ({
+      ...opening(inner, `arch-${id}`, ROOMS[id].door, id, { reveal: false, closed: false }),
+      sign: signText(id),
+    })),
   ];
 }
 

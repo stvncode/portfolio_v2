@@ -2,7 +2,6 @@
 
 import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
-import type { FigureMotion } from "@/components/town/kit/figure";
 import { BODY_RADIUS } from "@/lib/museum/crowd";
 import { findSight, type Interest, sameInterest, withinReach } from "@/lib/museum/interest";
 import { BOUNDS, OBSTACLES, PLAYER_RADIUS, ROOMS } from "@/lib/museum/plan";
@@ -69,7 +68,6 @@ interface PlayerProps {
 export function Player({ small, softHair }: PlayerProps) {
   const museum = useMuseum();
   const person = usePerson(AVATAR, { sets: ["core"], small, softHair });
-  const motion = useRef<FigureMotion>({ phase: 0, speed: 0 });
   const speed = useRef(0);
   // The walk being followed, whether it is long enough to jog, where you were and how far it had to go when it last got
   // on, how long ago that was, and its detours.
@@ -106,7 +104,7 @@ export function Player({ small, softHair }: PlayerProps) {
     else if (going) move = steer(you, followPath(player, going.path, maxStep), others);
 
     const { x, z } = player;
-    const step = stepWalker(player, motion.current, move, PLAYER_RADIUS, OBSTACLES, BOUNDS, delta);
+    const travelled = stepWalker(player, move, PLAYER_RADIUS, OBSTACLES, BOUNDS, delta);
     const aside = push({ ...you, x: player.x, z: player.z }, others);
     Object.assign(player, slide(player.x, player.z, aside.x, aside.z, PLAYER_RADIUS, OBSTACLES, BOUNDS));
     if (going) {
@@ -131,7 +129,7 @@ export function Player({ small, softHair }: PlayerProps) {
     museum.roomNow.current = roomAt(ROOMS, player.x, player.z, museum.roomNow.current);
     const facing = facingOf(museum);
     if (facing !== null) player.heading += angleDelta(player.heading, facing) * Math.min(1, TURN_RATE * delta);
-    const gait = animate(person, step.travelled / delta);
+    const gait = animate(person, travelled / delta);
     if (gait) {
       const down = footDown(gait);
       if (down !== foot.current) museum.sound.footstep(player, FOOTSTEPS[gait.getClip().name]);

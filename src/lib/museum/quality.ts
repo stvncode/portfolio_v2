@@ -38,8 +38,6 @@ const LOW_MEMORY = 4;
 const STRUGGLING_FPS = 45;
 /** Share of frames that may come in slower than that before a tier counts as too much. */
 const SLOW_SHARE = 0.1;
-const LOWEST: Tier = 0;
-const HIGHEST: Tier = 2;
 
 /**
  * The tier to start on, from a static look at the device: phones and small
@@ -51,13 +49,9 @@ export function initialTier(device: DeviceHints = readDevice()): Tier {
   return 2;
 }
 
-/**
- * The tier after the frame rate held below (`-1`) or above (`1`) its bounds.
- * It never climbs more than one above the tier the device started on.
- */
-export function stepTier(tier: Tier, step: -1 | 1, start: Tier): Tier {
-  const ceiling = Math.min(HIGHEST, start + 1);
-  return Math.max(LOWEST, Math.min(ceiling, tier + step)) as Tier;
+/** The tier below this one, or the lowest. */
+export function lowerTier(tier: Tier): Tier {
+  return tier === 2 ? 1 : 0;
 }
 
 /** Whether frame times on a tier, in milliseconds, out of a sample of `size`, show the device struggling with it. */
