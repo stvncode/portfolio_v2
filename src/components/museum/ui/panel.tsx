@@ -15,7 +15,7 @@ const LOW = 500;
 
 /** For a card at the bottom of the screen: on a low one it stands where the panel does. */
 export const BESIDE_WHEN_LOW =
-  "[@media(max-height:500px)]:bottom-4 [@media(max-height:500px)]:left-auto [@media(max-height:500px)]:right-4 [@media(max-height:500px)]:max-h-[calc(100dvh-2rem)] [@media(max-height:500px)]:w-[min(420px,50vw)] [@media(max-height:500px)]:translate-x-0 [@media(max-height:500px)]:rounded-3xl";
+  "[@media(max-height:500px)]:bottom-2 [@media(max-height:500px)]:left-auto [@media(max-height:500px)]:right-4 [@media(max-height:500px)]:max-h-[calc(100dvh-1rem)] [@media(max-height:500px)]:w-[min(420px,50vw)] [@media(max-height:500px)]:translate-x-0 [@media(max-height:500px)]:rounded-3xl";
 
 interface PanelProps {
   /** Names the panel for screen readers. */
@@ -58,7 +58,7 @@ export function panelCover(width: number, height: number): { right: number; bott
   return width > height ? { right: (Math.min(WIDTH, width / 2) + MARGIN) / width, bottom: 0 } : { right: 0, bottom: SHEET };
 }
 
-/** The shares of the screen a card covers: `high` pixels of the bottom, or as much as the panel when the screen is low. */
-export function cardCover(width: number, height: number, high: number): { right: number; bottom: number } {
-  return height > LOW ? { right: 0, bottom: high / height } : panelCover(width, height);
+/** The shares of the screen a card covers: `bottom` of its height, or as much as the panel when the screen is low. */
+export function cardCover(width: number, height: number, bottom: number): { right: number; bottom: number } {
+  return height > LOW ? { right: 0, bottom } : panelCover(width, height);
 }

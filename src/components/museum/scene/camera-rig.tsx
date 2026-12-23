@@ -47,6 +47,8 @@ const PITCH_PER_PIXEL = 0.004;
 const RECENTRE_AFTER_MS = 1500;
 /** Radians per second. */
 const RECENTRE_SPEED = 0.8;
+/** With reduced motion it cuts to behind you instead, once you have walked this many radians off its view for this long. */
+const CUT = { beyond: 0.4, afterMs: 800 };
 const MAX_FRAME = 0.1;
 /** Seconds the camera takes to glide from one thing to the next, and longer by this much per metre, up to a limit. */
 const GLIDE = { base: 0.7, perMetre: 0.09, longest: 1.8 };
@@ -59,8 +61,8 @@ const ORBIT_START = 0.5;
 const ORBIT_LIMIT = 0.9;
 /** The first look into the hall, from over the main doors. */
 const WELCOME: Shot = { position: { x: 4.2, y: 3.1, z: 5 }, target: { x: -1.2, y: 2.7, z: -9 } };
-/** How high the card of a tour is, in CSS pixels. */
-const TOUR_CARD = 252;
+/** What the card of a tour covers at the bottom: this share of a wide screen, or this many CSS pixels of an upright one. */
+const TOUR_CARD = { wide: 0.28, upright: 252 };
 const UNCOVERED: Lens["covered"] = { right: 0, bottom: 0 };
 
 // Scratch objects, so the per-frame work allocates nothing.
@@ -89,6 +91,8 @@ export function CameraRig({ view }: { view?: View }) {
   const placed = useRef(false);
   const dragging = useRef(false);
   const lastDrag = useRef(-Infinity);
+  // When the camera last looked where you walk.
+  const lastAhead = useRef(0);
   const [calm] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const glide = useRef({ focus: null as Focus | null, from: new THREE.PerspectiveCamera(), time: 0, length: 0 });
   // How the picture is framed right now and at the start of the glide: what a panel covers, how near it starts and how wide it is.
@@ -172,11 +176,15 @@ export function CameraRig({ view }: { view?: View }) {
     const player = museum.player.current;
     const yaw = museum.yaw;
 
+    const time = performance.now();
+    const off = angleDelta(yaw.current, player.heading);
+    if (!museum.walk.current || Math.abs(off) < CUT.beyond) lastAhead.current = time;
     // Only on tapped walks: keyboard walks already go where the camera looks.
-    const idle = !dragging.current && performance.now() - lastDrag.current > RECENTRE_AFTER_MS;
-    if (!calm && museum.walk.current && idle) {
+    const idle = !dragging.current && time - lastDrag.current > RECENTRE_AFTER_MS;
+    if (museum.walk.current && idle) {
       const turn = RECENTRE_SPEED * delta;
-      yaw.current += THREE.MathUtils.clamp(angleDelta(yaw.current, player.heading), -turn, turn);
+      if (!calm) yaw.current += THREE.MathUtils.clamp(off, -turn, turn);
+      else if (time - lastAhead.current > CUT.afterMs) yaw.current += off;
     }
     const forwardX = Math.sin(yaw.current);
     const forwardZ = Math.cos(yaw.current);
@@ -257,7 +265,7 @@ function coverOf(focus: Focus | null, { width, height }: { width: number; height
     case "look":
       return panelCover(width, height);
     case "tour":
-      return cardCover(width, height, TOUR_CARD);
+      return cardCover(width, height, width > height ? TOUR_CARD.wide : TOUR_CARD.upright / height);
     case "talk":
       // The face is over a card at the bottom as it is.
       return cardCover(width, height, 0);
