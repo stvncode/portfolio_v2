@@ -132,8 +132,8 @@ export class Lighting {
 
   /** Recaptures every room's light over the coming frames. Stops when a newer capture starts. */
   private async capture(scene: THREE.Scene, generation: number) {
-    // Twice the first time: the second pass sees the metals and glass lit by the first.
-    for (let pass = 0; pass < (this.settled ? 1 : 2); pass += 1) {
+    // Twice: a room that just came in still reflects what was there before it, and the second pass sees it as it is.
+    for (let pass = 0; pass < 2; pass += 1) {
       for (const id of BAKED_ROOMS) {
         await nextFrame();
         if (generation !== this.generation) return;
