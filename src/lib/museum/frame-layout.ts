@@ -1,13 +1,17 @@
 import type { ArtPart, Artwork } from "@/data/museum-shots";
 
-/** Where one screenshot sits in its frame, in metres from the frame's middle: x to the right, y up. */
-export interface PartRect {
-  /** The part's name in the shots manifest; null is the main shot. */
-  name: string | null;
+/** A rectangle in a frame, in metres from the frame's middle: x to the right, y up. */
+export interface Box {
   x: number;
   y: number;
   w: number;
   h: number;
+}
+
+/** Where one screenshot sits in its frame. */
+export interface PartRect extends Box {
+  /** The part's name in the shots manifest; null is the main shot. */
+  name: string | null;
   /** Laid over the main shot, like a phone held up to the screen. */
   inset: boolean;
 }
@@ -27,6 +31,9 @@ export const ROW_GAP = 0.12;
 export const GRID_GAP = 0.06;
 /** An inset's height, as a share of the main shot's. */
 export const INSET_HEIGHT = 0.35;
+/** A portrait's moulding and the space over its lettering, as shares of its frame's width: portraits come in all sizes. */
+const PORTRAIT_MOULDING = 0.08;
+const PORTRAIT_GAP = 0.02;
 /** How far insets stay in from the main shot's lower right corner, as a share of its height. */
 const INSET_MARGIN = 0.05;
 
@@ -50,6 +57,23 @@ export function layoutFrame(artwork: Artwork | null, size: [number, number]): Fr
     case "grid":
       return { window, parts: grid(parts, window.w, window.h) };
   }
+}
+
+/**
+ * Lays a portrait out in a frame of outer `size` (width, height), taller than wide: a square picture at the top and the
+ * strip of passe-partout below it for the name.
+ */
+export function layoutPortrait([width, height]: [number, number]): { moulding: number; picture: Box; lettering: Box } {
+  const moulding = width * PORTRAIT_MOULDING;
+  const border = moulding + MAT * width;
+  const side = width - border * 2;
+  const gap = width * PORTRAIT_GAP;
+  const strip = height - border * 2 - side - gap;
+  return {
+    moulding,
+    picture: { x: 0, y: (height - side) / 2 - border, w: side, h: side },
+    lettering: { x: 0, y: (strip - height) / 2 + border, w: side, h: strip },
+  };
 }
 
 /** The part at its own aspect ratio, as large as fits a `w` by `h` box centred at (x, y). */

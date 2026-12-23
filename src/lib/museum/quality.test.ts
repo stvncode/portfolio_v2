@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { initialTier, stepTier } from "./quality";
+import { initialTier, lowerTier } from "./quality";
 
 const DESKTOP = { coarsePointer: false, shortSide: 1080, cores: 8, memory: 8 };
 
@@ -20,15 +20,10 @@ describe("initialTier", () => {
   });
 });
 
-describe("stepTier", () => {
+describe("lowerTier", () => {
   it("steps down to tier 0 and no further", () => {
-    expect(stepTier(2, -1, 2)).toBe(1);
-    expect(stepTier(0, -1, 2)).toBe(0);
-  });
-
-  it("climbs at most one tier above where the device started", () => {
-    expect(stepTier(0, 1, 0)).toBe(1);
-    expect(stepTier(1, 1, 0)).toBe(1);
-    expect(stepTier(2, 1, 2)).toBe(2);
+    expect(lowerTier(2)).toBe(1);
+    expect(lowerTier(1)).toBe(0);
+    expect(lowerTier(0)).toBe(0);
   });
 });

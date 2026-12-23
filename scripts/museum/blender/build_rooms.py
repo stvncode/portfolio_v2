@@ -7,7 +7,8 @@ Every room in the plan is built into one scene, so daylight bounces through the 
 --rooms are baked and exported. Writes to --out:
 - <room>.glb: the room's geometry. Materials carry the plan's material ids. UVMap (TEXCOORD_0) tiles the material;
   Lightmap (TEXCOORD_1) addresses the atlas named by the node's `lightmap` extra. Nodes also carry `room`, and
-  `exhibit` on frames, mats, glass and canvases (exhibit_<id>__<part>_canvas, with 0..1 UVs).
+  `exhibit` on frames, mats, glass and canvases (exhibit_<id>__<part>_canvas, with 0..1 UVs). The contributors'
+  portraits share one frame, mat, glass and light mesh; their canvases and cards are named by plan.ts.
 - <room>-props.glb: the scanned CC0 models, with their own textures. They cast shadows in the bake but are not in it.
 - <room>_lm<i>.png: lightmap atlas i, linear irradiance divided by its `scale`, as 8-bit sRGB.
 - sky.png: the sky through the glass, without its sun, tone-mapped like the renders.
@@ -77,6 +78,8 @@ GLASS_REFLECTANCE = 0.3
 HIP_BAR = (0.08, 0.16)
 # Gilt lettering over the hall's archways: capital height and how far the letters stand off the wall.
 LETTERING = {"height": 0.4, "depth": 0.02, "spacing": 1.25, "bold": 0.02}
+# A sign is at most this much wider than its archway, to stay inside the frieze panel over it.
+SIGN_OVERHANG = 0.2
 # Heating grilles let into the floor along the walls.
 GRILLE = {"length": 1.2, "width": 0.3, "frame": 0.025, "slat": 0.012, "pitch": 0.04, "rise": 0.006, "spacing": 6.0,
           "off_wall": 0.45}
@@ -84,6 +87,11 @@ LABEL_DEPTH = 0.008
 # Labels get this many times the atlas's texel density: at the room's ~2 cm they are a few noisy texels across.
 LABEL_DENSITY = 3.0
 LABEL_COLOR = (0.8, 0.78, 0.72)
+SLAB_DEPTH = 0.05
+# How far lettering without a card of its own floats off what it is on.
+LETTERING_GAP = 0.002
+# The radius of the wash spots, which softens the shadow a frame's moulding casts on its print.
+WASH_RADIUS = 0.12
 
 _weld_groups = itertools.count()
 
@@ -159,7 +167,7 @@ class Scene:
 
     def part(self, room_id, name, lightmap=0, **props):
         """The builder for a room's part; baked parts land in lightmap atlas `lightmap`."""
-        key = name if name.startswith(("exhibit_", "walltext_")) else f"{room_id}_{name}"
+        key = name if name.startswith((f"{room_id}_", "exhibit_", "walltext_")) else f"{room_id}_{name}"
         if key not in self.builders:
             self.builders[key] = MeshBuilder(key, {"room": room_id, "lightmap": lightmap, **props})
         return self.builders[key]
@@ -169,9 +177,12 @@ class Scene:
         coll = bpy.context.scene.collection
         for builder in self.builders.values():
             obj = builder.finish(coll)
-            if builder.name.startswith("walltext_"):
+            if builder.clear:
                 # Vinyl lettering: the paint around the letters bakes as if the card weren't there.
                 obj.visible_shadow = obj.visible_diffuse = obj.visible_glossy = False
+            if builder.name.endswith("_light"):
+                # A picture light's own lamp and the wash from the ceiling would throw its hood's shadow over the print.
+                obj.visible_shadow = False
 
 
 class MeshBuilder:
@@ -180,6 +191,8 @@ class MeshBuilder:
 
     def __init__(self, name, props):
         self.name, self.props = name, props
+        # Lettering without a card of its own: it leaves no trace in the bake.
+        self.clear = False
         self.bm = bmesh.new()
         self.uv = self.bm.loops.layers.uv.new("UVMap")
         self.lm = self.bm.loops.layers.uv.new("Lightmap")
@@ -414,15 +427,22 @@ def _build_room(scene, room, plan):
     for op in room["openings"]:
         if op.get("sign") and style["string"]:
             _lettering(scene.part(rid, "fittings"), frames[op["wall"]], op["offset"], sum(_frieze(style, Hc)) / 2, op["sign"],
-                       mats["gilt"])
+                       op["width"] + SIGN_OVERHANG, mats["gilt"])
     if room["panel"]:
         _entrance_panel(scene.part(rid, "props"), room["panel"], mats[fin["accent"]], trim_m)
     if room["wallText"]:
-        _text_card(scene, rid, room["wallText"], 0.002, plan["materials"][fin["accent"]]["color"])
+        _text_card(scene, rid, room["wallText"], LETTERING_GAP, plan["materials"][fin.get("accent", fin["walls"])]["color"],
+                   clear=True)
     for piece in room["floorPieces"]:
         _floor_plinth(scene.part(rid, "props"), scene.part(rid, "fittings"), piece, mats)
     for ex in room["exhibits"]:
         _exhibit(scene, rid, ex, mats)
+    for portrait in room["portraits"]:
+        _portrait(scene, rid, portrait, mats)
+    if room["slab"]:
+        _slab(scene, rid, room["slab"], mats)
+    for card in room["cards"]:
+        _text_card(scene, rid, card, LETTERING_GAP, plan["materials"]["dark_marble"]["tint"], clear=True)
     for pr in room["props"]:
         _prop(scene, rid, pr, mats, H)
 
@@ -687,11 +707,12 @@ def _pyramid(b, pyr, base_z, mats):
 
 
 def _skylight_glazing(b, sk, top, mats):
-    """Flat glass a little under the well's top, on a grid of bars."""
+    """Flat glass a little under the well's top, clear or frosted, on a grid of bars."""
     (cx, cy), (w, d) = sk["center"], sk["size"]
     xa, xb, ya, yb = cx - w / 2, cx + w / 2, cy - d / 2, cy + d / 2
     gz = top - 0.06
-    b.face([(xa, ya, gz), (xb, ya, gz), (xb, yb, gz), (xa, yb, gz)], mats["glass"], normal=-UP)
+    b.face([(xa, ya, gz), (xb, ya, gz), (xb, yb, gz), (xa, yb, gz)], mats["frosted_glass" if sk["frosted"] else "glass"],
+           normal=-UP)
     nx, ny = max(1, round(w / 0.75)), max(1, round(d / 0.75))
     for i in range(1, nx):
         x = xa + w * i / nx
@@ -842,16 +863,38 @@ def _merge(intervals):
 # ---------------------------------------------------------------- exhibits
 
 def _exhibit(scene, rid, ex, mats):
-    """A print behind glass: gilt moulding, passe-partout with bevelled windows, canvases and a brass picture light."""
+    """A framed print with its label card beside it."""
+    mat = _framed(scene, rid, ex, f"exhibit_{ex['id']}", mats, exhibit=ex["id"])
+    _text_card(scene, rid, ex["label"], LABEL_DEPTH, LABEL_COLOR, edge=(mat, mats["passe_partout"]))
+
+
+def _portrait(scene, rid, portrait, mats):
+    """A contributor's frame, or the empty one, with its lettering on the passe-partout under the picture."""
+    _framed(scene, rid, portrait, "portraits", mats)
+    x, y, w, h = portrait["lettering"]["rect"]
+    center = Vector(portrait["center"]) + Vector(portrait["right"]) * x + UP * y
+    card = {**portrait, "mesh": portrait["lettering"]["mesh"], "center": center, "size": (w, h)}
+    _text_card(scene, rid, card, FRAME["mat"] + LETTERING_GAP, LABEL_COLOR, clear=True)
+
+
+def _slab(scene, rid, slab, mats):
+    """A slab on a wall, lettered all over."""
+    c, n, r = Vector(slab["center"]), Vector(slab["normal"]), Vector(slab["right"])
+    w, h = slab["size"]
+    # Plain white, as the marble set's joints would run through the names; the browser draws the veins with the letters.
+    # -r, n and up are right-handed, so the box's faces turn outwards.
+    _bevel_box(scene.part(rid, "props"), lambda p: c - r * p[0] + n * p[1] + UP * p[2], (-w / 2, 0, -h / 2),
+               (w / 2, SLAB_DEPTH, h / 2), mats["lacquer_white"], 0.008, 2)
+    _text_card(scene, rid, slab, SLAB_DEPTH + LETTERING_GAP, LABEL_COLOR, clear=True)
+
+
+def _framed(scene, rid, ex, name, mats, **tag):
+    """Pictures in a frame behind glass, in parts called `name`. Returns the passe-partout's builder."""
     c, n, r = Vector(ex["center"]), Vector(ex["normal"]), Vector(ex["right"])
     w, h = ex["size"]
     m = ex["moulding"]
     place = lambda x, y, d=0.0: c + r * x + UP * y + n * d  # noqa: E731
-    tag = {"exhibit": ex["id"]}
-    frame = scene.part(rid, f"exhibit_{ex['id']}_frame", **tag)
-    mat = scene.part(rid, f"exhibit_{ex['id']}_mat", **tag)
-    glass = scene.part(rid, f"exhibit_{ex['id']}_glass", **tag)
-    light = scene.part(rid, f"exhibit_{ex['id']}_light", **tag)
+    frame, mat, glass, light = (scene.part(rid, f"{name}_{part}", **tag) for part in ("frame", "mat", "glass", "light"))
 
     iw, ih = w / 2 - m, h / 2 - m
     rect = [place(-iw, -ih), place(iw, -ih), place(iw, ih), place(-iw, ih)]
@@ -881,33 +924,35 @@ def _exhibit(scene, rid, ex, mats):
                                                                 place(*inner[k], FRAME["canvas"])]
             mid = place((outer[k][0] + outer[(k + 1) % 4][0]) / 2, (outer[k][1] + outer[(k + 1) % 4][1]) / 2)
             mat.face(pts, pp, normal=(place(x, y) - mid).normalized() + n)
-        _canvas(scene, rid, ex, part, place, FRAME["canvas"])
+        _canvas(scene, rid, part, place, FRAME["canvas"], blank=ex.get("blank"), **tag)
     for part in ex["parts"]:
         if part["inset"]:
             _inset_card(mat, part, place, n, pp)
-            _canvas(scene, rid, ex, part, place, FRAME["canvas"] + FRAME["inset_lift"])
+            _canvas(scene, rid, part, place, FRAME["canvas"] + FRAME["inset_lift"], **tag)
     _picture_lights(light, ex, place, mats["brass"])
-    _text_card(scene, rid, ex["label"], LABEL_DEPTH, LABEL_COLOR, edge=(mat, pp))
+    return mat
 
 
-def _canvas(scene, rid, ex, part, place, d):
-    """The screenshot's own mesh, named for the browser to find, with 0..1 UVs."""
+def _canvas(scene, rid, part, place, d, blank=False, **tag):
+    """The picture's own mesh, named for the browser to find, with 0..1 UVs; the browser prints on a `blank` one."""
     x, y, pw, ph = part["rect"]
-    b = scene.part(rid, part["mesh"], exhibit=ex["id"])
+    b = scene.part(rid, part["mesh"], **tag)
     b.face([place(x - pw / 2, y - ph / 2, d), place(x + pw / 2, y - ph / 2, d), place(x + pw / 2, y + ph / 2, d),
-            place(x - pw / 2, y + ph / 2, d)], _canvas_material(part["mesh"], part["image"]),
+            place(x - pw / 2, y + ph / 2, d)],
+           _text_material(part["mesh"], LABEL_COLOR) if blank else _canvas_material(part["mesh"], part["image"]),
            normal=place(0, 0, 1) - place(0, 0, 0), uvs=[(0, 0), (1, 0), (1, 1), (0, 1)])
 
 
-def _text_card(scene, rid, card, depth, color, edge=None):
-    """A card standing `depth` off its wall for text the browser prints: the front is its own mesh, named for the
-    browser to find, with 0..1 UVs. `edge` is the (builder, material) for its sides."""
+def _text_card(scene, rid, card, depth, color, edge=None, clear=False):
+    """A card for text the browser prints, its front a mesh of its own with 0..1 UVs; a `clear` one is only letters."""
     c, n, r = Vector(card["center"]), Vector(card["normal"]), Vector(card["right"])
     w, h = card["size"]
     corners = [(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)]
     place = lambda x, y, d: c + r * x + UP * y + n * d  # noqa: E731
-    scene.part(rid, card["mesh"]).face([place(x, y, depth) for x, y in corners], _text_material(card["mesh"], color),
-                                       normal=n, uvs=[(0, 0), (1, 0), (1, 1), (0, 1)])
+    front = scene.part(rid, card["mesh"])
+    front.clear = clear
+    front.face([place(x, y, depth) for x, y in corners], _text_material(card["mesh"], color), normal=n,
+               uvs=[(0, 0), (1, 0), (1, 1), (0, 1)])
     if edge:
         b, mat = edge
         for k in range(4):
@@ -1127,8 +1172,8 @@ def _grille(b, place, mats):
         _cuboid(b, place, (x - g["slat"] / 2, -hw + f, slot), (x + g["slat"] / 2, hw - f, top), bronze, skip="-z")
 
 
-def _lettering(b, fr, s, z, text, mat):
-    """Raised capitals centred on a wall at (s, z), in Blender's bundled Inter."""
+def _lettering(b, fr, s, z, text, width, mat):
+    """Raised capitals centred on a wall at (s, z), at most `width` wide, in Blender's bundled Inter."""
     cu = bpy.data.curves.new("lettering", "FONT")
     cu.body = text
     font = bpy.utils.system_resource("DATAFILES", path="fonts/Inter.woff2")
@@ -1143,7 +1188,7 @@ def _lettering(b, fr, s, z, text, mat):
     bpy.data.objects.remove(ob)
     bpy.data.curves.remove(cu)
     xs, ys = [v.co.x for v in me.vertices], [v.co.y for v in me.vertices]
-    k = LETTERING["height"] / (max(ys) - min(ys))
+    k = min(LETTERING["height"] / (max(ys) - min(ys)), width / (max(xs) - min(xs)))
     cx, cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
     _, t, n, _ = fr
     group = next(_weld_groups)
@@ -1407,8 +1452,7 @@ def _dedupe(pts):
 # ---------------------------------------------------------------- lights
 
 def _build_lights(plan, assets):
-    """The sky without its sun, a sun lamp in its place, a portal over every opening to the sky, and picture lights.
-    Returns the sky's float pixels for sky.png."""
+    """The sky with a lamp for its sun, portals to it, and the picture lights. Returns the sky's float pixels."""
     sky = _sky_pixels(plan, assets)
     h, w, _ = sky.shape
     img = bpy.data.images.new("sky", w, h, float_buffer=True, alpha=False)
@@ -1425,6 +1469,8 @@ def _build_lights(plan, assets):
 
     for room in plan["rooms"]:
         for i, sk in enumerate(room["skylights"]):
+            if sk["frosted"]:
+                continue
             _portal(f"{room['id']}_portal{i}", sk["center"], sk["size"], room["height"] + sk["well"] - 0.01)
         if room["pyramid"]:
             base = room["pyramid"]["base"]
@@ -1439,21 +1485,96 @@ def _build_lights(plan, assets):
     bpy.context.scene.collection.objects.link(ob)
 
     for room in plan["rooms"]:
-        for ex in room["exhibits"]:
-            lt = ex["light"]
-            r, w = Vector(ex["right"]), ex["size"][0]
-            count = max(1, round(w / 2.6))
-            for i, x in enumerate(_fixture_offsets(w, count)):
-                ld = bpy.data.lights.new(f"picture_{ex['id']}_{i}", "AREA")
-                ld.shape, ld.size, ld.size_y = "RECTANGLE", min(1.1, 0.75 * w / count), 0.03
-                ld.energy, ld.color, ld.spread = lt["power"] / count, lt["color"], math.radians(100)
-                ob = bpy.data.objects.new(ld.name, ld)
-                pos = Vector(lt["from"]) + r * x - UP * 0.04
-                ob.location = pos
-                ob.rotation_euler = (Vector(lt["target"]) + r * x - pos).to_track_quat("-Z", "Y").to_euler()
-                ob.visible_camera = False
-                bpy.context.scene.collection.objects.link(ob)
+        for ex in room["exhibits"] + room["portraits"]:
+            _picture_lamps(ex)
+            _wash(ex)
+        if room["slab"]:
+            _wash(room["slab"])
     return sky
+
+
+def _picture_lamps(ex):
+    """The lamps in a frame's picture lights."""
+    lt = ex["light"]
+    r, w = Vector(ex["right"]), ex["size"][0]
+    count = max(1, round(w / 2.6))
+    for x in _fixture_offsets(w, count):
+        ld = bpy.data.lights.new("picture", "AREA")
+        ld.shape, ld.size, ld.size_y = "RECTANGLE", min(1.1, 0.75 * w / count), 0.03
+        ld.energy, ld.color, ld.spread = lt["power"] / count, lt["color"], math.radians(100)
+        ob = bpy.data.objects.new(ld.name, ld)
+        pos = Vector(lt["from"]) + r * x - UP * 0.04
+        ob.location = pos
+        ob.rotation_euler = (Vector(lt["target"]) + r * x - pos).to_track_quat("-Z", "Y").to_euler()
+        ob.visible_camera = False
+        bpy.context.scene.collection.objects.link(ob)
+
+
+def _wash(ex):
+    """A spot that lights a rectangle on a wall evenly, with a little spill around it, like a framing projector."""
+    wash = ex["wash"]
+    c, n, r = Vector(ex["center"]), Vector(ex["normal"]), Vector(ex["right"])
+    at = Vector(wash["from"])
+    (w, h), edge, fade, spill = (wash[key] for key in ("size", "edge", "fade", "spill"))
+    out = (at - c).dot(n)
+    reach = (c - at).length
+    aim = (c - at).normalized()
+    corners = [c + r * sx * (w / 2 + fade) + UP * sz * (h / 2 + fade) - at for sx in (-1, 1) for sz in (-1, 1)]
+
+    ld = bpy.data.lights.new("wash", "SPOT")
+    ld.color, ld.shadow_soft_size, ld.spot_blend = wash["color"], WASH_RADIUS, 0
+    ld.spot_size = 2 * max(aim.angle(corner) for corner in corners)
+    # A spot of P watts gives a white wall P cos / (4 pi^2 d^2); the nodes even out the rest over the wall.
+    ld.energy = wash["light"] * 4 * math.pi ** 2 * reach ** 3 / out
+
+    ld.use_nodes = True
+    nt = ld.node_tree
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+
+    def vector(op, a, b):
+        node = nt.nodes.new("ShaderNodeVectorMath")
+        node.operation = op
+        for socket, value in zip(node.inputs, (a, b)):
+            if isinstance(value, Vector):
+                socket.default_value = value
+            else:
+                nt.links.new(value, socket)
+        return node.outputs["Value" if op == "DOT_PRODUCT" else "Vector"]
+
+    def math_(op, a, b=0.0):
+        node = nt.nodes.new("ShaderNodeMath")
+        node.operation = op
+        for socket, value in zip(node.inputs, (a, b)):
+            if isinstance(value, (int, float)):
+                socket.default_value = value
+            else:
+                nt.links.new(value, socket)
+        return node.outputs["Value"]
+
+    def inside(value, start, stop):
+        """1 up to `start` from the middle, easing to 0 at `stop`."""
+        node = nt.nodes.new("ShaderNodeMapRange")
+        node.interpolation_type = "SMOOTHSTEP"
+        nt.links.new(math_("ABSOLUTE", value), node.inputs["Value"])
+        for name, bound in (("From Min", start), ("From Max", stop), ("To Min", 1), ("To Max", 0)):
+            node.inputs[name].default_value = bound
+        return node.outputs["Result"]
+
+    # The ray from the lamp meets the wall `length` metres on.
+    ray = geo.outputs["Incoming"]
+    length = math_("DIVIDE", out, vector("DOT_PRODUCT", ray, -n))
+    across = math_("ADD", math_("MULTIPLY", length, vector("DOT_PRODUCT", ray, r)), (at - c).dot(r))
+    up = math_("ADD", math_("MULTIPLY", length, vector("DOT_PRODUCT", ray, UP)), (at - c).dot(UP))
+    even = math_("POWER", math_("DIVIDE", length, reach), 3)
+    beam = math_("MULTIPLY", inside(across, w / 2 - edge, w / 2), inside(up, h / 2 - edge, h / 2))
+    pool = math_("MULTIPLY", inside(across, w / 2, w / 2 + fade), inside(up, h / 2, h / 2 + fade))
+    strength = math_("MULTIPLY", even, math_("ADD", math_("MULTIPLY", beam, 1 - spill), math_("MULTIPLY", pool, spill)))
+    nt.links.new(strength, nt.nodes["Emission"].inputs["Strength"])
+
+    ob = bpy.data.objects.new(ld.name, ld)
+    ob.location, ob.rotation_euler = at, aim.to_track_quat("-Z", "Y").to_euler()
+    ob.visible_camera = ob.visible_glossy = False
+    bpy.context.scene.collection.objects.link(ob)
 
 
 def _portal(name, center, size, z):

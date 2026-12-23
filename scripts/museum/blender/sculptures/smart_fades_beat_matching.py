@@ -1,7 +1,7 @@
 """Beat-Matched Smart Fades: two turntables at the ends of a long low plinth, their grooves glowing amber and blue, with
 a mixer between them. Overhead, an opal light rod on three brushed masts runs from one deck to the other, amber over
-the outgoing deck and blue over the incoming one. Two waveform ribbons, cut from brass and blued steel sheet, hang from
-it on fine wires: the outgoing track fades out as the incoming one swells, their beats lined up.
+the outgoing deck and blue over the incoming one. Two waveform ribbons of softly lit acrylic, one amber and one blue,
+hang from it on fine wires: the outgoing track fades out as the incoming one swells, their beats lined up.
 
 Parts the browser can animate: deck_a_record / deck_b_record with their glowing rings in *_record_unbaked (spin on the
 spindle), beam_a_unbaked / beam_b_unbaked (the two halves of the light, to crossfade), ribbon_a_unbaked /
@@ -56,8 +56,8 @@ def build(kit, spec):
     rng = random.Random(29)
     out = [_level(t, rng, off_beat=0.0) * math.cos(math.pi / 2 * _ease(t)) for t in _samples(x0, x1)]
     into = [_level(t, rng, off_beat=0.22) * math.sin(math.pi / 2 * _ease(t)) for t in _samples(x0, x1)]
-    for name, mat, y, levels in (("ribbon_a", "brass", mast_y - 0.04, out),
-                                 ("ribbon_b", f"{EXHIBIT_ID}_blued_steel", mast_y + 0.04, into)):
+    for name, mat, y, levels in (("ribbon_a", f"{EXHIBIT_ID}_wave_a", mast_y - 0.04, out),
+                                 ("ribbon_b", f"{EXHIBIT_ID}_wave_b", mast_y + 0.04, into)):
         tops = _ribbon(kit, name, mat, x0, x1, y, ribbon_z, [max(SILENT, ribbon_half * v) for v in levels])
         for t in (0.18, 0.82):
             x, sway_y, top = tops(t)
@@ -116,8 +116,7 @@ def _mixer(kit):
 
 
 def _ribbon(kit, name, mat, x0, x1, y, zc, halves):
-    """A sheet-metal waveform from x0 to x1, mirrored about height zc with the given half-heights, swaying gently in
-    depth round y. Returns a lookup from a share of the span to (x, y, top height) there."""
+    """A thin waveform mirrored about height zc. Returns a lookup from a share of its span to (x, y, top height)."""
     n = len(halves) - 1
     xs = [x0 + (x1 - x0) * i / n for i in range(n + 1)]
     ys = [y + SWAY * math.sin(2.5 * math.pi * i / n) for i in range(n + 1)]

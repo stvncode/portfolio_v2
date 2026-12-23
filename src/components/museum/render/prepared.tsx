@@ -3,14 +3,12 @@
 import { useThree } from "@react-three/fiber";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-
-/** Milliseconds of texture uploads in a frame before the rest wait for the next one: one print or lightmap. */
-const UPLOAD_BUDGET = 1;
+import { upload } from "./upload";
 
 /** Shaders compiled while this is bound serve every render target: the post-processing chain, the probes, the mirror. */
-const OFFSCREEN = new THREE.WebGLRenderTarget(1, 1);
+export const OFFSCREEN = new THREE.WebGLRenderTarget(1, 1);
 
-// One preparation at a time, so two never upload in the same frame.
+// One preparation at a time, so two never compile in the same frame.
 let queue: Promise<void> = Promise.resolve();
 
 interface PreparedProps {
@@ -42,6 +40,8 @@ export function Prepared({ children, post, onShown }: PreparedProps) {
     });
     return () => {
       live = false;
+      // The shaders of what just went away may never report back, so the next museum starts a queue of its own.
+      queue = Promise.resolve();
     };
   }, [gl, camera, scene, post]);
 
@@ -56,19 +56,10 @@ export function Prepared({ children, post, onShown }: PreparedProps) {
   );
 }
 
-/** Uploads the object's textures within the frame budget, and resolves once its shaders have compiled too. */
+/** Uploads the object's textures a few per frame, and resolves once its shaders have compiled too. */
 async function prepare(gl: THREE.WebGLRenderer, object: THREE.Object3D, camera: THREE.Camera, scene: THREE.Scene, post: boolean) {
   const compiled = compile(gl, object, camera, scene, OFFSCREEN);
-  // Mounting and compiling fill this frame.
-  await nextFrame();
-  let since = performance.now();
-  for (const texture of texturesOf(object)) {
-    if (performance.now() - since > UPLOAD_BUDGET) {
-      await nextFrame();
-      since = performance.now();
-    }
-    gl.initTexture(texture);
-  }
+  for (const texture of texturesOf(object)) await upload(gl, texture);
   await compiled;
   if (!post) await compile(gl, object, camera, scene, null);
 }
@@ -94,9 +85,4 @@ function texturesOf(object: THREE.Object3D): THREE.Texture[] {
     }
   });
   return Array.from(textures);
-}
-
-/** Resolves on the next animation frame. */
-function nextFrame() {
-  return new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 }

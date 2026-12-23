@@ -1,0 +1,16 @@
+{
+  "pad": 0.1,
+  "stepSlot": 0.5,
+  "steps": {
+    "stone": 8,
+    "wood": 6
+  },
+  "loops": {
+    "murmur": 30,
+    "smart-shuffle": 44.30768707482993,
+    "sendspin-visualizer-hue-sync": 48,
+    "ai-radio-dj": 45.17646258503402,
+    "multichannel-players": 74.78,
+    "smart-fades-beat-matching": 45.17646258503402
+  }
+}

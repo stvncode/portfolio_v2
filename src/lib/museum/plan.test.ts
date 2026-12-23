@@ -1,29 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { EXHIBITS } from "@/data/museum";
+import { EXHIBITS, RELEASES } from "@/data/museum";
 import { footprint, slotPose, viewingSpots } from "@/lib/museum/space";
 import { collides } from "@/lib/town/movement";
 import { buildWalkGrid, findPath } from "@/lib/town/pathfinding";
 import {
   BOUNDS,
   CAMERA_WALLS,
-  CLOSED_WINGS,
   OBSTACLES,
-  OPEN_WINGS,
   PLAYER_RADIUS,
   ROOMS,
   SLOTS,
   SPAWN,
 } from "./plan";
 
-const OPEN_EXHIBITS = EXHIBITS.filter((exhibit) => OPEN_WINGS.includes(exhibit.release));
 const WALL_SLOTS = Object.entries(SLOTS).filter(([, slot]) => slot.wall !== "floor");
 // Just in front of and just behind a wall's face.
 const NUDGE = 0.05;
 
 describe("floor plan", () => {
-  it("gives every exhibit in an open wing a slot in that wing", () => {
-    expect(OPEN_EXHIBITS.length).toBeGreaterThan(0);
-    for (const exhibit of OPEN_EXHIBITS) expect(SLOTS[exhibit.id]?.room, exhibit.id).toBe(exhibit.release);
+  it("gives every exhibit a slot in its wing", () => {
+    expect(EXHIBITS.length).toBeGreaterThan(0);
+    for (const exhibit of EXHIBITS) expect(SLOTS[exhibit.id]?.room, exhibit.id).toBe(exhibit.release);
   });
 
   it("hangs wall art flat on a wall, clear of corners, doorways and other art", () => {
@@ -73,11 +70,8 @@ describe("floor plan", () => {
     }
   });
 
-  it("ropes off the closed wings and leaves the open archways free", () => {
-    for (const release of CLOSED_WINGS) {
-      expect(collides(ROOMS[release].door.x, ROOMS[release].door.z, PLAYER_RADIUS, OBSTACLES), release).toBe(true);
-    }
-    for (const release of OPEN_WINGS) {
+  it("leaves the archways free", () => {
+    for (const release of RELEASES) {
       expect(collides(ROOMS[release].door.x, ROOMS[release].door.z, PLAYER_RADIUS, OBSTACLES), release).toBe(false);
     }
   });

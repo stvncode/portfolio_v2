@@ -1,8 +1,9 @@
 // Builds src/data/museum-shots.ts from the screenshots in public/museum/shots/<release>/.
-// Files are named <id>.webp or <id>--<part>.webp, each with an optional <name>@1k.webp sibling.
+// Files are named <id>.webp or <id>--<part>.webp. Larger ones get a <name>@1k.webp sibling, made here.
 import { closeSync, existsSync, fstatSync, openSync, readFileSync, readdirSync, readSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import sharp from "sharp";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SHOTS_DIR = join(ROOT, "public/museum/shots");
@@ -10,17 +11,22 @@ const CURATION = join(ROOT, "src/data/museum-curation.json");
 const OUTPUT = join(ROOT, "src/data/museum-shots.ts");
 const PART_SEPARATOR = "--";
 const SMALL_SUFFIX = "@1k";
+/** The long side of a small variant, in pixels. */
+const SMALL_SIZE = 1024;
+/** High enough to keep the small text in the screenshots clean. */
+const SMALL_QUALITY = 90;
 const HEADER_BYTES = 30;
 const FLAT_FORMS = ["painting", "mona-lisa"];
 
 const paintings = readPaintings();
+await addSmallVariants(readShots());
 const files = readShots();
 const shots = buildShots(files, paintings);
 writeFileSync(OUTPUT, render(shots));
 reportMissing(shots, paintings);
 console.log(`Wrote ${OUTPUT.slice(ROOT.length)}: ${Object.keys(shots).length} artworks from ${files.length} files.`);
 
-/** Paintings in the curation, in tour order, as a map of id to release. */
+/** Paintings in the curation, in its order, as a map of id to release. */
 function readPaintings() {
   const curation = JSON.parse(readFileSync(CURATION, "utf8"));
   const result = new Map();
@@ -51,7 +57,21 @@ function readShots() {
   return result;
 }
 
-/** Groups files into artworks keyed by exhibit id, in tour order. */
+/** Writes the small variant of every larger shot. */
+async function addSmallVariants(files) {
+  for (const { release, fileName, small, width, height } of files) {
+    if (small || Math.max(width, height) <= SMALL_SIZE) continue;
+    const source = join(SHOTS_DIR, release, fileName);
+    const target = source.replace(/\.webp$/, `${SMALL_SUFFIX}.webp`);
+    await sharp(source)
+      .resize(SMALL_SIZE, SMALL_SIZE, { fit: "inside" })
+      .webp({ quality: SMALL_QUALITY, smartSubsample: true })
+      .toFile(target);
+    console.log(`Made ${target.slice(ROOT.length)}.`);
+  }
+}
+
+/** Groups files into artworks keyed by exhibit id, in the curation's order. */
 function buildShots(files, paintings) {
   const groups = new Map();
   for (const file of files) {
@@ -71,7 +91,6 @@ function buildShots(files, paintings) {
     parts.set(file.part, entry);
   }
 
-  let withoutSmall = 0;
   const shots = {};
   for (const id of paintings.keys()) {
     const entries = groups.get(id);
@@ -82,7 +101,6 @@ function buildShots(files, paintings) {
         console.warn(`Skipped ${small.release}/${small.fileName}: no full-size file next to it.`);
         continue;
       }
-      if (!small) withoutSmall += 1;
       parts.push({
         name,
         src: urlOf(full),
@@ -94,9 +112,6 @@ function buildShots(files, paintings) {
     if (parts.length === 0) continue;
     parts.sort(byPartName);
     shots[id] = { layout: layoutOf(parts), parts };
-  }
-  if (withoutSmall > 0) {
-    console.warn(`${withoutSmall} shots have no ${SMALL_SUFFIX} variant: srcSmall falls back to the full size.`);
   }
   return shots;
 }
@@ -185,7 +200,7 @@ export interface ArtPart {
   /** The \`<part>\` in \`<id>--<part>.webp\`, or null for the main shot. */
   name: string | null;
   src: string;
-  /** The ${SMALL_SUFFIX} variant, or \`src\` when there is none. */
+  /** The ${SMALL_SUFFIX} variant, or \`src\` when that is no larger. */
   srcSmall: string;
   width: number;
   height: number;

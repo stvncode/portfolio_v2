@@ -183,6 +183,30 @@ export const DATA = {
   ],
   projects: [
     {
+      title: "The Music Assistant Museum",
+      href: "/museum",
+      dates: "2026",
+      active: true,
+      description:
+        "A year of Music Assistant, hung like paintings in a 3D museum you can walk around. Look at the art up close, chat with the other visitors, or let Jules give you the tour.",
+      technologies: [
+        "React Three Fiber",
+        "Three.js",
+        "Blender",
+        "Next.js",
+        "TypeScript",
+      ],
+      links: [
+        {
+          type: "Visit the museum",
+          href: "/museum",
+          icon: <Icons.globe className="size-3" />,
+        },
+      ],
+      image: "/museum.jpg",
+      video: "",
+    },
+    {
       title: "My Little Village",
       href: "/town",
       dates: "2026",

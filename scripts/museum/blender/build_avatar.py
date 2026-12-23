@@ -5,7 +5,8 @@ Run by scripts/museum/build.mjs:
       [--clips-out clips_m.glb --clip <id>=<anim.fbx>[@xy] ...]
 
 Writes to --out:
-- <Name>.glb: the mesh and its Bip01 skeleton in metres, with no animation.
+- <Name>.glb: the mesh and its Bip01 skeleton in metres, with no animation. Parts whose textures weren't fetched
+  are left out.
 - <clips-out>: the skeleton alone with every clip, each rebased onto this avatar's rest pose. Clips marked @xy
   travel in the source; their travel is removed and reported as speed_mps.
 - <Name>.json: triangle and bone counts, height, leg length, and per clip its frames and speed_mps.
@@ -15,6 +16,7 @@ import json
 import os
 import sys
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Quaternion
@@ -65,7 +67,25 @@ def _import_avatar(path, name):
     for img in bpy.data.images:
         img.filepath = os.path.join(textures, os.path.basename(img.filepath))
         img.reload()
+    _drop_untextured(mesh)
     return arm, mesh
+
+
+def _drop_untextured(mesh):
+    """Deletes the faces and slots of materials with a texture missing on disk."""
+    def textured(material):
+        return all(os.path.exists(n.image.filepath) for n in material.node_tree.nodes if n.type == "TEX_IMAGE")
+
+    dropped = [i for i, slot in enumerate(mesh.material_slots) if not textured(slot.material)]
+    if not dropped:
+        return
+    bm = bmesh.new()
+    bm.from_mesh(mesh.data)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in dropped], context="FACES")
+    bm.to_mesh(mesh.data)
+    bm.free()
+    for i in reversed(dropped):
+        mesh.data.materials.pop(index=i)
 
 
 def _fix_material(m, args):

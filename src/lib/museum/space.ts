@@ -2,7 +2,7 @@ import type { Release } from "@/data/museum";
 import type { Rect } from "@/lib/town/movement";
 import type { Point } from "@/lib/town/pathfinding";
 
-export type RoomId = "hall" | Release;
+export type RoomId = "hall" | Release | "contributors";
 
 /** A free-standing wall facing the door, a little way into a wing. */
 export interface Panel {
@@ -30,7 +30,7 @@ export interface Room {
   panel?: Panel;
 }
 
-export type SlotWall = "left" | "right" | "end" | "panel" | "floor";
+export type SlotWall = "left" | "right" | "end" | "door" | "panel" | "floor";
 
 /** Where an exhibit goes, in its room's frame. */
 export interface Slot {
@@ -38,7 +38,7 @@ export interface Slot {
   wall: SlotWall;
   /** Metres in from the door: for the side walls and the floor. */
   u?: number;
-  /** Metres right of the centre line: for the end wall, the panel and the floor. Defaults to 0. */
+  /** Metres right of the centre line: for the end and door walls, the panel and the floor. Defaults to 0. */
   v?: number;
   /**
    * Frame width and height on a wall, or for a sculpture its plinth's length along the wall and depth out from it;
@@ -86,16 +86,6 @@ export interface Vec3Like {
 
 export type Side = "door" | "left" | "right" | "end";
 
-/** A stretch of a wall's inner face. */
-export interface Face {
-  /** Middle of the stretch, on the face. */
-  x: number;
-  z: number;
-  length: number;
-  /** Turns local +z to point into the room, so local x runs along the face. */
-  rotationY: number;
-}
-
 export const WALL_THICKNESS = 0.6;
 export const PANEL_THICKNESS = 0.3;
 /** Default height of a frame's centre. */
@@ -104,8 +94,6 @@ export const HANG = 1.75;
 export const VIEW_DISTANCE = 2.4;
 
 const ALL_SIDES: Side[] = ["door", "left", "right", "end"];
-/** Each side's inner face normal in the room frame, as (u, v). */
-const INWARD: Record<Side, [number, number]> = { door: [1, 0], end: [-1, 0], left: [0, 1], right: [0, -1] };
 const VIEW_SPREAD = 1.2;
 const RING_SPOTS = 6;
 const RING_MARGIN = 1.4;
@@ -146,63 +134,6 @@ export function wallRects(room: Room, doorways: Doorway[] = [], sides: Side[] = 
     }
   }
   return solids;
-}
-
-/**
- * The inner faces of the room's walls on the given sides: `walls` broken at
- * each doorway that sits on one of them, and `doors`, a face across each such doorway.
- */
-export function innerFaces(
-  room: Room,
-  doorways: Doorway[] = [],
-  sides: Side[] = ALL_SIDES,
-): { walls: Face[]; doors: Face[] } {
-  const inset = WALL_THICKNESS / 2;
-  const right = rightOf(room.axis);
-  const walls: Face[] = [];
-  const doors: Face[] = [];
-  for (const side of sides) {
-    const { runsAlong, fixed, start, end, gaps } = sideLine(room, side, doorways);
-    const [inU, inV] = INWARD[side];
-    const normal = { x: room.axis.x * inU + right.x * inV, z: room.axis.z * inU + right.z * inV };
-    const rotationY = Math.atan2(normal.x, normal.z);
-    const face = ([from, to]: readonly [number, number]): Face => {
-      const middle = (from + to) / 2;
-      const at = runsAlong ? toWorld(room, middle, fixed + inV * inset) : toWorld(room, fixed + inU * inset, middle);
-      return { ...at, length: to - from, rotationY };
-    };
-    walls.push(...split(start + inset, end - inset, gaps).map(face));
-    doors.push(...gaps.map(face));
-  }
-  return { walls, doors };
-}
-
-/** What is left of `outer` once `holes` are cut out of it, as a few rects. Holes must lie inside it. */
-export function subtractRects(outer: Rect, holes: Rect[]): Rect[] {
-  const edges = (centre: number, size: number, key: "x" | "z", span: "w" | "d") =>
-    Array.from(
-      new Set([centre - size / 2, centre + size / 2, ...holes.flatMap((hole) => [hole[key] - hole[span] / 2, hole[key] + hole[span] / 2])]),
-    ).sort((a, b) => a - b);
-  const xs = edges(outer.x, outer.w, "x", "w");
-  const zs = edges(outer.z, outer.d, "z", "d");
-  const inHole = (x: number, z: number) =>
-    holes.some((hole) => Math.abs(x - hole.x) < hole.w / 2 && Math.abs(z - hole.z) < hole.d / 2);
-  const pieces: Rect[] = [];
-  for (let row = 0; row < zs.length - 1; row += 1) {
-    const z = (zs[row] + zs[row + 1]) / 2;
-    const d = zs[row + 1] - zs[row];
-    let from: number | null = null;
-    // One past the last column closes the final run.
-    for (let column = 0; column <= xs.length - 1; column += 1) {
-      const open = column < xs.length - 1 && !inHole((xs[column] + xs[column + 1]) / 2, z);
-      if (open && from === null) from = xs[column];
-      if (!open && from !== null) {
-        pieces.push({ x: (from + xs[column]) / 2, z, w: xs[column] - from, d });
-        from = null;
-      }
-    }
-  }
-  return pieces;
 }
 
 /** The room's entrance panel as a solid, or null when it has none. */
@@ -304,6 +235,14 @@ export function fitDistance(width: number, height: number, fov: number, aspect: 
   return Math.max(height / (2 * tan * fill), width / (2 * tan * aspect * fill));
 }
 
+/**
+ * How near a camera comes, in metres, before a picture with `pixelsPerMetre` looks soft: its pixels are then as large as
+ * those of a view `height` pixels high, with vertical field of view `fov` (degrees, as on a three.js camera).
+ */
+export function softDistance(pixelsPerMetre: number, height: number, fov: number): number {
+  return height / (2 * Math.tan((fov * Math.PI) / 360) * pixelsPerMetre);
+}
+
 /** Narrows `span` to where the ray is between `min` and `max` on one axis; false when nothing is left. */
 function clip(origin: number, direction: number, min: number, max: number): boolean {
   if (direction === 0) return origin >= min && origin <= max;
@@ -326,6 +265,8 @@ function anchor(room: Room, slot: Slot): { u: number; v: number; normal: Point }
       return { u: slot.u ?? 0, v: inner, normal: { x: -right.x, z: -right.z } };
     case "end":
       return { u: room.depth - WALL_THICKNESS / 2, v: slot.v ?? 0, normal: back };
+    case "door":
+      return { u: WALL_THICKNESS / 2, v: slot.v ?? 0, normal: room.axis };
     case "panel":
       if (!room.panel) throw new Error(`Room ${room.id} has no panel`);
       return { u: room.panel.u - PANEL_THICKNESS / 2, v: slot.v ?? 0, normal: back };

@@ -45,6 +45,8 @@ export interface PatchOptions {
   mirror?: { uniforms: MirrorUniforms; strength: number; minRoughness: number };
   /** Diffuse light from these spherical-harmonics coefficients instead of the probe, plus the sun where it reaches. */
   sh?: THREE.Vector3[];
+  /** How much of an `sh` material shows, 0 to 1: it dissolves in between. */
+  fade?: { value: number };
   /** The plan material's tile shuffle and saturation, for room materials that have them. */
   surface?: Pick<Material, "tiles" | "saturation">;
 }
@@ -71,6 +73,8 @@ const TILE_POLISH = 0.2;
 /** The first texture loaded for each URL: rooms that share a set then share its GPU memory. */
 const uploaded = new Map<string, THREE.Texture>();
 
+/** Drops a share of the pixels, in a fine even grain (interleaved gradient noise). */
+const DISSOLVE = "if ( fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) >= museumFade ) discard;";
 const IBL_IRRADIANCE = "iblIrradiance += getIBLIrradiance( geometryNormal );";
 const LIGHTMAP_IRRADIANCE = "irradiance += lightMapIrradiance;";
 const REFLECT_TO_WORLD = "reflectVec = inverseTransformDirection( reflectVec, viewMatrix );";
@@ -160,7 +164,7 @@ export function roomMaterial(name: string, atlas: number | undefined, maps: Reco
  * since the bake already holds it. Baked materials lose it again where a person's shadow falls.
  */
 export function patchMaterial(material: THREE.MeshStandardMaterial, options: PatchOptions) {
-  const { baked = false, box, mirror, sh, surface = {} } = options;
+  const { baked = false, box, mirror, sh, fade = { value: 1 }, surface = {} } = options;
   material.onBeforeCompile = (shader) => {
     let maps = THREE.ShaderChunk.lights_fragment_maps;
     if (baked) maps = maps.replace(IBL_IRRADIANCE, "").replace(LIGHTMAP_IRRADIANCE, `${UNBLOCKED_SUN}\niblIrradiance += lightMapIrradiance;`);
@@ -179,7 +183,12 @@ export function patchMaterial(material: THREE.MeshStandardMaterial, options: Pat
     let header = `varying vec3 vMuseumWorld;\n${SUNLIT_GLSL}\n`;
     shader.vertexShader = `varying vec3 vMuseumWorld;\n${shader.vertexShader.replace(
       "#include <worldpos_vertex>",
-      "#include <worldpos_vertex>\nvMuseumWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;",
+      `#include <worldpos_vertex>
+vec4 museumLocal = vec4( transformed, 1.0 );
+#ifdef USE_INSTANCING
+  museumLocal = instanceMatrix * museumLocal;
+#endif
+vMuseumWorld = ( modelMatrix * museumLocal ).xyz;`,
     )}`;
     if (box) {
       Object.assign(shader.uniforms, {
@@ -203,8 +212,9 @@ export function patchMaterial(material: THREE.MeshStandardMaterial, options: Pat
       fragment = fragment.replace("#include <lights_fragment_end>", `${PLANAR_REFLECTION}\n#include <lights_fragment_end>`);
     }
     if (sh) {
-      shader.uniforms.localSH = { value: sh };
-      header += "uniform vec3 localSH[ 9 ];\n";
+      Object.assign(shader.uniforms, { localSH: { value: sh }, museumFade: fade });
+      header += "uniform vec3 localSH[ 9 ];\nuniform float museumFade;\n";
+      fragment = fragment.replace("void main() {", `void main() {\n${DISSOLVE}`);
     }
     shader.fragmentShader = header + fragment;
   };

@@ -1,15 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { angleDelta } from "@/lib/town/movement";
 import {
-  innerFaces,
   moveDirection,
   rayBoxes,
   type Room,
   roomAt,
   type RoomId,
   slotPose,
+  softDistance,
   type Solid,
-  subtractRects,
   toWorld,
 } from "./space";
 
@@ -81,44 +80,9 @@ describe("moveDirection", () => {
   });
 });
 
-describe("innerFaces", () => {
-  const archway = { x: -15, z: 0, width: 4 };
-
-  it("breaks a wall's inner face at a doorway and gives the doorway its own face", () => {
-    const { walls, doors } = innerFaces(HALL, [archway], ["left"]);
-    expect(walls.map((face) => face.length)).toEqual([8.7, 8.7]);
-    expect(walls.every((face) => face.x === -14.7)).toBe(true);
-    expect(doors).toHaveLength(1);
-    expect(doors[0]).toMatchObject({ x: -14.7, z: 0, length: 4 });
-  });
-
-  it("turns each face to look into the room", () => {
-    const { walls, doors } = innerFaces(WING, [archway]);
-    for (const face of [...walls, ...doors]) {
-      const inward = { x: Math.sin(face.rotationY), z: Math.cos(face.rotationY) };
-      const centre = toWorld(WING, WING.depth / 2, 0);
-      expect(inward.x * (centre.x - face.x) + inward.z * (centre.z - face.z)).toBeGreaterThan(0);
-    }
-    expect(doors[0]).toMatchObject({ x: -15.3, z: 0 });
-  });
-});
-
-describe("subtractRects", () => {
-  it("covers everything but the holes, without overlaps", () => {
-    const outer = { x: 0, z: 0, w: 10, d: 8 };
-    const holes = [
-      { x: 0, z: 0, w: 2, d: 2 },
-      { x: 3, z: -2, w: 1, d: 1 },
-    ];
-    const pieces = subtractRects(outer, holes);
-    const area = pieces.reduce((sum, piece) => sum + piece.w * piece.d, 0);
-    expect(area).toBeCloseTo(80 - 4 - 1);
-    for (const piece of pieces) {
-      for (const hole of holes) {
-        const overlapX = Math.min(piece.x + piece.w / 2, hole.x + hole.w / 2) - Math.max(piece.x - piece.w / 2, hole.x - hole.w / 2);
-        const overlapZ = Math.min(piece.z + piece.d / 2, hole.z + hole.d / 2) - Math.max(piece.z - piece.d / 2, hole.z - hole.d / 2);
-        expect(overlapX > 1e-9 && overlapZ > 1e-9).toBe(false);
-      }
-    }
+describe("softDistance", () => {
+  it("is where the picture and the view have as many pixels per metre", () => {
+    // From 2 metres, a 90 degree lens sees 4 metres of wall: 1000 pixels high, that is 250 a metre.
+    expect(softDistance(250, 1000, 90)).toBeCloseTo(2);
   });
 });

@@ -9,8 +9,6 @@ export interface TierSettings {
   mirror: boolean;
   /** Ambient occlusion, which grounds the people. */
   ao: boolean;
-  /** Depth of field in a close-up. */
-  dof: boolean;
   visitors: number;
   anisotropy: number;
   /** Phone-size lightmaps, avatar textures and screenshots. Only the starting tier's value counts, so a step never refetches. */
@@ -28,9 +26,9 @@ export interface DeviceHints {
 }
 
 export const TIERS: Record<Tier, TierSettings> = {
-  0: { dpr: 1.5, post: false, mirror: false, ao: false, dof: false, visitors: 4, anisotropy: 4, smallTextures: true },
-  1: { dpr: 1.5, post: true, mirror: false, ao: false, dof: false, visitors: 8, anisotropy: 8, smallTextures: false },
-  2: { dpr: 1.5, post: true, mirror: true, ao: true, dof: true, visitors: 12, anisotropy: 8, smallTextures: false },
+  0: { dpr: 1.5, post: false, mirror: false, ao: false, visitors: 4, anisotropy: 4, smallTextures: true },
+  1: { dpr: 1.5, post: true, mirror: false, ao: false, visitors: 8, anisotropy: 8, smallTextures: false },
+  2: { dpr: 1.5, post: true, mirror: true, ao: true, visitors: 12, anisotropy: 8, smallTextures: false },
 };
 
 const SMALL_SCREEN = 500;
@@ -40,8 +38,6 @@ const LOW_MEMORY = 4;
 const STRUGGLING_FPS = 45;
 /** Share of frames that may come in slower than that before a tier counts as too much. */
 const SLOW_SHARE = 0.1;
-const LOWEST: Tier = 0;
-const HIGHEST: Tier = 2;
 
 /**
  * The tier to start on, from a static look at the device: phones and small
@@ -53,19 +49,15 @@ export function initialTier(device: DeviceHints = readDevice()): Tier {
   return 2;
 }
 
-/**
- * The tier after the frame rate held below (`-1`) or above (`1`) its bounds.
- * It never climbs more than one above the tier the device started on.
- */
-export function stepTier(tier: Tier, step: -1 | 1, start: Tier): Tier {
-  const ceiling = Math.min(HIGHEST, start + 1);
-  return Math.max(LOWEST, Math.min(ceiling, tier + step)) as Tier;
+/** The tier below this one, or the lowest. */
+export function lowerTier(tier: Tier): Tier {
+  return tier === 2 ? 1 : 0;
 }
 
-/** Whether frame times sampled on a tier, in milliseconds, show the device struggling with it. */
-export function struggling(frameTimes: number[]): boolean {
+/** Whether frame times on a tier, in milliseconds, out of a sample of `size`, show the device struggling with it. */
+export function struggling(frameTimes: number[], size = frameTimes.length): boolean {
   const slow = frameTimes.filter((time) => time > 1000 / STRUGGLING_FPS).length;
-  return slow > frameTimes.length * SLOW_SHARE;
+  return slow > size * SLOW_SHARE;
 }
 
 /** Device hints from the browser. */

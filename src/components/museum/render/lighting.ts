@@ -17,8 +17,8 @@ const SH_HEIGHT = 1.2;
 const SH_SPACING = 4;
 /** How far the outer probes stay in from the walls. */
 const SH_MARGIN = 0.5;
-/** Irradiance probes captured per frame while the grid is being rebuilt. */
-const SH_PER_FRAME = 4;
+/** Irradiance probes captured at a time behind the cover. Reading one back from the GPU takes a few frames. */
+const SH_AT_ONCE = 16;
 const NEAR = 0.05;
 const FAR = 300;
 
@@ -56,7 +56,10 @@ export class Lighting {
   private readonly mirrorOn: THREE.IUniform<number>;
   private readonly pmrem: THREE.PMREMGenerator;
   private readonly cubes = new Map<RoomId, { camera: THREE.CubeCamera; prefiltered: THREE.WebGLRenderTarget }>();
-  private readonly shCamera = new THREE.CubeCamera(NEAR, FAR, new THREE.WebGLCubeRenderTarget(SH_SIZE, { type: THREE.HalfFloatType }));
+  private readonly shCameras = Array.from(
+    { length: SH_AT_ONCE },
+    () => new THREE.CubeCamera(NEAR, FAR, new THREE.WebGLCubeRenderTarget(SH_SIZE, { type: THREE.HalfFloatType })),
+  );
   private dirty = false;
   private generation = 0;
 
@@ -89,7 +92,11 @@ export class Lighting {
   update(scene: THREE.Scene) {
     if (!this.dirty) return;
     this.dirty = false;
-    void this.capture(scene, ++this.generation);
+    const generation = ++this.generation;
+    this.capture(scene, generation).catch((error) => {
+      // Leaving the museum takes away what is being read back.
+      if (generation === this.generation) throw error;
+    });
   }
 
   /** The diffuse light at floor point (x, z) of `room`, blended from the nearest irradiance probes into `out`. */
@@ -119,14 +126,14 @@ export class Lighting {
       camera.renderTarget.dispose();
       prefiltered.dispose();
     });
-    this.shCamera.renderTarget.dispose();
+    for (const camera of this.shCameras) camera.renderTarget.dispose();
     this.pmrem.dispose();
   }
 
   /** Recaptures every room's light over the coming frames. Stops when a newer capture starts. */
   private async capture(scene: THREE.Scene, generation: number) {
-    // Twice the first time: the second pass sees the metals and glass lit by the first.
-    for (let pass = 0; pass < (this.settled ? 1 : 2); pass += 1) {
+    // Twice: a room that just came in still reflects what was there before it, and the second pass sees it as it is.
+    for (let pass = 0; pass < 2; pass += 1) {
       for (const id of BAKED_ROOMS) {
         await nextFrame();
         if (generation !== this.generation) return;
@@ -147,21 +154,27 @@ export class Lighting {
 
   /** Rebuilds every room's irradiance grid over the coming frames, then swaps it in. Stops when a newer capture starts. */
   private async captureGrids(scene: THREE.Scene, generation: number) {
+    // Once you are walking around, one at a time, so no frame has more than one to draw.
+    const cameras = this.settled ? this.shCameras.slice(0, 1) : this.shCameras;
     for (const id of BAKED_ROOMS) {
       const room = this.rooms[id]!;
       const next = emptyGrid(room.box);
       const at = (index: number) => [next.xs[index % next.xs.length], next.zs[Math.floor(index / next.xs.length)]] as const;
       // A probe on a piece's stand would see the inside of the piece: it takes its neighbours' light instead.
       const onStand = next.probes.map((_, index) => Boolean(standAt(id, ...at(index))));
-      for (let index = 0; index < next.probes.length; index += 1) {
-        if (onStand[index]) continue;
-        if (index % SH_PER_FRAME === 0) await nextFrame();
-        if (generation !== this.generation) return;
-        const [x, z] = at(index);
-        this.shCamera.position.set(x, SH_HEIGHT, z);
-        this.withHidden(() => this.shCamera.update(this.gl, scene));
-        next.probes[index].copy((await LightProbeGenerator.fromCubeRenderTarget(this.gl, this.shCamera.renderTarget)).sh);
-      }
+      const waiting = Array.from(next.probes.keys()).filter((index) => !onStand[index]);
+      const captureWaiting = async (camera: THREE.CubeCamera) => {
+        for (let index = waiting.shift(); index !== undefined; index = waiting.shift()) {
+          await nextFrame();
+          if (generation !== this.generation) return;
+          const [x, z] = at(index);
+          camera.position.set(x, SH_HEIGHT, z);
+          this.withHidden(() => camera.update(this.gl, scene));
+          next.probes[index].copy((await LightProbeGenerator.fromCubeRenderTarget(this.gl, camera.renderTarget)).sh);
+        }
+      };
+      await Promise.all(cameras.map(captureWaiting));
+      if (generation !== this.generation) return;
       fillFromNeighbours(next, onStand);
       room.grid = next;
       this.version += 1;
@@ -173,9 +186,13 @@ export class Lighting {
   private withHidden(capture: () => void) {
     const shown = Array.from(this.hidden).filter((object) => object.visible);
     const mirrorOn = this.mirrorOn.value;
+    const { autoClear } = this.gl;
     for (const object of shown) object.visible = false;
     this.mirrorOn.value = 0;
+    // The effects turn this off for good, and a probe would be drawn over the last one.
+    this.gl.autoClear = true;
     capture();
+    this.gl.autoClear = autoClear;
     this.mirrorOn.value = mirrorOn;
     for (const object of shown) object.visible = true;
   }

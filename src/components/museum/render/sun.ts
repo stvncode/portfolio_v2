@@ -12,7 +12,7 @@ export const SUN_INTENSITY = SUN.strength * EXPOSURE_SCALE;
 
 /**
  * GLSL for `float museumSunlit( vec3 world )`: how much of the sun's disc a world point sees through the skylights,
- * 0 to 1. The glazing bars aren't in it; only the openings are.
+ * 0 to 1. Frosted ones pass no beam. The glazing bars aren't in it; only the openings are.
  */
 export const SUNLIT_GLSL = `
 const vec3 MUSEUM_TO_SUN = vec3( ${glsl(TO_SUN.x)}, ${glsl(TO_SUN.y)}, ${glsl(TO_SUN.z)} );
@@ -25,7 +25,7 @@ float museumThrough( vec3 p, vec4 rect, vec2 heights ) {
 }
 float museumSunlit( vec3 p ) {
   float lit = 0.0;
-${SKYLIGHTS.map(opening).join("\n")}
+${SKYLIGHTS.filter((skylight) => !skylight.frosted).map(opening).join("\n")}
   return lit;
 }`;
 

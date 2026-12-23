@@ -1,52 +1,6 @@
 {
- "planHash": "ed2a39f0ff9e0551",
+ "planHash": "9bc4feea1e2a64c2",
  "rooms": {
-  "2.10": {
-   "glb": "/museum/rooms/2.10.glb",
-   "props": null,
-   "lightmaps": [
-    {
-     "src": "/museum/lightmaps/2.10_lm0.webp",
-     "srcSmall": "/museum/lightmaps/2.10_lm0@1k.webp",
-     "scale": 4.9414
-    }
-   ],
-   "probe": {
-    "min": [
-     1.3,
-     0,
-     -34.7
-    ],
-    "max": [
-     12.7,
-     7,
-     -11.3
-    ]
-   }
-  },
-  "2.11": {
-   "glb": "/museum/rooms/2.11.glb",
-   "props": null,
-   "lightmaps": [
-    {
-     "src": "/museum/lightmaps/2.11_lm0.webp",
-     "srcSmall": "/museum/lightmaps/2.11_lm0@1k.webp",
-     "scale": 5.6445
-    }
-   ],
-   "probe": {
-    "min": [
-     15.3,
-     0,
-     -6.7
-    ],
-    "max": [
-     38.7,
-     7,
-     6.7
-    ]
-   }
-  },
   "2.8": {
    "glb": "/museum/rooms/2.8.glb",
    "props": null,
@@ -54,7 +8,7 @@
     {
      "src": "/museum/lightmaps/2.8_lm0.webp",
      "srcSmall": "/museum/lightmaps/2.8_lm0@1k.webp",
-     "scale": 4.7148
+     "scale": 2.4062
     }
    ],
    "probe": {
@@ -77,7 +31,7 @@
     {
      "src": "/museum/lightmaps/2.9_lm0.webp",
      "srcSmall": "/museum/lightmaps/2.9_lm0@1k.webp",
-     "scale": 5.7188
+     "scale": 5.0391
     }
    ],
    "probe": {
@@ -93,6 +47,29 @@
     ]
    }
   },
+  "contributors": {
+   "glb": "/museum/rooms/contributors.glb",
+   "props": null,
+   "lightmaps": [
+    {
+     "src": "/museum/lightmaps/contributors_lm0.webp",
+     "srcSmall": "/museum/lightmaps/contributors_lm0@1k.webp",
+     "scale": 2.8223
+    }
+   ],
+   "probe": {
+    "min": [
+     3.3,
+     0,
+     11.3
+    ],
+    "max": [
+     14.7,
+     7,
+     24.7
+    ]
+   }
+  },
   "hall": {
    "glb": "/museum/rooms/hall.glb",
    "props": "/museum/rooms/hall-props.glb",
@@ -100,12 +77,12 @@
     {
      "src": "/museum/lightmaps/hall_lm0.webp",
      "srcSmall": "/museum/lightmaps/hall_lm0@1k.webp",
-     "scale": 1.6133
+     "scale": 1.6172
     },
     {
      "src": "/museum/lightmaps/hall_lm1.webp",
      "srcSmall": "/museum/lightmaps/hall_lm1@1k.webp",
-     "scale": 1.3066
+     "scale": 1.3105
     }
    ],
    "probe": {
@@ -118,6 +95,52 @@
      14.7,
      11,
      10.7
+    ]
+   }
+  },
+  "2.10": {
+   "glb": "/museum/rooms/2.10.glb",
+   "props": null,
+   "lightmaps": [
+    {
+     "src": "/museum/lightmaps/2.10_lm0.webp",
+     "srcSmall": "/museum/lightmaps/2.10_lm0@1k.webp",
+     "scale": 2.9727
+    }
+   ],
+   "probe": {
+    "min": [
+     1.3,
+     0,
+     -34.7
+    ],
+    "max": [
+     12.7,
+     7,
+     -11.3
+    ]
+   }
+  },
+  "2.11": {
+   "glb": "/museum/rooms/2.11.glb",
+   "props": null,
+   "lightmaps": [
+    {
+     "src": "/museum/lightmaps/2.11_lm0.webp",
+     "srcSmall": "/museum/lightmaps/2.11_lm0@1k.webp",
+     "scale": 2.6211
+    }
+   ],
+   "probe": {
+    "min": [
+     15.3,
+     0,
+     -6.7
+    ],
+    "max": [
+     38.7,
+     7,
+     6.7
     ]
    }
   }
@@ -221,64 +244,86 @@
   }
  },
  "sky": "/museum/sky.webp",
- "sun": {
-  "direction": [
-   0.5991,
-   0.682,
-   0.4195
-  ],
-  "color": [
-   1,
-   0.95,
-   0.88
-  ]
- },
  "people": {
   "avatars": {
    "Male_Adult_07": {
     "src": "/museum/people/Male_Adult_07.glb",
     "srcSmall": "/museum/people/Male_Adult_07@512.glb",
-    "gender": "m",
-    "role": "player",
-    "height": 1.821,
-    "legLength": 0.7957
+    "gender": "m"
    },
    "Business_Female_01": {
     "src": "/museum/people/Business_Female_01.glb",
     "srcSmall": "/museum/people/Business_Female_01@512.glb",
-    "gender": "f",
-    "role": "visitor",
-    "height": 1.74,
-    "legLength": 0.8265
+    "gender": "f"
    },
    "Female_Adult_14": {
     "src": "/museum/people/Female_Adult_14.glb",
     "srcSmall": "/museum/people/Female_Adult_14@512.glb",
-    "gender": "f",
-    "role": "visitor",
-    "height": 1.744,
-    "legLength": 0.8265
+    "gender": "f"
    },
    "Male_Adult_08": {
     "src": "/museum/people/Male_Adult_08.glb",
     "srcSmall": "/museum/people/Male_Adult_08@512.glb",
-    "gender": "m",
-    "role": "visitor",
-    "height": 1.826,
-    "legLength": 0.7957
+    "gender": "m"
    },
    "Male_Adult_03": {
     "src": "/museum/people/Male_Adult_03.glb",
     "srcSmall": "/museum/people/Male_Adult_03@512.glb",
-    "gender": "m",
-    "role": "visitor",
-    "height": 1.807,
-    "legLength": 0.7957
+    "gender": "m"
+   },
+   "Business_Male_05": {
+    "src": "/museum/people/Business_Male_05.glb",
+    "srcSmall": "/museum/people/Business_Male_05@512.glb",
+    "gender": "m"
+   },
+   "Security_Female_01": {
+    "src": "/museum/people/Security_Female_01.glb",
+    "srcSmall": "/museum/people/Security_Female_01@512.glb",
+    "gender": "f"
+   },
+   "Male_Adult_13": {
+    "src": "/museum/people/Male_Adult_13.glb",
+    "srcSmall": "/museum/people/Male_Adult_13@512.glb",
+    "gender": "m"
+   },
+   "Female_Adult_02": {
+    "src": "/museum/people/Female_Adult_02.glb",
+    "srcSmall": "/museum/people/Female_Adult_02@512.glb",
+    "gender": "f"
+   },
+   "Female_Adult_03": {
+    "src": "/museum/people/Female_Adult_03.glb",
+    "srcSmall": "/museum/people/Female_Adult_03@512.glb",
+    "gender": "f"
+   },
+   "Female_Adult_06": {
+    "src": "/museum/people/Female_Adult_06.glb",
+    "srcSmall": "/museum/people/Female_Adult_06@512.glb",
+    "gender": "f"
+   },
+   "Female_Adult_11": {
+    "src": "/museum/people/Female_Adult_11.glb",
+    "srcSmall": "/museum/people/Female_Adult_11@512.glb",
+    "gender": "f"
+   },
+   "Business_Male_07": {
+    "src": "/museum/people/Business_Male_07.glb",
+    "srcSmall": "/museum/people/Business_Male_07@512.glb",
+    "gender": "m"
+   },
+   "Male_Adult_12": {
+    "src": "/museum/people/Male_Adult_12.glb",
+    "srcSmall": "/museum/people/Male_Adult_12@512.glb",
+    "gender": "m"
+   },
+   "Male_Adult_04": {
+    "src": "/museum/people/Male_Adult_04.glb",
+    "srcSmall": "/museum/people/Male_Adult_04@512.glb",
+    "gender": "m"
    }
   },
   "clips": {
    "m": {
-    "legLength": 0.7957,
     "clips": {
      "idle": {
       "duration": 11.7,
@@ -296,6 +341,30 @@
       "duration": 1.1,
       "speedMps": 1.495
      },
+     "clap": {
+      "duration": 7.033,
+      "speedMps": null
+     },
+     "dance": {
+      "duration": 11.933,
+      "speedMps": null
+     },
+     "headphones": {
+      "duration": 12,
+      "speedMps": null
+     },
+     "idle_b": {
+      "duration": 10.267,
+      "speedMps": null
+     },
+     "idle_c": {
+      "duration": 9,
+      "speedMps": null
+     },
+     "laugh": {
+      "duration": 11.267,
+      "speedMps": null
+     },
      "listen": {
       "duration": 9.967,
       "speedMps": null
@@ -304,12 +373,24 @@
       "duration": 4.667,
       "speedMps": null
      },
+     "nod": {
+      "duration": 2.367,
+      "speedMps": null
+     },
      "phone": {
       "duration": 9,
       "speedMps": null
      },
      "present": {
       "duration": 9.7,
+      "speedMps": null
+     },
+     "present_right": {
+      "duration": 10.733,
+      "speedMps": null
+     },
+     "shrug": {
+      "duration": 3.467,
       "speedMps": null
      },
      "sit": {
@@ -336,8 +417,24 @@
       "duration": 10.1,
       "speedMps": null
      },
+     "talk_happy": {
+      "duration": 9.9,
+      "speedMps": null
+     },
+     "talk_relaxed": {
+      "duration": 9.7,
+      "speedMps": null
+     },
+     "think": {
+      "duration": 12,
+      "speedMps": null
+     },
      "wave": {
       "duration": 2.867,
+      "speedMps": null
+     },
+     "wave_big": {
+      "duration": 6.233,
       "speedMps": null
      }
     },
@@ -345,7 +442,6 @@
     "life": "/museum/people/clips_m_life.glb"
    },
    "f": {
-    "legLength": 0.8265,
     "clips": {
      "idle": {
       "duration": 12,
@@ -359,6 +455,30 @@
       "duration": 1.067,
       "speedMps": 1.53
      },
+     "clap": {
+      "duration": 10.433,
+      "speedMps": null
+     },
+     "dance": {
+      "duration": 9,
+      "speedMps": null
+     },
+     "headphones": {
+      "duration": 9.833,
+      "speedMps": null
+     },
+     "idle_b": {
+      "duration": 11.267,
+      "speedMps": null
+     },
+     "idle_c": {
+      "duration": 12,
+      "speedMps": null
+     },
+     "laugh": {
+      "duration": 12,
+      "speedMps": null
+     },
      "listen": {
       "duration": 10.033,
       "speedMps": null
@@ -367,12 +487,24 @@
       "duration": 4.5,
       "speedMps": null
      },
+     "nod": {
+      "duration": 2.167,
+      "speedMps": null
+     },
      "phone": {
       "duration": 9,
       "speedMps": null
      },
      "present": {
       "duration": 9,
+      "speedMps": null
+     },
+     "present_right": {
+      "duration": 9,
+      "speedMps": null
+     },
+     "shrug": {
+      "duration": 4.7,
       "speedMps": null
      },
      "sit": {
@@ -399,8 +531,24 @@
       "duration": 10.167,
       "speedMps": null
      },
+     "talk_happy": {
+      "duration": 10.2,
+      "speedMps": null
+     },
+     "talk_relaxed": {
+      "duration": 9.533,
+      "speedMps": null
+     },
+     "think": {
+      "duration": 9.467,
+      "speedMps": null
+     },
      "wave": {
       "duration": 5.567,
+      "speedMps": null
+     },
+     "wave_big": {
+      "duration": 8.433,
       "speedMps": null
      }
     },

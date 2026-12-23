@@ -4,14 +4,17 @@ import { useGLTF } from "@react-three/drei";
 import { useFrame, useLoader } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import contributors from "@/data/museum-contributors.json";
 import { SHOTS } from "@/data/museum-shots";
-import { LAMP_COLOR } from "@/lib/museum/plan";
+import { LAMP_COLOR, portraitName } from "@/lib/museum/plan";
 import type { RoomId } from "@/lib/museum/space";
 import { DecodedTextureLoader } from "../render/decoded-texture-loader";
 import { MANIFEST } from "../render/manifest";
 import { MIRROR_STRENGTH, patchMaterial, prepareLightmap, roomMaterial, textureSetsOf, textureUrls, toMaps } from "../render/materials";
 import { TEXT_PREFIX, textCardTexture } from "../render/text-cards";
 import { useWorld } from "../render/world";
+import { Print } from "./print";
+import { Skyline } from "./skyline";
 
 /** How brightly a switched-on lamp's shades glow, before exposure: enough to bloom a little. */
 const LAMP_GLOW = 3;
@@ -57,13 +60,14 @@ export function Room({ id, small, anisotropy }: RoomProps) {
       const key = `${name}|${atlas}`;
       if (!shared.has(key)) {
         const material = roomMaterial(name, atlas, maps, look);
-        if (name.startsWith(TEXT_PREFIX)) material.map = textCardTexture(name, id, anisotropy);
+        if (name.startsWith(TEXT_PREFIX)) material.map = textCardTexture(name, id, anisotropy, small);
         shared.set(key, material);
       }
       byMesh.set(object, shared.get(key)!);
     });
     return byMesh;
-  }, [scene, lightmaps, sets, urls, textures, anisotropy, baked, id, lighting, mirror]);
+  }, [scene, lightmaps, sets, urls, textures, anisotropy, baked, id, small, lighting, mirror]);
+  const brass = useMemo(() => Array.from(materials.values()).find((material) => material.name === "brass"), [materials]);
 
   useLayoutEffect(() => {
     const floors: THREE.Mesh[] = [];
@@ -84,35 +88,15 @@ export function Room({ id, small, anisotropy }: RoomProps) {
   return (
     <>
       <primitive object={scene} />
-      {prints.map(({ mesh }, index) => (
-        <Print key={mesh.uuid} material={materials.get(mesh)!} texture={shots[index]} anisotropy={anisotropy} />
+      {prints.map(({ mesh, full }, index) => (
+        <Print key={mesh.uuid} mesh={mesh} material={materials.get(mesh)!} texture={shots[index]} full={full} anisotropy={anisotropy} />
       ))}
       {models.map(({ scene: props }) => (
         <Props key={props.uuid} id={id} scene={props} />
       ))}
+      {id === "contributors" && <Skyline material={brass!} />}
     </>
   );
-}
-
-/** A screenshot on its baked canvas. */
-function Print({ material, texture, anisotropy }: { material: THREE.MeshStandardMaterial; texture: THREE.Texture; anisotropy: number }) {
-  useLayoutEffect(() => {
-    texture.flipY = false;
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = anisotropy;
-    texture.needsUpdate = true;
-    const blank = material.color.clone();
-    material.map = texture;
-    material.color.setScalar(1);
-    material.needsUpdate = true;
-    return () => {
-      material.map = null;
-      material.color.copy(blank);
-      material.needsUpdate = true;
-    };
-  }, [material, texture, anisotropy]);
-
-  return null;
 }
 
 /** The scanned models of a room, lit by the irradiance grid where they stand and by the room's probe. */
@@ -159,15 +143,21 @@ function planMaterials(scene: THREE.Object3D): string[] {
   return names;
 }
 
-/** Each print canvas that has a screenshot, by its mesh name `exhibit_<id>__<part>_canvas`. */
-function printsOf(scene: THREE.Object3D, small: boolean): { mesh: THREE.Mesh; src: string }[] {
-  const prints: { mesh: THREE.Mesh; src: string }[] = [];
+/** Each print canvas that has a picture: a screenshot by its mesh name `exhibit_<id>__<part>_canvas`, or a contributor's portrait. */
+function printsOf(scene: THREE.Object3D, small: boolean): { mesh: THREE.Mesh; src: string; full?: string }[] {
+  const portraits = new Map(contributors.framed.map(({ login }, index) => [portraitName(index + 1), `/museum/portraits/${login}.webp`]));
+  const prints: { mesh: THREE.Mesh; src: string; full?: string }[] = [];
   scene.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) return;
+    const portrait = portraits.get(object.name);
+    if (portrait) prints.push({ mesh: object, src: portrait });
     const match = /^exhibit_(.+)__(.+)_canvas$/.exec(object.name);
-    if (!match || !(object instanceof THREE.Mesh)) return;
+    if (!match) return;
     const [, exhibit, part] = match;
     const shot = SHOTS[exhibit]?.parts.find((candidate) => (candidate.name ?? "main") === part);
-    if (shot) prints.push({ mesh: object, src: small ? shot.srcSmall : shot.src });
+    if (!shot) return;
+    const larger = !small && shot.src !== shot.srcSmall;
+    prints.push({ mesh: object, src: shot.srcSmall, full: larger ? shot.src : undefined });
   });
   return prints;
 }

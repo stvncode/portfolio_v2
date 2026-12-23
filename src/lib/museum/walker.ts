@@ -1,4 +1,3 @@
-import type { FigureMotion } from "@/components/town/kit/figure";
 import { angleDelta, type Bounds, type Rect, slide } from "@/lib/town/movement";
 import type { Point } from "@/lib/town/pathfinding";
 
@@ -16,20 +15,9 @@ export interface Move {
   step: number;
 }
 
-export interface WalkResult {
-  moving: boolean;
-  /** Distance actually covered after sliding along obstacles. */
-  travelled: number;
-  /** Wanted to move but couldn't. */
-  blocked: boolean;
-}
-
 /** Close enough to a waypoint to count as there. */
 export const ARRIVE_DISTANCE = 0.15;
 const TURN_RATE = 12;
-const STRIDE = 2.4;
-const SPEED_EASE = 10;
-const STUCK = 0.0001;
 
 /**
  * The next step along `path`, at most `maxStep` long. Drops the waypoints
@@ -48,29 +36,13 @@ export function followPath(walker: Point, path: Point[], maxStep: number): Move 
   return { x: 0, z: 0, step: 0 };
 }
 
-/**
- * Moves the walker one frame: slides along obstacles, turns toward the way it
- * travels, and advances the Figure's stride.
- */
-export function stepWalker(
-  walker: Walker,
-  motion: FigureMotion,
-  move: Move,
-  radius: number,
-  obstacles: Rect[],
-  bounds: Bounds,
-  delta: number,
-): WalkResult {
-  const moving = move.step > 0 && (move.x !== 0 || move.z !== 0);
-  let travelled = 0;
-  if (moving) {
-    const next = slide(walker.x, walker.z, move.x * move.step, move.z * move.step, radius, obstacles, bounds);
-    travelled = Math.hypot(next.x - walker.x, next.z - walker.z);
-    walker.x = next.x;
-    walker.z = next.z;
-    walker.heading += angleDelta(walker.heading, Math.atan2(move.x, move.z)) * Math.min(1, TURN_RATE * delta);
-    motion.phase += (travelled / STRIDE) * Math.PI * 2;
-  }
-  motion.speed += ((moving ? 1 : 0) - motion.speed) * Math.min(1, SPEED_EASE * delta);
-  return { moving, travelled, blocked: moving && travelled < STUCK };
+/** Moves the walker one frame: slides along obstacles and turns toward the way it travels. Returns how far it got. */
+export function stepWalker(walker: Walker, move: Move, radius: number, obstacles: Rect[], bounds: Bounds, delta: number): number {
+  if (move.step === 0) return 0;
+  const next = slide(walker.x, walker.z, move.x * move.step, move.z * move.step, radius, obstacles, bounds);
+  const travelled = Math.hypot(next.x - walker.x, next.z - walker.z);
+  walker.x = next.x;
+  walker.z = next.z;
+  walker.heading += angleDelta(walker.heading, Math.atan2(move.x, move.z)) * Math.min(1, TURN_RATE * delta);
+  return travelled;
 }

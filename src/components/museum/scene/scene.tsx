@@ -1,15 +1,15 @@
 "use client";
 
 import { useFrame, useThree } from "@react-three/fiber";
-import { type Dispatch, lazy, type SetStateAction, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { type Dispatch, lazy, memo, type SetStateAction, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { ROOMS, type View, WINGS_AT_SPAWN } from "@/lib/museum/plan";
 import { type Tier, TIERS } from "@/lib/museum/quality";
 import type { RoomId } from "@/lib/museum/space";
 import type { Point } from "@/lib/town/pathfinding";
 import { useMuseum } from "../museum-context";
-import { Visitors } from "../people/visitors";
+import { Crowd } from "../people/crowd";
 import { BAKED_ROOMS } from "../render/manifest";
-import { Prepared } from "../render/prepared";
+import { OFFSCREEN, Prepared } from "../render/prepared";
 import { Sky } from "../render/sky";
 import { useWorld, WorldProvider } from "../render/world";
 import { Room } from "../rooms/room";
@@ -19,6 +19,7 @@ import { FloorTaps } from "./floor-taps";
 import { MirrorPass } from "./mirror-pass";
 import { Player } from "./player";
 import { Quality } from "./quality";
+import { SightTaps } from "./sight-taps";
 import { Sun } from "./sun";
 import { WalkMarker } from "./walk-marker";
 
@@ -34,8 +35,10 @@ interface SceneProps {
   /** The tier the device started on. Texture sizes and hair stay as it chose them. */
   startTier: Tier;
   setTier: Dispatch<SetStateAction<Tier>>;
-  /** True once the quality tier has settled and the cover has lifted: the other wings and the visitors stream in. */
+  /** True once the quality tier has settled and the cover has lifted: the other rooms and the people stream in. */
   ready: boolean;
+  /** Everything behind the cover has loaded, and its light is next. */
+  onLoaded: () => void;
   onReady: () => void;
   /** A fixed camera from the plan's reference views, instead of you. */
   view?: View;
@@ -43,9 +46,9 @@ interface SceneProps {
 
 /**
  * The museum's 3D world. The hall, the wings you see from the spawn, you and the light are loaded behind the cover;
- * the other wings and the visitors stream in once it lifts.
+ * the other rooms and the people stream in once it lifts.
  */
-export function Scene({ tier, startTier, setTier, ready, onReady, view }: SceneProps) {
+export const Scene = memo(function Scene({ tier, startTier, setTier, ready, onLoaded, onReady, view }: SceneProps) {
   const quality = TIERS[tier];
   const { smallTextures: small, post: softHair } = TIERS[startTier];
   const [compiled, setCompiled] = useState(false);
@@ -65,13 +68,14 @@ export function Scene({ tier, startTier, setTier, ready, onReady, view }: SceneP
           <Room key={wing} id={wing} small={small} anisotropy={quality.anisotropy} />
         ))}
         <FloorTaps />
+        <SightTaps />
         {!view && <WalkMarker />}
-        <Ready onCompiled={markCompiled} />
+        <Ready post={quality.post} onLoaded={onLoaded} onCompiled={markCompiled} />
       </Suspense>
       {ready && <Stream rooms={LATER_WINGS} small={small} anisotropy={quality.anisotropy} post={quality.post} />}
       {ready && (
         <Suspense fallback={null}>
-          <Visitors count={quality.visitors} small={small} softHair={softHair} post={quality.post} />
+          <Crowd visitors={quality.visitors} small={small} softHair={softHair} post={quality.post} />
         </Suspense>
       )}
       {quality.post && (
@@ -79,26 +83,31 @@ export function Scene({ tier, startTier, setTier, ready, onReady, view }: SceneP
           <Effects ao={quality.ao} />
         </Suspense>
       )}
-      {compiled && !ready && <Quality start={startTier} tier={tier} setTier={setTier} onSettled={onReady} />}
+      {compiled && !ready && <Quality tier={tier} setTier={setTier} onSettled={onReady} />}
       {process.env.NODE_ENV === "development" && <DevHandle view={view} />}
     </WorldProvider>
   );
-}
+});
 
 /**
  * Captures the light once everything beside it has loaded, then compiles the scene's shaders, so nothing pops or
  * stutters once the cover lifts.
  */
-function Ready({ onCompiled }: { onCompiled: () => void }) {
+function Ready({ post, onLoaded, onCompiled }: { post: boolean; onLoaded: () => void; onCompiled: () => void }) {
   const { lighting } = useWorld();
   const done = useRef(false);
 
-  useEffect(() => lighting.invalidate(), [lighting]);
+  useEffect(() => {
+    onLoaded();
+    lighting.invalidate();
+  }, [lighting, onLoaded]);
 
   useFrame(({ gl, scene, camera }) => {
     if (done.current || !lighting.settled) return;
     done.current = true;
+    gl.setRenderTarget(post ? OFFSCREEN : null);
     gl.compile(scene, camera);
+    gl.setRenderTarget(null);
     onCompiled();
   });
 

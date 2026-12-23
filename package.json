@@ -9,9 +9,11 @@
     "lint": "next lint",
     "test": "vitest run",
     "museum:shots": "node scripts/museum-shots.mjs",
+    "museum:contributors": "node scripts/museum/contributors.mjs",
     "museum:build": "node scripts/museum/build.mjs",
     "museum:rooms": "node scripts/museum/build.mjs rooms",
     "museum:people": "node scripts/museum/build.mjs people",
+    "museum:sounds": "node scripts/museum/build.mjs sounds",
     "museum:pack": "node scripts/museum/build.mjs pack"
   },
   "dependencies": {

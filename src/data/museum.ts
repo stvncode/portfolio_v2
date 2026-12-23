@@ -12,15 +12,9 @@ export interface Exhibit {
   release: Release;
   title: string;
   form: ExhibitForm;
-  /** Where it hangs or stands, in the curator's words. */
-  placement: string;
   /** The one line on the plaque. */
   plaque: string;
   story: string;
-  /** What the guide says in front of it. */
-  tourLine: string;
-  /** What the 3D piece should look like: sculptures and centerpieces only. */
-  sculptureIdea?: string;
   /** The screenshots on the canvas. Null for 3D pieces and for paintings not captured yet. */
   artwork: Artwork | null;
 }
@@ -30,10 +24,8 @@ export interface Wing {
   release: Release;
   season: string;
   name: string;
-  /** The curator's notes on how the wing should feel. */
-  mood: string;
   introPlaque: string;
-  /** In tour order. */
+  /** In the curation's order, which is not the tour's. */
   exhibits: Exhibit[];
 }
 
@@ -44,7 +36,7 @@ export const MUSEUM_TITLE: string = curation.curated.title;
 
 export const WINGS: Wing[] = curation.curated.wings.map(toWing);
 
-/** Every exhibit, wing by wing, in tour order. */
+/** Every exhibit, wing by wing, in the curation's order. */
 export const EXHIBITS: Exhibit[] = WINGS.flatMap((wing) => wing.exhibits);
 
 export const EXHIBIT_IDS: string[] = EXHIBITS.map((exhibit) => exhibit.id);
@@ -52,12 +44,15 @@ export const EXHIBIT_IDS: string[] = EXHIBITS.map((exhibit) => exhibit.id);
 /** The star of the collection, at the end of the last wing. */
 export const MONA_LISA_ID: string = curation.curated.monaLisa.id;
 
-/** What the guide says outside the exhibits. Wing intros use each wing's `introPlaque`. */
+/** What the guide says outside the stops. */
 export const GUIDE_LINES = {
-  welcome:
-    "Welcome! This is a year of Music Assistant, one season per wing. Follow me, and I'll show you the best bits.",
+  /** The first line of a tour through the whole year. */
+  welcome: "So, here it is: a year of Music Assistant, with a wing for every season.",
   thisWay: "This way!",
+  /** The last line of a tour through the whole year. */
   goodbye: "And that's the year. Thanks for coming along, and see you next season!",
+  /** The last line of a tour of a single room. */
+  roomGoodbye: "And that's this room. Thanks for coming along. Have a good look around!",
 };
 
 export function findExhibit(id: string | null): Exhibit | undefined {
@@ -85,7 +80,6 @@ function toWing(source: WingSource): Wing {
     release,
     season: source.season,
     name: source.name,
-    mood: source.mood,
     introPlaque: source.introPlaque,
     exhibits: source.exhibits.map((exhibit) => toExhibit(exhibit, release)),
   };
@@ -100,11 +94,8 @@ function toExhibit(source: ExhibitSource, release: Release): Exhibit {
     release,
     title: source.title,
     form,
-    placement: source.placement,
     plaque: source.plaque,
     story: source.story,
-    tourLine: source.tourLine,
-    sculptureIdea: source.capture.sculptureIdea,
     artwork: flat ? (SHOTS[source.id] ?? null) : null,
   };
 }

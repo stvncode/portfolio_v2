@@ -34,9 +34,6 @@ export interface BakedAvatar {
   src: string;
   srcSmall: string;
   gender: Gender;
-  role: string;
-  height: number;
-  legLength: number;
 }
 
 export interface ClipInfo {
@@ -46,7 +43,6 @@ export interface ClipInfo {
 }
 
 export interface ClipFiles {
-  legLength: number;
   clips: Record<string, ClipInfo>;
   /** Idle and the gaits, loaded before the cover lifts. */
   core: string;

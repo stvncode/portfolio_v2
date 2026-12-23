@@ -12,7 +12,6 @@ import {
   type Solid,
   toWorld,
   type Vec3Like,
-  WALL_THICKNESS,
   wallRects,
 } from "@/lib/museum/space";
 import { angleDelta, type Bounds, type Rect } from "@/lib/town/movement";
@@ -32,7 +31,11 @@ export interface Skylight {
   rect: Rect;
   /** A glass pyramid stands over the hole, or a shallow light well with flat glass. */
   kind: "pyramid" | "well";
+  /** Its glass is frosted: it glows evenly and lets no sun beam through. */
+  frosted?: boolean;
 }
+
+type Point3 = [number, number, number];
 
 /** Linear RGB, each 0 to 1. */
 export type Rgb = [number, number, number];
@@ -86,6 +89,8 @@ export interface Plinth {
   w: number;
   d: number;
   height: number;
+  /** Defaults to pale marble. */
+  material?: string;
 }
 
 /** Brass posts with a velvet rope from each to the next, and from the last back to the first unless `open`. */
@@ -135,16 +140,20 @@ export const DESK_HEIGHT = 1.05;
 /** How far the wing skylights' light wells rise above the ceiling. */
 export const WELL_DEPTH = 1.2;
 
+/** Eye level. */
+export const EYE = 1.6;
+
 const WING_DEPTH = 24;
 const WING_HEIGHT = 7;
 const PANEL_IN = 5;
 const PANEL_HEIGHT = 3.2;
 /** Where the wing skylights sit, in metres in from the door. */
 const WING_SKYLIGHTS = [8.5, 14, 19.5];
+/** The wing skylights whose sun beam would fall across a print, by their place in WING_SKYLIGHTS. */
+const FROSTED: Partial<Record<Release, number[]>> = { "2.8": [2], "2.9": [0, 1], "2.10": [0] };
 const SKYLIGHT_ALONG = 3.4;
 const SKYLIGHT_ACROSS = 4.4;
 const WALL_PAINT = "beige_wall_001";
-const EYE = 1.6;
 /** Half the angle you see across from the spawn, with room to spare. */
 const SPAWN_VIEW = Math.PI / 4;
 /** How far either side of a wing's middle its benches stand. */
@@ -159,17 +168,17 @@ export const ROOMS: Record<RoomId, Room> = {
   "2.9": wing("2.9", { x: -7, z: -11 }, { x: 0, z: -1 }, 12, 6),
   "2.10": wing("2.10", { x: 7, z: -11 }, { x: 0, z: -1 }, 12, 6),
   "2.11": wing("2.11", { x: 15, z: 0 }, { x: 1, z: 0 }, 14, 6),
+  contributors: { id: "contributors", door: { x: 9, z: 11 }, axis: { x: 0, z: 1 }, width: 12, depth: 14, height: WING_HEIGHT },
 };
 
-/** Wings you can walk into. The others are behind closed doors. */
-export const OPEN_WINGS: Release[] = [...RELEASES];
-export const CLOSED_WINGS: Release[] = RELEASES.filter((release) => !OPEN_WINGS.includes(release));
+/** Every room off the hall, each behind an archway: the wings and the contributors' room. */
+export const GALLERIES: RoomId[] = [...RELEASES, "contributors"];
 
 /** A few steps inside the main doors, facing the wings: far enough in for the camera to sit at its full distance. */
 export const SPAWN = { x: 0, z: 6.2, heading: Math.PI };
 
-/** The open wings you look into through their archways from the spawn. */
-export const WINGS_AT_SPAWN: Release[] = OPEN_WINGS.filter((release) => {
+/** The wings you look into through their archways from the spawn. */
+export const WINGS_AT_SPAWN: Release[] = RELEASES.filter((release) => {
   const { door } = ROOMS[release];
   return Math.abs(angleDelta(SPAWN.heading, Math.atan2(door.x - SPAWN.x, door.z - SPAWN.z))) < SPAWN_VIEW;
 });
@@ -188,6 +197,7 @@ export const BENCHES: Bench[] = [
   ...endBenches("2.9", 19.5),
   ...endBenches("2.10", 19.5),
   ...endBenches("2.11", 17.5),
+  ...endBenches("contributors", 10.2, 1.4),
 ];
 
 /** The glass pyramid over the middle of the hall: its square footprint, the height of its tip and the glazing bays across each face. */
@@ -195,13 +205,20 @@ export const PYRAMID = { x: 0, z: 0, base: 10, apex: 17.5, bays: 6 };
 
 export const SKYLIGHTS: Skylight[] = [
   { room: "hall", rect: { x: PYRAMID.x, z: PYRAMID.z, w: PYRAMID.base, d: PYRAMID.base }, kind: "pyramid" },
-  ...OPEN_WINGS.flatMap((release) =>
-    WING_SKYLIGHTS.map((u) => ({
+  ...RELEASES.flatMap((release) =>
+    WING_SKYLIGHTS.map((u, index) => ({
       room: release,
       rect: localRect(ROOMS[release], u, 0, SKYLIGHT_ALONG, SKYLIGHT_ACROSS),
       kind: "well" as const,
+      frosted: FROSTED[release]?.includes(index),
     })),
   ),
+  ...[4.2, 9.8].map((u) => ({
+    room: "contributors" as const,
+    rect: localRect(ROOMS.contributors, u, 0, SKYLIGHT_ALONG, SKYLIGHT_ACROSS),
+    kind: "well" as const,
+    frosted: true,
+  })),
 ];
 
 /** Clear late-morning sun. Azimuth runs clockwise from north, which is -z; all angles in degrees. */
@@ -228,6 +245,7 @@ export const MATERIALS: Record<string, Material> = {
   "walls_2.9": paint([0.55, 0.45, 0.28]),
   "walls_2.10": paint([0.42, 0.2, 0.11]),
   "walls_2.11": paint([0.1, 0.13, 0.22]),
+  walls_contributors: paint([0.24, 0.016, 0.02]),
   "accent_2.8": paint([0.66, 0.38, 0.42]),
   "accent_2.9": paint([0.12, 0.3, 0.45]),
   "accent_2.10": paint([0.32, 0.08, 0.05]),
@@ -241,12 +259,15 @@ export const MATERIALS: Record<string, Material> = {
   // The dark slots under a floor grille's bars.
   grille_void: { color: [0.01, 0.01, 0.01], roughness: 0.9, bake: false },
   glass: { glass: true, bake: false },
+  // Passes three quarters of what falls on it, 4 from the sun and 1 from the sky, spread evenly: 0.75 * 5 / pi.
+  frosted_glass: glowing([0.8, 0.8, 0.8], 0.4, [1, 0.97, 0.93], 1.2),
   velvet: { texture: "velour_velvet", bake: false },
   leather: { texture: "brown_leather" },
   // The veneer scan is a pale, orange walnut: tinted down to a seasoned dark one.
   walnut: { texture: "european_walnut_veneer_04", tint: [0.45, 0.42, 0.4] },
   door: { texture: "european_walnut_veneer_04", tint: [0.25, 0.25, 0.27], roughnessScale: 0.8 },
   marble: { texture: "marble_01" },
+  dark_marble: { texture: "marble_01", tint: [0.05, 0.05, 0.056], roughnessScale: 0.6 },
 
   // The sculptures' shared parts (scripts/museum/blender/sculptures/parts.py).
   vinyl: { color: [0.012, 0.012, 0.013], roughness: 0.12 },
@@ -322,12 +343,13 @@ export const MATERIALS: Record<string, Material> = {
 
   "smart-fades-beat-matching_beam_a": glowing([0.45, 0.3, 0.2], 0.4, [1, 0.42, 0.1], 2.5),
   "smart-fades-beat-matching_beam_b": glowing([0.2, 0.28, 0.45], 0.4, [0.16, 0.42, 1], 2.5),
-  "smart-fades-beat-matching_blued_steel": { color: [0.1, 0.14, 0.22], roughness: 0.28, metallic: 1, bake: false },
   "smart-fades-beat-matching_grooves_a": glowing([0.02, 0.012, 0.006], 0.3, [1, 0.42, 0.1], 2.5),
   "smart-fades-beat-matching_grooves_b": glowing([0.006, 0.012, 0.02], 0.3, [0.16, 0.42, 1], 2.5),
   "smart-fades-beat-matching_label_a": { color: [0.6, 0.26, 0.07], roughness: 0.6 },
   "smart-fades-beat-matching_label_b": { color: [0.07, 0.15, 0.34], roughness: 0.6 },
   "smart-fades-beat-matching_led": glowing([0.05, 0.2, 0.05], 0.3, [0.3, 1, 0.25], 3),
+  "smart-fades-beat-matching_wave_a": glowing([0.6, 0.24, 0.05], 0.35, [1, 0.42, 0.1], 0.3),
+  "smart-fades-beat-matching_wave_b": glowing([0.08, 0.22, 0.6], 0.35, [0.16, 0.42, 1], 0.4),
 
   "smart-shuffle_album_blue": { color: [0.012, 0.035, 0.22], roughness: 0.22 },
   "smart-shuffle_album_red": { color: [0.26, 0.01, 0.014], roughness: 0.22 },
@@ -344,12 +366,19 @@ export const FINISHES: Record<RoomId, Finish> = {
   "2.9": wingFinish("2.9"),
   "2.10": wingFinish("2.10"),
   "2.11": wingFinish("2.11"),
+  contributors: { floor: "wing_floor", walls: "walls_contributors", ceiling: "ceiling", trim: "trim" },
 };
 
 /** A brass picture light above every framed print, aimed at its middle, with its power per square metre of frame. */
-export const PICTURE_LIGHT = { above: 0.15, out: 0.45, wattsPerM2: 5, color: [1, 0.84, 0.66] as Rgb };
+export const PICTURE_LIGHT = { above: 0.15, out: 0.45, wattsPerM2: 0.8, color: [1, 0.84, 0.66] as Rgb };
 
-/** The Mona Lisa's picture lights give this many times the light of the others, for each square metre of frame. */
+/**
+ * The spot near the ceiling that lights each framed print evenly, `angle` degrees from straight down. The share `spill`
+ * of its beam runs out over `fade` metres of wall around the frame. `light` is what it adds, in the lightmaps' unit.
+ */
+export const WASH = { below: 0.8, angle: 30, spill: 0.25, fade: 1.2, light: 0.95, color: [1, 0.9, 0.78] as Rgb };
+
+/** The Mona Lisa's lights give this many times the light of the others, for each square metre of frame. */
 export const MONA_LISA_LIGHT = 1.5;
 
 /** The card to the right of each print with its title and plaque line: size, gap from the frame and centre height. */
@@ -358,11 +387,14 @@ export const LABEL = { width: 0.3, height: 0.2, gap: 0.2, centre: 1.45 };
 /** A wing's title and introduction, lettered on the back of its entrance panel. */
 export const WALL_TEXT = { width: 4.4, height: 2.2, centre: 1.75 };
 
+/** The introduction of the contributors' room, lettered on its door wall right of the arch as you face it from inside. */
+export const PEOPLE_TEXT = { width: 2.1, height: 2.4, v: -4.4, centre: 1.75 };
+
 /** The colour of incandescent lamps, linear. */
 export const LAMP_COLOR: Rgb = [1, 0.78, 0.56];
 const CHANDELIER_WATTS = 120;
 
-const BUST_PLINTH: Plinth = { room: "hall", x: 0, z: 0, w: 0.7, d: 0.7, height: 1.2 };
+export const BUST_PLINTH: Plinth = { room: "hall", x: 0, z: 0, w: 0.7, d: 0.7, height: 1.2 };
 /** Half the side of the rope square around the bust. */
 const BUST_ROPE = 1.3;
 
@@ -386,7 +418,47 @@ export const MODELS: Model[] = [
   ...archPlants("2.9", [4.1, 1]),
   ...archPlants("2.10", [5.3, 2.7]),
   ...archPlants("2.11", [3.3, 0.6]),
+  ...archPlants("contributors", [1.4, 4.8]),
 ];
+
+const SMALL_PORTRAIT: [number, number] = [1.3, 1.53];
+/** Between the middles of two neighbouring small portraits. */
+const SALON_PITCH = 1.9;
+/** The small portraits' columns, from the end wall to the door: their middles in metres in from the door. */
+const SALON_COLUMNS = Array.from({ length: 6 }, (_, column) => 11.75 - column * SALON_PITCH);
+/** How high the lower and the upper row hang. */
+const SALON_ROWS = [1.6, 3.5];
+
+/** Six portraits under five hung over their gaps, and three columns of two beside the names; each nearest the end wall first. */
+const LEFT_HANG = SALON_COLUMNS.flatMap((u, column) => [
+  smallPortrait("left", u, 0),
+  ...(column < SALON_COLUMNS.length - 1 ? [smallPortrait("left", u - SALON_PITCH / 2, 1)] : []),
+]);
+const RIGHT_HANG = SALON_COLUMNS.slice(0, 3).flatMap((u) => [smallPortrait("right", u, 0), smallPortrait("right", u, 1)]);
+
+/**
+ * Where the most active contributors hang, by rank: the first three on the end wall, the rest from there to the door,
+ * taking turns between the side walls.
+ */
+export const PORTRAITS: Slot[] = [
+  { room: "contributors", wall: "end", size: [2, 2.3], hang: 2.2 },
+  { room: "contributors", wall: "end", v: -2.4, size: [1.6, 1.85], hang: 2.1 },
+  { room: "contributors", wall: "end", v: 2.4, size: [1.6, 1.85], hang: 2.1 },
+  ...LEFT_HANG.flatMap((slot, index) => [slot, ...RIGHT_HANG.slice(index, index + 1)]),
+];
+
+/** The marble slab with the name of everyone who isn't framed. */
+export const NAMES_WALL: Slot = { room: "contributors", wall: "right", u: 3.75, size: [5.6, 3.2], hang: 2 };
+
+/** The frame beside the arch that is waiting for the next contributor. */
+export const EMPTY_FRAME: Slot = { room: "contributors", wall: "door", v: 4, size: SMALL_PORTRAIT };
+
+/** The plinth of the year's skyline of pull requests, its long side along the room. The bars stand on its top, `height` up. */
+export const SKYLINE = { rect: localRect(ROOMS.contributors, 7, 0, 3.6, 0.9), height: 0.85 };
+/** The skyline's bars: a week's step along the plinth and a weekday's across it, in metres, and what 1 January 2026 was, from Monday. */
+const SKYLINE_BARS = { weeks: 53, week: 0.065, weekday: 0.11, firstWeekday: 3 };
+/** The lettering on the plinth's long sides: its size and how high its middle is. */
+export const SKYLINE_TEXT = { width: 3.5, height: 0.46, centre: 0.47 };
 
 /** Where each exhibit goes, translated from its `placement` in the curation. */
 export const SLOTS: Record<string, Slot> = {
@@ -422,8 +494,12 @@ export const PIECES: string[] = EXHIBITS.filter((exhibit) => exhibit.form === "s
   (exhibit) => exhibit.id,
 );
 
-/** The bust's pedestal and the plinths of the sculptures against a wall. The centrepieces' daises are their floor slots. */
-export const PLINTHS: Plinth[] = [BUST_PLINTH, ...PIECES.filter((id) => SLOTS[id].wall !== "floor").map(standOf)];
+/** The plinths of the bust, the skyline and the sculptures against a wall. The centrepieces' daises are their floor slots. */
+export const PLINTHS: Plinth[] = [
+  BUST_PLINTH,
+  { room: "contributors", ...SKYLINE.rect, height: SKYLINE.height, material: "dark_marble" },
+  ...PIECES.filter((id) => SLOTS[id].wall !== "floor").map(standOf),
+];
 
 export const STANCHIONS: Stanchions[] = [{ room: "hall", posts: squareAround(BUST_PLINTH, BUST_ROPE) }, monaLisaRope()];
 
@@ -441,18 +517,15 @@ export const VIEWS: View[] = [
   printView("music-quiz", 3.2),
   wingView("2.11"),
   printView("household-sharing", 6),
+  peopleView("arch", [-9, -1.5, EYE], [14, 0, 2.2], 45),
+  peopleView("end", [2.2, 1.2, EYE], [14, 0, 2], 60),
+  peopleView("side", [7, 4.4, EYE], [8.5, -6, 2.2], 65),
+  peopleView("names", [3.75, 1.4, EYE], [3.75, 6, 1.9], 55),
+  peopleView("portrait", [11.75, -3.2, EYE], [11.75, -6, 1.6], 45),
+  peopleView("door", [8.5, 3, EYE], [0, -1, 2.2], 65),
 ];
 
-/** The openings from the hall into the wings: their footprint in the hall's wall. */
-export const ARCHWAYS: Rect[] = RELEASES.map((release) => localRect(ROOMS[release], 0, 0, WALL_THICKNESS, ARCH_WIDTH));
-
-/** Closed double doors fill the archways of the wings that aren't open yet. */
-export const CLOSED_DOORS: Solid[] = CLOSED_WINGS.map((release) => ({
-  ...localRect(ROOMS[release], 0, 0, WALL_THICKNESS, ARCH_WIDTH),
-  height: ARCH_HEIGHT,
-}));
-
-const ARCH_GAPS: Doorway[] = RELEASES.map((release) => ({ ...ROOMS[release].door, width: ARCH_WIDTH }));
+const ARCH_GAPS: Doorway[] = GALLERIES.map((id) => ({ ...ROOMS[id].door, width: ARCH_WIDTH }));
 const WING_SIDES: Side[] = ["left", "right", "end"];
 
 const WALLS: Solid[] = Object.values(ROOMS).flatMap(wallsOf);
@@ -471,28 +544,20 @@ export const OBSTACLES: Rect[] = [
   ...PLINTHS,
   ...STANCHIONS.map((line) => boundsRect(line.posts)),
   ...MODELS.flatMap((model) => (model.radius ? [{ x: model.x, z: model.z, w: model.radius * 2, d: model.radius * 2 }] : [])),
-  ...CLOSED_DOORS,
 ];
 
 /** What the camera can't see through. */
-export const CAMERA_WALLS: Solid[] = [...WALLS, ...PANELS, ...CLOSED_DOORS];
+export const CAMERA_WALLS: Solid[] = [...WALLS, ...PANELS];
 
 export const BOUNDS: Bounds = boundsOf(Object.values(ROOMS));
 
 for (const exhibit of EXHIBITS) {
-  if (OPEN_WINGS.includes(exhibit.release) && !SLOTS[exhibit.id]) {
-    throw new Error(`Museum exhibit "${exhibit.id}" has no slot in the floor plan`);
-  }
+  if (!SLOTS[exhibit.id]) throw new Error(`Museum exhibit "${exhibit.id}" has no slot in the floor plan`);
 }
 
-/** A room's walls: the hall's have a gap at every archway, and a wing has none on its door side. */
+/** A room's walls: the hall's have a gap at every archway, and the other rooms have none on their door side. */
 export function wallsOf(room: Room): Solid[] {
   return room.id === "hall" ? wallRects(room, ARCH_GAPS) : wallRects(room, [], WING_SIDES);
-}
-
-/** The doorways in a room's walls: every archway for the hall, its own for a wing. */
-export function doorwaysOf(room: Room): Doorway[] {
-  return room.id === "hall" ? ARCH_GAPS : [{ ...room.door, width: ARCH_WIDTH }];
 }
 
 /** The floor a bench takes up. */
@@ -538,15 +603,43 @@ export function labelName(exhibitId: string): string {
   return `exhibit_${exhibitId}__label`;
 }
 
-/** The name of the baked card a wing's title and introduction are lettered on. */
-export function wallTextName(release: Release): string {
-  return `walltext_${release}`;
+/** The name of the baked card a room's title and introduction are lettered on. */
+export function wallTextName(room: RoomId): string {
+  return `walltext_${room}`;
 }
 
-/** The gilt lettering over a wing's archway: its season and release, e.g. "SPRING · 2.8". */
-export function signText(release: Release): string {
-  const season = WINGS.find((wing) => wing.release === release)?.season ?? "";
-  return `${season.split(" ")[0].toUpperCase()} · ${release}`;
+/** The name of the baked mesh the picture of the contributor at `rank`, from 1, is shown on. */
+export function portraitName(rank: number): string {
+  return `contributors_portrait_${rank}_canvas`;
+}
+
+/** The name of the baked card the login and count of the contributor at `rank`, from 1, are lettered on. */
+export function portraitTextName(rank: number): string {
+  return `contributors_portrait_${rank}_text`;
+}
+
+/** The baked cards of the contributors' room that the browser letters: the empty frame's two, the names and the skyline's sides. */
+export const PEOPLE_CARDS = {
+  emptyFrame: "contributors_empty_frame_canvas",
+  emptyFrameText: "contributors_empty_frame_text",
+  names: "contributors_names_wall",
+  /** Which side of the plinth, as you walk in. */
+  skylineLeft: "contributors_skyline_left",
+  skylineRight: "contributors_skyline_right",
+};
+
+/** Where a day's bar stands on the skyline's plinth, counted from 1 January: metres from its middle along the room and across it. */
+export function skylineSpot(day: number): { along: number; across: number } {
+  const { weeks, week, weekday, firstWeekday } = SKYLINE_BARS;
+  const slot = day + firstWeekday;
+  return { along: (Math.floor(slot / 7) - (weeks - 1) / 2) * week, across: ((slot % 7) - 3) * weekday };
+}
+
+/** The gilt lettering over a room's archway: a wing's season and release, e.g. "SPRING · 2.8". */
+export function signText(room: RoomId): string {
+  if (room === "contributors") return "CONTRIBUTORS · 2026";
+  const season = WINGS.find((wing) => wing.release === room)?.season ?? "";
+  return `${season.split(" ")[0].toUpperCase()} · ${room}`;
 }
 
 /** A wing off the hall, with its entrance panel. */
@@ -562,19 +655,24 @@ function wing(id: Release, door: Room["door"], axis: Room["axis"], width: number
   };
 }
 
-/** Two benches `u` metres into a wing, either side of its middle, facing its end wall. */
-function endBenches(release: Release, u: number): Bench[] {
-  const room = ROOMS[release];
-  const facing = Math.atan2(room.axis.x, room.axis.z);
-  return [-BENCH_ASIDE, BENCH_ASIDE].map((v) => ({ room: release, ...toWorld(room, u, v), facing }));
+/** A small portrait `u` metres in from the door, in the lower (0) or upper (1) row. */
+function smallPortrait(wall: "left" | "right", u: number, row: number): Slot {
+  return { room: "contributors", wall, u, size: SMALL_PORTRAIT, hang: SALON_ROWS[row] };
 }
 
-/** A potted plant either side of a wing's archway, on the hall side, each turned by its heading. */
-function archPlants(release: Release, headings: [number, number]): Model[] {
+/** Two benches `u` metres into a room, `aside` either side of its middle, facing its end wall. */
+function endBenches(id: RoomId, u: number, aside = BENCH_ASIDE): Bench[] {
+  const room = ROOMS[id];
+  const facing = Math.atan2(room.axis.x, room.axis.z);
+  return [-aside, aside].map((v) => ({ room: id, ...toWorld(room, u, v), facing }));
+}
+
+/** A potted plant either side of a room's archway, on the hall side, each turned by its heading. */
+function archPlants(id: RoomId, headings: [number, number]): Model[] {
   return [PLANT.aside, -PLANT.aside].map((v, index) => ({
     room: "hall",
     asset: "potted_plant_02",
-    ...toWorld(ROOMS[release], -PLANT.into, v),
+    ...toWorld(ROOMS[id], -PLANT.into, v),
     y: 0,
     heading: headings[index],
     scale: 1,
@@ -647,6 +745,12 @@ function wingView(release: Release): View {
   const from = toWorld(room, PANEL_IN + 2.5, room.width / 3);
   const to = toWorld(room, room.depth, 0);
   return { id: `wing-${release}`, position: { ...from, y: EYE }, target: { ...to, y: 2.2 }, fov: 60 };
+}
+
+/** A view of the contributors' room between two (u, v, height) points in its frame. */
+function peopleView(id: string, from: Point3, to: Point3, fov: number): View {
+  const at = ([u, v, y]: Point3): Vec3Like => ({ ...toWorld(ROOMS.contributors, u, v), y });
+  return { id: `contributors-${id}`, position: at(from), target: at(to), fov };
 }
 
 /** Standing `distance` metres in front of an exhibit's frame, looking at its middle. */

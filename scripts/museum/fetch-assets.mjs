@@ -1,6 +1,7 @@
 // Downloads what scripts/museum/assets.json lists into .museum-cache/: CC0 textures, models and HDRIs from
 // Poly Haven and ambientCG, and Rocketbox avatars and clips as single raw files from GitHub (never a clone).
-// Files already in the cache are kept, so a rerun only fetches what is missing.
+// Files already in the cache are kept, so a rerun only fetches what is missing. After changing an asset's entry, delete
+// its folder in the cache to fetch it again.
 import { execFileSync } from "node:child_process";
 import { createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -16,7 +17,7 @@ const PARALLEL = 4;
 const MB = 1024 * 1024;
 const POLYHAVEN_MAPS = { Diffuse: "diff", Rough: "rough", nor_gl: "nor_gl" };
 const AMBIENTCG_MAPS = { Color: "diff", Roughness: "rough", NormalGL: "nor_gl", Metalness: "metal" };
-const ROCKETBOX_TEXTURES = ["body_color", "body_normal", "body_specular", "head_color", "head_normal", "head_specular", "opacity_color"];
+const ROCKETBOX_PARTS = ["body", "head", "opacity"];
 
 const assets = [
   ...ASSETS.textures.map((texture) => (texture.source === "polyhaven" ? polyhavenTexture(texture) : ambientcgTexture(texture))),
@@ -100,7 +101,10 @@ async function rocketbox(source) {
   for (const avatar of source.avatars) {
     const folder = `Assets/Avatars/${avatar.group}/${avatar.id}`;
     paths.push(`${folder}/Export/${avatar.id}.fbx`);
-    paths.push(...ROCKETBOX_TEXTURES.map((map) => `${folder}/Textures/${avatar.code}_${map}.tga`));
+    for (const part of avatar.parts ?? ROCKETBOX_PARTS) {
+      const maps = part === "opacity" ? ["color"] : ["color", "normal", "specular"];
+      paths.push(...maps.map((map) => `${folder}/Textures/${avatar.code}_${part}_${map}.tga`));
+    }
   }
   for (const gender of new Set(source.avatars.map((avatar) => avatar.gender))) {
     for (const clip of source.clips.filter((clip) => !clip.genders || clip.genders.includes(gender))) {
