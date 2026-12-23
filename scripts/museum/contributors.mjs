@@ -20,6 +20,8 @@ const REPOS = ["server", "frontend"];
 const YEAR = 2026;
 /** Accounts GitHub lists as people but that are automations. */
 const BOTS = ["Bot-MArley", "balloobbot", "music-assistant-machine", "musicassistant-bot"];
+/** Second accounts, counted with their owner's main one. */
+const SECOND_ACCOUNTS = { "marcelveldt-traveling": "marcelveldt", "balloob-travel": "balloob" };
 /** How many people get a framed portrait. Everyone else is on the wall of names. */
 const FRAMED = 20;
 const PORTRAIT_SIZE = 512;
@@ -70,7 +72,7 @@ function mergedIn(repo) {
     ).data.repository.pullRequests;
     for (const { mergedAt, author } of page.nodes) {
       if (!mergedAt.startsWith(String(YEAR)) || author?.__typename !== "User" || BOTS.includes(author.login)) continue;
-      pulls.push({ repo, login: author.login, day: mergedAt.slice(0, 10) });
+      pulls.push({ repo, login: SECOND_ACCOUNTS[author.login] ?? author.login, day: mergedAt.slice(0, 10) });
     }
     // Newest update first: once a page's last update is from before the year, nothing after it was merged in it.
     const last = page.nodes.at(-1);
