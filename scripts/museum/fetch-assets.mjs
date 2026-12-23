@@ -1,6 +1,7 @@
 // Downloads what scripts/museum/assets.json lists into .museum-cache/: CC0 textures, models and HDRIs from
 // Poly Haven and ambientCG, and Rocketbox avatars and clips as single raw files from GitHub (never a clone).
-// Files already in the cache are kept, so a rerun only fetches what is missing.
+// Files already in the cache are kept, so a rerun only fetches what is missing. After changing an asset's entry, delete
+// its folder in the cache to fetch it again.
 import { execFileSync } from "node:child_process";
 import { createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";

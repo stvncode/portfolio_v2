@@ -529,9 +529,6 @@ export const VIEWS: View[] = [
   peopleView("door", [8.5, 3, EYE], [0, -1, 2.2], 65),
 ];
 
-/** The openings from the hall into the rooms off it: their footprint in the hall's wall. */
-export const ARCHWAYS: Rect[] = GALLERIES.map((id) => localRect(ROOMS[id], 0, 0, WALL_THICKNESS, ARCH_WIDTH));
-
 /** Closed double doors fill the archways of the wings that aren't open yet. */
 export const CLOSED_DOORS: Solid[] = CLOSED_WINGS.map((id) => ({
   ...localRect(ROOMS[id], 0, 0, WALL_THICKNESS, ARCH_WIDTH),
@@ -574,11 +571,6 @@ for (const exhibit of EXHIBITS) {
 /** A room's walls: the hall's have a gap at every archway, and a wing has none on its door side. */
 export function wallsOf(room: Room): Solid[] {
   return room.id === "hall" ? wallRects(room, ARCH_GAPS) : wallRects(room, [], WING_SIDES);
-}
-
-/** The doorways in a room's walls: every archway for the hall, its own for a wing. */
-export function doorwaysOf(room: Room): Doorway[] {
-  return room.id === "hall" ? ARCH_GAPS : [{ ...room.door, width: ARCH_WIDTH }];
 }
 
 /** The floor a bench takes up. */

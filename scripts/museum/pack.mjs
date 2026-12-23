@@ -88,6 +88,8 @@ const io = new NodeIO()
   .registerDependencies({ "meshopt.encoder": MeshoptEncoder, "meshopt.decoder": MeshoptDecoder });
 
 const build = JSON.parse(readFileSync(join(ROOMS_IN, "build.json"), "utf8"));
+const missing = PLAN.rooms.map((room) => room.id).filter((id) => !build.rooms[id]);
+if (missing.length) throw new Error(`Bake ${missing.join(", ")} first: the last plan they were baked from is an older one.`);
 for (const folder of ["rooms", "lightmaps", "materials", "people"]) {
   rmSync(join(OUT, folder), { recursive: true, force: true });
   mkdirSync(join(OUT, folder), { recursive: true });
@@ -98,7 +100,6 @@ const manifest = {
   rooms: await packRooms(),
   materials: await packMaterials(),
   sky: await packSky(),
-  sun: { direction: threeAxes(PLAN.sun.direction), color: PLAN.sun.color },
   people: { avatars: await packAvatars(), clips: await packClips() },
 };
 writeFileSync(join(OUT, "bake-manifest.json"), `${JSON.stringify(manifest, null, 1)}\n`);
@@ -172,11 +173,10 @@ async function packSky() {
   return url("sky.webp");
 }
 
-/** Each avatar at 1024 for desktop and 512 for phones, its textures compressed for the GPU, with its measurements. */
+/** Each avatar at 1024 for desktop and 512 for phones, its textures compressed for the GPU. */
 async function packAvatars() {
   const avatars = {};
   for (const avatar of ASSETS.rocketbox.avatars) {
-    const stats = JSON.parse(readFileSync(join(PEOPLE_IN, `${avatar.id}.json`), "utf8"));
     for (const [variant, sizes] of [["", AVATAR], ["@512", AVATAR_PHONE]]) {
       const document = await io.read(join(PEOPLE_IN, `${avatar.id}.glb`));
       await compressForGpu(document, sizes);
@@ -187,9 +187,6 @@ async function packAvatars() {
       src: url(`people/${avatar.id}.glb`),
       srcSmall: url(`people/${avatar.id}@512.glb`),
       gender: avatar.gender,
-      role: avatar.role,
-      height: stats.height,
-      legLength: stats.leg_length,
     };
   }
   return avatars;
@@ -201,7 +198,7 @@ async function packClips() {
   for (const rig of ASSETS.rocketbox.avatars.filter((avatar) => avatar.rig)) {
     const stats = JSON.parse(readFileSync(join(PEOPLE_IN, `${rig.id}.json`), "utf8"));
     const speeds = Object.fromEntries(stats.clips.map((clip) => [clip.name, clip.speed_mps]));
-    const entry = { legLength: stats.leg_length, clips: {} };
+    const entry = { clips: {} };
     for (const set of ["core", "life"]) {
       const names = ASSETS.rocketbox.clips.filter((clip) => clip.set === set).map((clip) => clip.id);
       const document = await io.read(join(PEOPLE_IN, `clips_${rig.gender}.glb`));
@@ -406,11 +403,6 @@ function probeBox(id) {
 function fitted({ width, height }, size) {
   const scale = Math.min(1, size / Math.max(width, height));
   return { width: Math.round(width * scale), height: Math.round(height * scale) };
-}
-
-/** A Blender-axes vector in three.js axes. */
-function threeAxes([x, y, z]) {
-  return [x, z, -y];
 }
 
 /** The public URL of a file under public/museum. */

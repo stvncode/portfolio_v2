@@ -9,8 +9,6 @@ export interface TierSettings {
   mirror: boolean;
   /** Ambient occlusion, which grounds the people. */
   ao: boolean;
-  /** Depth of field in a close-up. */
-  dof: boolean;
   visitors: number;
   anisotropy: number;
   /** Phone-size lightmaps, avatar textures and screenshots. Only the starting tier's value counts, so a step never refetches. */
@@ -28,9 +26,9 @@ export interface DeviceHints {
 }
 
 export const TIERS: Record<Tier, TierSettings> = {
-  0: { dpr: 1.5, post: false, mirror: false, ao: false, dof: false, visitors: 4, anisotropy: 4, smallTextures: true },
-  1: { dpr: 1.5, post: true, mirror: false, ao: false, dof: false, visitors: 8, anisotropy: 8, smallTextures: false },
-  2: { dpr: 1.5, post: true, mirror: true, ao: true, dof: true, visitors: 12, anisotropy: 8, smallTextures: false },
+  0: { dpr: 1.5, post: false, mirror: false, ao: false, visitors: 4, anisotropy: 4, smallTextures: true },
+  1: { dpr: 1.5, post: true, mirror: false, ao: false, visitors: 8, anisotropy: 8, smallTextures: false },
+  2: { dpr: 1.5, post: true, mirror: true, ao: true, visitors: 12, anisotropy: 8, smallTextures: false },
 };
 
 const SMALL_SCREEN = 500;

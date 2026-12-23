@@ -56,8 +56,8 @@ const data = {
   framed: people.slice(0, FRAMED),
   others: people.slice(FRAMED).map(({ login, merged }) => [login, merged]),
 };
-writeFileSync(OUT, `${JSON.stringify(data, null, 1)}\n`);
 await savePortraits(data.framed.map((person) => person.login));
+writeFileSync(OUT, `${JSON.stringify(data, null, 1)}\n`);
 console.log(`${merged.length} pull requests by ${people.length} people in ${REPOS.join(" and ")}.`);
 
 /** The pull requests people got merged into `repo` this year, bots left out. */
@@ -101,13 +101,18 @@ function countBy(items, key) {
 
 /** Saves the framed people's avatars, and a small one of everybody credited in the artworks' histories. */
 async function savePortraits(framed) {
-  rmSync(PORTRAITS, { recursive: true, force: true });
-  mkdirSync(PORTRAITS, { recursive: true });
   const makers = existsSync(HISTORY) ? Object.values(JSON.parse(readFileSync(HISTORY, "utf8"))).flatMap((history) => history.makers) : [];
+  // All of them are here before anything is replaced, so a run that fails leaves the last one whole.
+  const avatars = [];
   for (const login of new Set([...framed, ...makers])) {
     const response = await fetch(`https://github.com/${login}.png?size=460`);
     if (!response.ok) throw new Error(`No avatar for ${login}: ${response.status}`);
-    const image = sharp(Buffer.from(await response.arrayBuffer())).flatten({ background: "#ffffff" });
+    avatars.push([login, Buffer.from(await response.arrayBuffer())]);
+  }
+  rmSync(PORTRAITS, { recursive: true, force: true });
+  mkdirSync(PORTRAITS, { recursive: true });
+  for (const [login, avatar] of avatars) {
+    const image = sharp(avatar).flatten({ background: "#ffffff" });
     if (framed.includes(login)) {
       await image.clone().resize(PORTRAIT_SIZE, PORTRAIT_SIZE).webp({ quality: 85 }).toFile(join(PORTRAITS, `${login}.webp`));
     }

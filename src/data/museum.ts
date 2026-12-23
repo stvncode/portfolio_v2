@@ -12,15 +12,9 @@ export interface Exhibit {
   release: Release;
   title: string;
   form: ExhibitForm;
-  /** Where it hangs or stands, in the curator's words. */
-  placement: string;
   /** The one line on the plaque. */
   plaque: string;
   story: string;
-  /** What the guide says in front of it. */
-  tourLine: string;
-  /** What the 3D piece should look like: sculptures and centerpieces only. */
-  sculptureIdea?: string;
   /** The screenshots on the canvas. Null for 3D pieces and for paintings not captured yet. */
   artwork: Artwork | null;
 }
@@ -30,8 +24,6 @@ export interface Wing {
   release: Release;
   season: string;
   name: string;
-  /** The curator's notes on how the wing should feel. */
-  mood: string;
   introPlaque: string;
   /** In tour order. */
   exhibits: Exhibit[];
@@ -88,7 +80,6 @@ function toWing(source: WingSource): Wing {
     release,
     season: source.season,
     name: source.name,
-    mood: source.mood,
     introPlaque: source.introPlaque,
     exhibits: source.exhibits.map((exhibit) => toExhibit(exhibit, release)),
   };
@@ -103,11 +94,8 @@ function toExhibit(source: ExhibitSource, release: Release): Exhibit {
     release,
     title: source.title,
     form,
-    placement: source.placement,
     plaque: source.plaque,
     story: source.story,
-    tourLine: source.tourLine,
-    sculptureIdea: source.capture.sculptureIdea,
     artwork: flat ? (SHOTS[source.id] ?? null) : null,
   };
 }

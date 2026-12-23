@@ -32,8 +32,9 @@ for (const step of positionals.length ? positionals : Object.keys(STEPS)) {
   STEPS[step]();
 }
 
-/** Builds every room in one Blender scene and bakes those named by --rooms, or all of them. */
+/** Builds every room of the current plan in one Blender scene and bakes those named by --rooms, or all of them. */
 function buildRooms() {
+  STEPS.plan();
   const plan = join(CACHE, "plan.json");
   const rooms = values.rooms ?? JSON.parse(readFileSync(plan, "utf8")).rooms.map((room) => room.id).join(",");
   const views = values.views ? ["--views", values.views] : [];

@@ -1,4 +1,4 @@
-// Writes the floor plan to .museum-cache/plan.json for the Blender build. Run with `npm run museum:plan`.
+// Writes the floor plan to .museum-cache/plan.json for the Blender build. Run with `node scripts/museum/build.mjs plan`.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
