@@ -17,7 +17,7 @@ export interface Lens {
   /** Vertical field of view, in degrees. */
   fov: number;
   aspect: number;
-  /** Shares of the screen a panel covers: from the right on wide screens, from the bottom on phones. */
+  /** The shares of the screen that a panel or card covers, from the right and from the bottom. */
   covered: { right: number; bottom: number };
 }
 
@@ -49,6 +49,8 @@ const GUIDE = { aside: 0.5, asideNarrow: 0.9, from: 0.5, to: 2 };
 const NARROW = 1.2;
 /** How far off a wall a line has to start to leave it. */
 const OFF_WALL = 0.01;
+/** How far the brass band around a dais sticks out. */
+const BAND = 0.01;
 
 /** What stands in the middle of the rooms. */
 const CENTREPIECES: Solid[] = [
@@ -74,8 +76,9 @@ export function closeUp(sight: Sight, lens: Lens, angle: number, detail?: Detail
   // From closer by than this, only a wider lens shows all of it.
   const whole = roomy * FILL;
   // Further back than this, looking past what is in the middle of the room would cut into the floor you see. A wider
-  // lens sees floor that is closer to it.
-  const floorFrom = middle.y / (Math.tan((lens.fov * Math.PI) / 360) * (1 - lens.covered.bottom));
+  // lens sees floor that is closer to it, and a wide screen has floor beside the card at the bottom.
+  const below = lens.aspect > 1 ? 1 + lens.covered.bottom : 1 - lens.covered.bottom;
+  const floorFrom = middle.y / (Math.tan((lens.fov * Math.PI) / 360) * below);
   const furthest = open + floorFrom < whole ? open / (1 - floorFrom / whole) : open + floorFrom;
   const wanted = Math.min(roomy, furthest);
   const clear = rayBoxes(start, { x: normal.x, y: 0, z: normal.z }, CAMERA_WALLS, wanted + CLEARANCE) - CLEARANCE;
@@ -122,10 +125,11 @@ export function talkShot(you: Point, other: Point, seated = false): Shot {
   return { position, target: { x: other.x, y: seated ? TALK.seated : TALK.lookAt, z: other.z } };
 }
 
-/** A piece seen from `angle` and a little above. */
+/** A piece seen from `angle` and a little above, with a wider lens where the camera can't stand far enough back. */
 function aroundShot({ centre, size, normal }: Sight, lens: Lens, angle: number): Shot {
   const across = Math.max(size.w, size.d);
-  const wanted = fit(across, size.h, lens) + across * DEPTH_SHARE;
+  const roomy = fit(across, size.h, lens);
+  const wanted = roomy + across * DEPTH_SHARE;
   const direction = { x: Math.sin(angle), y: 0, z: Math.cos(angle) };
   // A piece in the middle of the room is in its own way; for one against a wall, those in the middle are.
   const blockers = normal ? [...CAMERA_WALLS, ...CENTREPIECES] : CAMERA_WALLS;
@@ -138,6 +142,7 @@ function aroundShot({ centre, size, normal }: Sight, lens: Lens, angle: number):
       z: centre.z + direction.z * distance * Math.cos(ELEVATION),
     },
     target: centre,
+    fov: widened(lens.fov, (roomy * FILL) / distance),
   };
 }
 
@@ -145,7 +150,7 @@ function aroundShot({ centre, size, normal }: Sight, lens: Lens, angle: number):
 function openFloor({ centre, room }: Sight, normal: Point): number {
   const gaps = CENTREPIECES.filter((piece) => roomAt(ROOMS, piece.x, piece.z, "hall") === room).map((piece) => {
     const half = (Math.abs(normal.x) * piece.w + Math.abs(normal.z) * piece.d) / 2;
-    return (piece.x - centre.x) * normal.x + (piece.z - centre.z) * normal.z - half;
+    return (piece.x - centre.x) * normal.x + (piece.z - centre.z) * normal.z - half - BAND;
   });
   return Math.min(Infinity, ...gaps.filter((gap) => gap > 0));
 }

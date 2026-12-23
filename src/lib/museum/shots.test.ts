@@ -35,6 +35,26 @@ describe.each(SCREENS)("on a $name", ({ fov, aspect, panel, card }) => {
     }
   });
 
+  it("shows the guide beside a 3D piece", () => {
+    for (const { sight, guide, you } of startTour("everything").stops) {
+      if (!sight || isPrint(sight)) continue;
+      const shot = tourShot(sight, guide, you, { fov, aspect, covered: card });
+      const [ahead, side] = seenFrom(shot, guide);
+      const half = Math.tan((shot.fov! * Math.PI) / 360) * ahead * aspect * (1 - card.right);
+      expect(Math.abs(side), sight.interest.id).toBeLessThan(half);
+    }
+  });
+
+  it("doesn't cut into the floor beside the tour's card", () => {
+    // The middle of the picture is as far up as the card covers; a card on an upright screen leaves nothing beside it.
+    const below = aspect > 1 ? 1 + card.bottom : 1 - card.bottom;
+    for (const { sight, guide, you } of STOPS) {
+      const shot = tourShot(sight, guide, you, { fov, aspect, covered: card });
+      const drop = Math.tan((shot.fov! * Math.PI) / 360) * below;
+      expect(shot.near, sight.interest.id).toBeLessThanOrEqual(shot.position.y / drop + ROUNDING);
+    }
+  });
+
   it("doesn't cut into the floor you see to look past what is in the way", () => {
     for (const sight of PRINTS) {
       const shot = closeUp(sight, { fov, aspect, covered: panel }, 0);
@@ -50,6 +70,14 @@ function isPrint(sight: Sight): sight is Sight & { normal: Point } {
 
 function distanceOf({ position, target }: Shot): number {
   return Math.hypot(position.x - target.x, position.y - target.y, position.z - target.z);
+}
+
+/** How far ahead of the camera someone on the floor is, at the height it looks at them from, and how far aside. */
+function seenFrom({ position, target }: Shot, { x, z }: Point): [ahead: number, side: number] {
+  const [dx, dz] = [target.x - position.x, target.z - position.z];
+  const level = Math.hypot(dx, dz);
+  const [ox, oz] = [x - position.x, z - position.z];
+  return [(ox * dx + oz * dz) / level, (ox * dz - oz * dx) / level];
 }
 
 /** How wide and high the free part of the picture is, `nearer` metres in front of what the camera looks at. */
